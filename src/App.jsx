@@ -40,6 +40,11 @@ const parseYearMonth = (dateStr) => {
   return { year, month };
 };
 
+const sanitizeTelHref = (phoneStr) => {
+  if (!phoneStr) return '';
+  return String(phoneStr).replace(/[^0-9+]/g, '');
+};
+
 const Icons = {
   Calendar: (props) => (
     <svg className={props.className || "w-5 h-5"} fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -241,6 +246,21 @@ export default function App() {
       window.removeEventListener('focus', checkTokenStatus);
     };
   }, []);
+
+  const staffPhoneMap = useMemo(() => {
+    const map = new Map();
+    staffList.forEach(st => {
+      if (st.name && st.phone) {
+        map.set(st.name.trim().toLowerCase(), st.phone);
+      }
+    });
+    return map;
+  }, [staffList]);
+
+  const getStaffPhoneByName = (name) => {
+    if (!name) return '';
+    return staffPhoneMap.get(String(name).trim().toLowerCase()) || '';
+  };
 
   const writeActivityLog = async ({ actionType, targetType, summary, detail = '', previousData = null, targetId = null }) => {
     try {
@@ -1911,7 +1931,7 @@ export default function App() {
 
                         <div className="flex items-center gap-1 shrink-0">
                           {st.phone ? (
-                            <a href={`tel:${st.phone}`} className="p-1.5 hover:bg-[#e6f4ea] rounded-lg text-[#137333] border border-[#ceead6] transition" title={`Gọi cho ${st.name}`}>
+                            <a href={`tel:${sanitizeTelHref(st.phone)}`} className="p-1.5 hover:bg-[#e6f4ea] rounded-lg text-[#137333] border border-[#ceead6] transition" title={`Gọi cho ${st.name}`}>
                               <Icons.Phone className="w-4 h-4" />
                             </a>
                           ) : (
@@ -1954,7 +1974,7 @@ export default function App() {
 
                         <div className="flex items-center gap-1 shrink-0">
                           {st.phone ? (
-                            <a href={`tel:${st.phone}`} className="p-1.5 hover:bg-[#e6f4ea] rounded-lg text-[#137333] border border-[#ceead6] transition" title={`Gọi cho ${st.name}`}>
+                            <a href={`tel:${sanitizeTelHref(st.phone)}`} className="p-1.5 hover:bg-[#e6f4ea] rounded-lg text-[#137333] border border-[#ceead6] transition" title={`Gọi cho ${st.name}`}>
                               <Icons.Phone className="w-4 h-4" />
                             </a>
                           ) : (
@@ -1985,7 +2005,7 @@ export default function App() {
                         <p className="text-[11px] text-[#635950] mt-1">SĐT: {st.phone || 'Chưa có'}</p>
                       </div>
                       <div className="flex items-center gap-1 shrink-0">
-                        {st.phone && <a href={`tel:${st.phone}`} className="p-1.5 text-[#137333]"><Icons.Phone className="w-4 h-4" /></a>}
+                        {st.phone && <a href={`tel:${sanitizeTelHref(st.phone)}`} className="p-1.5 text-[#137333]"><Icons.Phone className="w-4 h-4" /></a>}
                         <button onClick={() => handleOpenStaffModal(st)} className="p-1.5 text-[#635950]"><Icons.Edit className="w-4 h-4" /></button>
                         <button onClick={() => handleDeleteStaff(st.id)} className="p-1.5 text-rose-700"><Icons.Trash2 className="w-4 h-4" /></button>
                       </div>
@@ -2209,7 +2229,7 @@ export default function App() {
                   <h3 className="font-bold text-sm text-[#1c1815]">Lịch Chụp & Lương Năm {selectedYear} Của: <span className="text-[#137333]">{selectedStaffForModal.name}</span></h3>
                   {selectedStaffForModal.phone && (
                     <a
-                      href={`tel:${selectedStaffForModal.phone}`}
+                      href={`tel:${sanitizeTelHref(selectedStaffForModal.phone)}`}
                       className="px-2 py-0.5 rounded-md bg-[#e6f4ea] text-[#137333] border border-[#ceead6] hover:bg-[#ceead6] transition flex items-center gap-1 text-[10px] font-bold"
                     >
                       <Icons.Phone /> Gọi ngay
@@ -2548,6 +2568,7 @@ export default function App() {
                   const totalExp = calculateShowTotalExpenses(show);
                   const profit = totalPackage - totalExp;
                   const dateText = show.endDate && show.endDate !== show.date ? `${new Date(`${show.date}T00:00:00`).toLocaleDateString('vi-VN')} ➔ ${new Date(`${show.endDate}T00:00:00`).toLocaleDateString('vi-VN')}` : new Date(`${show.date}T00:00:00`).toLocaleDateString('vi-VN');
+                  const clientTel = sanitizeTelHref(show.clientPhone);
 
                   return (
                     <div key={show.id} className="bg-[#f7f4ef]/50 p-3.5 rounded-xl border border-[#e6dfd5] space-y-3">
@@ -2558,7 +2579,21 @@ export default function App() {
                             <span className="text-[10px] font-bold bg-[#ffffff] border border-[#dcd2c4] text-[#1c1815] px-2 py-0.5 rounded-md">{show.packageType}</span>
                             {!isNonComm && renderStatusBadge(show.status)}
                           </div>
-                          {!isOff && <p className="text-xs text-[#635950] font-medium mt-0.5">📞 SĐT: {show.clientPhone || 'Chưa có'}</p>}
+                          {!isOff && (
+                            <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                              <p className="text-xs text-[#635950] font-medium">📞 SĐT: {show.clientPhone || 'Chưa có'}</p>
+                              {clientTel && (
+                                <a
+                                  href={`tel:${clientTel}`}
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="inline-flex items-center justify-center p-1 rounded-md bg-[#e6f4ea] text-[#137333] border border-[#ceead6] hover:bg-[#ceead6] transition"
+                                  title={`Gọi nhanh cho khách ${show.clientName} (${show.clientPhone})`}
+                                >
+                                  <Icons.Phone className="w-3 h-3" />
+                                </a>
+                              )}
+                            </div>
+                          )}
                           <p className="text-xs text-[#4a4036] font-medium mt-0.5">📅 Thời gian: {dateText}</p>
                         </div>
                         <div className="flex items-center gap-2">
@@ -2584,11 +2619,27 @@ export default function App() {
                               {getNormalizeCrewList(show.assignedStaff).map((member, i) => {
                                 const memberIdentifier = member.id || member.name;
                                 const memberPay = Number(member.pay || 0);
+                                const memberPhone = getStaffPhoneByName(member.name);
+                                const memberTel = sanitizeTelHref(memberPhone);
                                 return (
                                   <div key={memberIdentifier || i} className="bg-[#f7f4ef] p-1.5 rounded border border-[#e6dfd5] space-y-1">
                                     <div className="flex items-center justify-between gap-1">
-                                      <div className="truncate pr-1">
-                                        <span className="font-bold text-[#1c1815]">{member.role}:</span> {member.name}
+                                      <div className="min-w-0 pr-1">
+                                        <div className="flex items-center gap-1.5 flex-wrap">
+                                          <span className="truncate">
+                                            <span className="font-bold text-[#1c1815]">{member.role}:</span> {member.name}
+                                          </span>
+                                          {memberTel && (
+                                            <a
+                                              href={`tel:${memberTel}`}
+                                              onClick={(e) => e.stopPropagation()}
+                                              className="inline-flex items-center justify-center p-1 rounded-md bg-[#e6f4ea] text-[#137333] border border-[#ceead6] hover:bg-[#ceead6] transition shrink-0"
+                                              title={`Gọi nhanh cho ${member.name} (${memberPhone})`}
+                                            >
+                                              <Icons.Phone className="w-3 h-3" />
+                                            </a>
+                                          )}
+                                        </div>
                                         <span className="font-semibold text-rose-700 block">{formatCurrency(memberPay)}</span>
                                       </div>
                                       {memberPay > 0 && (
