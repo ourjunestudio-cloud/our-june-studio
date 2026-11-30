@@ -312,6 +312,29 @@ export default function App() {
 
   const [confirmationModal, setConfirmationModal] = useState({ isOpen: false, type: 'client', show: null });
 
+  const hasAnyModalOpen = Boolean(
+    isNotificationOpen ||
+    syncDeletePrompt.isOpen ||
+    confirmationModal.isOpen ||
+    isShowModalOpen ||
+    isStaffModalOpen ||
+    selectedStaffForModal ||
+    selectedCalendarDay
+  );
+
+  useEffect(() => {
+    if (!hasAnyModalOpen) return;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+    };
+  }, [hasAnyModalOpen]);
+
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
@@ -1417,7 +1440,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#f7f4ef] text-[#2c2621] font-sans pb-24 selection:bg-[#e0d6c8]">
       {/* Top Header & Sticky Navigation Bar */}
-      <header className="bg-[#ffffff] border-b border-[#e6dfd5] sticky top-0 z-50 shadow-xs">
+      <header className="bg-[#ffffff] border-b border-[#e6dfd5] sticky top-0 z-40 shadow-xs">
         <div className="max-w-7xl mx-auto px-2.5 sm:px-3 py-2 flex flex-col gap-1.5">
           
           <div className="flex items-center justify-between gap-1.5">
@@ -2072,9 +2095,9 @@ export default function App() {
 
       {/* MODAL: NHẬT KÝ THÔNG BÁO & KHÔI PHỤC */}
       {isNotificationOpen && (
-        <div className="fixed inset-0 z-[75] bg-[#1c1815]/55 backdrop-blur-xs flex items-center justify-center p-3 overflow-y-auto">
+        <div className="fixed inset-0 z-[75] bg-[#1c1815]/55 backdrop-blur-xs overscroll-none flex items-center justify-center p-3 overflow-hidden">
           <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[88vh]">
-            <div className="p-4 border-b border-[#e6dfd5] flex justify-between items-center bg-[#ffffff]">
+            <div className="p-4 border-b border-[#e6dfd5] flex justify-between items-center bg-[#ffffff] shrink-0">
               <div>
                 <h3 className="font-bold text-sm text-[#1c1815]">Thông Báo & Nhật Ký Thao Tác</h3>
                 <p className="text-xs text-[#635950] mt-0.5">
@@ -2090,7 +2113,7 @@ export default function App() {
               </button>
             </div>
 
-            <div className="p-3.5 space-y-2.5 overflow-y-auto flex-1 text-xs">
+            <div className="p-3.5 space-y-2.5 overflow-y-auto overscroll-contain flex-1 text-xs">
               {activityLogs.length === 0 ? (
                 <p className="text-center text-[#635950] italic py-8">Chưa có thông báo thao tác nào được ghi nhận.</p>
               ) : (
@@ -2132,7 +2155,7 @@ export default function App() {
               )}
             </div>
 
-            <div className="p-3 bg-[#ffffff] border-t border-[#e6dfd5] flex justify-end">
+            <div className="p-3 bg-[#ffffff] border-t border-[#e6dfd5] flex justify-end shrink-0">
               <button
                 type="button"
                 onClick={() => setIsNotificationOpen(false)}
@@ -2147,9 +2170,9 @@ export default function App() {
 
       {/* MODAL: XÁC NHẬN TRƯỚC KHI XÓA LỊCH TRÊN GOOGLE CALENDAR */}
       {syncDeletePrompt.isOpen && (
-        <div className="fixed inset-0 z-[70] bg-[#1c1815]/55 backdrop-blur-xs flex items-center justify-center p-3 overflow-y-auto">
+        <div className="fixed inset-0 z-[70] bg-[#1c1815]/55 backdrop-blur-xs overscroll-none flex items-center justify-center p-3 overflow-hidden">
           <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[88vh]">
-            <div className="p-4 border-b border-[#e6dfd5] flex justify-between items-center bg-[#ffffff]">
+            <div className="p-4 border-b border-[#e6dfd5] flex justify-between items-center bg-[#ffffff] shrink-0">
               <div>
                 <h3 className="font-bold text-sm text-[#1c1815]">Xác Nhận Xóa Lịch Trên Google Calendar</h3>
                 <p className="text-xs text-[#635950] mt-0.5">
@@ -2165,7 +2188,7 @@ export default function App() {
               </button>
             </div>
 
-            <div className="px-4 py-2 bg-[#f7f4ef] border-b border-[#e6dfd5] flex items-center justify-between text-xs">
+            <div className="px-4 py-2 bg-[#f7f4ef] border-b border-[#e6dfd5] flex items-center justify-between text-xs shrink-0">
               <span className="font-semibold text-[#4a4036]">
                 Đang chọn xóa: <strong className="text-rose-700">{selectedSyncDeleteCount}</strong> / {syncDeletePrompt.candidates.length} lịch
               </span>
@@ -2175,7 +2198,7 @@ export default function App() {
               </div>
             </div>
 
-            <div className="p-3.5 space-y-2 overflow-y-auto flex-1 text-xs">
+            <div className="p-3.5 space-y-2 overflow-y-auto overscroll-contain flex-1 text-xs">
               {syncDeletePrompt.candidates.map((item) => (
                 <label
                   key={item.id}
@@ -2204,7 +2227,7 @@ export default function App() {
               ))}
             </div>
 
-            <div className="p-3.5 bg-[#ffffff] border-t border-[#e6dfd5] flex justify-end gap-2">
+            <div className="p-3.5 bg-[#ffffff] border-t border-[#e6dfd5] flex justify-end gap-2 shrink-0">
               <button
                 type="button"
                 disabled={syncDeletePrompt.isExecuting}
@@ -2230,14 +2253,14 @@ export default function App() {
 
       {/* MODAL: STAFF FORM */}
       {isStaffModalOpen && (
-        <div className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs flex items-center justify-center p-3">
-          <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-xl w-full max-w-sm overflow-hidden">
-            <div className="p-4 border-b border-[#e6dfd5] flex justify-between items-center bg-[#ffffff]">
+        <div className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs overscroll-none flex items-center justify-center p-3 overflow-hidden">
+          <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-xl w-full max-w-sm overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="p-4 border-b border-[#e6dfd5] flex justify-between items-center bg-[#ffffff] shrink-0">
               <h3 className="font-bold text-sm text-[#1c1815]">{editingStaff ? 'Chỉnh Sửa Thông Tin Nhân Sự' : 'Thêm Nhân Sự Mới'}</h3>
               <button onClick={() => setIsStaffModalOpen(false)} className="text-[#635950] hover:text-[#1c1815]"><Icons.X className="w-5 h-5" /></button>
             </div>
 
-            <form onSubmit={handleSaveStaff} autoComplete="off" className="p-4 space-y-3 text-xs">
+            <form onSubmit={handleSaveStaff} autoComplete="off" className="p-4 space-y-3 overflow-y-auto overscroll-contain flex-1 text-xs">
               <div>
                 <label className="block font-bold text-[#4a4036] mb-1">Tên Nhân Sự *</label>
                 <input type="text" required placeholder="VD: Nguyễn Văn A" value={staffFormData.name} onChange={(e) => setStaffFormData({ ...staffFormData, name: e.target.value })} style={{ fontSize: '16px' }} className="w-full px-2.5 py-1.5 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#1c1815]" />
@@ -2268,9 +2291,9 @@ export default function App() {
 
       {/* MODAL: STAFF YEARLY SCHEDULE */}
       {selectedStaffForModal && (
-        <div className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs flex items-center justify-center p-3 overflow-y-auto">
-          <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-2xl w-full max-w-lg p-4 sm:p-5 space-y-4 max-h-[85vh] overflow-y-auto">
-            <div className="flex justify-between items-center border-b border-[#e6dfd5] pb-3">
+        <div className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs overscroll-none flex items-center justify-center p-3 overflow-hidden">
+          <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[85vh]">
+            <div className="p-4 sm:px-5 flex justify-between items-center border-b border-[#e6dfd5] bg-[#ffffff] shrink-0">
               <div>
                 <div className="flex items-center gap-2">
                   <h3 className="font-bold text-sm text-[#1c1815]">Lịch Chụp & Lương Năm {selectedYear} Của: <span className="text-[#137333]">{selectedStaffForModal.name}</span></h3>
@@ -2288,7 +2311,7 @@ export default function App() {
               <button onClick={() => setSelectedStaffForModal(null)} className="text-[#635950] hover:text-[#1c1815] p-1"><Icons.X className="w-5 h-5" /></button>
             </div>
 
-            <div className="space-y-3">
+            <div className="p-4 sm:p-5 space-y-3 overflow-y-auto overscroll-contain flex-1">
               {(() => {
                 const staffShows = getStaffYearlyShows(selectedStaffForModal.name);
                 if (staffShows.length === 0) {
@@ -2311,7 +2334,7 @@ export default function App() {
                       </div>
                     </div>
 
-                    <div className="space-y-2 max-h-[48vh] overflow-y-auto pr-1">
+                    <div className="space-y-2 max-h-[48vh] overflow-y-auto overscroll-contain pr-1">
                       {staffShows.map((item, idx) => {
                         const dateText = item.endDate && item.endDate !== item.date ? `${new Date(`${item.date}T00:00:00`).toLocaleDateString('vi-VN')} ➔ ${new Date(`${item.endDate}T00:00:00`).toLocaleDateString('vi-VN')}` : new Date(`${item.date}T00:00:00`).toLocaleDateString('vi-VN');
                         return (
@@ -2338,7 +2361,7 @@ export default function App() {
               })()}
             </div>
 
-            <div className="pt-2 border-t border-[#e6dfd5] flex justify-end">
+            <div className="p-3 sm:px-5 border-t border-[#e6dfd5] bg-[#ffffff] flex justify-end shrink-0">
               <button onClick={() => setSelectedStaffForModal(null)} className="px-4 py-1.5 bg-[#2c2621] text-[#f9f6f0] rounded-xl text-xs font-semibold hover:bg-[#4a4036]">Đóng</button>
             </div>
           </div>
@@ -2347,14 +2370,14 @@ export default function App() {
 
       {/* MODAL: SHOW FORM */}
       {isShowModalOpen && (
-        <div className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs flex items-center justify-center p-3 overflow-y-auto">
-          <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-xl w-full max-w-lg my-6 overflow-hidden flex flex-col max-h-[90vh]">
+        <div className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs overscroll-none flex items-center justify-center p-3 overflow-hidden">
+          <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
             <div className="p-3.5 border-b border-[#e6dfd5] flex justify-between items-center bg-[#ffffff] shrink-0">
               <h3 className="font-bold text-xs text-[#1c1815]">{editingShow ? 'Chỉnh Sửa Lịch Hẹn / Show' : 'Tạo Lịch Hẹn / Show Mới'}</h3>
               <button onClick={() => setIsShowModalOpen(false)} className="text-[#635950] hover:text-[#1c1815]"><Icons.X className="w-4 h-4" /></button>
             </div>
 
-            <form onSubmit={handleSaveShow} autoComplete="off" className="p-3.5 sm:p-4 space-y-2.5 overflow-y-auto flex-1 text-[11px]">
+            <form onSubmit={handleSaveShow} autoComplete="off" className="p-3.5 sm:p-4 space-y-2.5 overflow-y-auto overscroll-contain flex-1 text-[11px]">
               <div className="space-y-2.5">
                 <div className="space-y-1">
                   <label className="block text-[11px] font-bold text-[#4a4036]">Gói Dịch Vụ *</label>
@@ -2585,9 +2608,9 @@ export default function App() {
 
       {/* MODAL: CALENDAR DAY / SINGLE SHOW DETAIL */}
       {selectedCalendarDay && !confirmationModal.isOpen && (
-        <div className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs flex items-center justify-center p-3 overflow-y-auto">
-          <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-xl w-full max-w-lg p-4 sm:p-5 space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex justify-between items-center border-b border-[#e6dfd5] pb-3">
+        <div className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs overscroll-none flex items-center justify-center p-3 overflow-hidden">
+          <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="p-4 sm:px-5 flex justify-between items-center border-b border-[#e6dfd5] bg-[#ffffff] shrink-0">
               <div>
                 <h3 className="font-bold text-[#1c1815]">
                   {selectedCalendarDay.focusedShowId ? 'Chi Tiết Show' : `Lịch Ngày ${new Date(`${selectedCalendarDay.dateStr}T00:00:00`).toLocaleDateString('vi-VN')}`}
@@ -2601,7 +2624,7 @@ export default function App() {
               <button onClick={() => setSelectedCalendarDay(null)} className="text-[#635950] hover:text-[#1c1815]"><Icons.X className="w-5 h-5" /></button>
             </div>
 
-            <div className="space-y-3.5">
+            <div className="p-4 sm:p-5 space-y-3.5 overflow-y-auto overscroll-contain flex-1">
               {visibleDetailShows.length === 0 ? (
                 <div className="text-center py-6 space-y-3">
                   <p className="text-xs text-[#635950] font-medium">Chưa có lịch hẹn hoặc show nào trong ngày này.</p>
@@ -2753,7 +2776,7 @@ export default function App() {
               )}
             </div>
 
-            <div className="flex justify-between items-center pt-2 border-t border-[#e6dfd5]">
+            <div className="p-3 sm:px-5 flex justify-between items-center border-t border-[#e6dfd5] bg-[#ffffff] shrink-0">
               <button onClick={() => { const dateStr = selectedCalendarDay.dateStr; setSelectedCalendarDay(null); handleOpenShowModal(null, dateStr); }} className="bg-[#2c2621] text-[#f9f6f0] px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5">
                 <Icons.Plus className="w-4 h-4 text-[#dcd2c4]" /> Thêm Lịch Mới
               </button>
@@ -2773,16 +2796,16 @@ export default function App() {
         const remainingAmt = totalRevenueAmt - depositAmt;
 
         return (
-          <div className="fixed inset-0 z-[60] bg-[#1c1815]/75 backdrop-blur-md flex items-center justify-center p-3 overflow-y-auto">
-            <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-2xl w-full max-w-md overflow-hidden my-6">
-              <div className="p-3.5 border-b border-[#e6dfd5] flex justify-between items-center bg-[#ffffff]">
+          <div className="fixed inset-0 z-[60] bg-[#1c1815]/75 backdrop-blur-md overscroll-none flex items-center justify-center p-3 overflow-hidden">
+            <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[90vh]">
+              <div className="p-3.5 border-b border-[#e6dfd5] flex justify-between items-center bg-[#ffffff] shrink-0">
                 <span className="font-bold text-xs uppercase tracking-wider text-[#635950]">
                   {confirmationModal.type === 'client' ? '📋 Phiếu Xác Nhận Dành Cho Khách Hàng' : '📌 Phiếu Xếp Lịch Cho Nhân Sự'}
                 </span>
                 <button onClick={() => setConfirmationModal({ isOpen: false, type: 'client', show: null })} className="text-[#635950] hover:text-[#1c1815] p-1"><Icons.X className="w-5 h-5" /></button>
               </div>
 
-              <div className="p-5 bg-[#ffffff] space-y-4 text-[#1c1815]">
+              <div className="p-5 bg-[#ffffff] space-y-4 overflow-y-auto overscroll-contain flex-1 text-[#1c1815]">
                 <div className="text-center border-b border-[#e6dfd5] pb-3 space-y-1">
                   <span className="font-bold text-sm tracking-tight text-[#1c1815] uppercase">{brandTitle}</span>
                   <p className="text-[10px] text-[#635950] font-semibold uppercase tracking-widest">
@@ -2876,7 +2899,7 @@ export default function App() {
                 )}
               </div>
 
-              <div className="p-3 bg-[#ffffff] border-t border-[#e6dfd5] flex justify-between gap-2">
+              <div className="p-3 bg-[#ffffff] border-t border-[#e6dfd5] flex justify-between gap-2 shrink-0">
                 <button onClick={() => {
                   const show = confirmationModal.show;
                   const isMakeupShow = show.packageType === 'Makeup';
