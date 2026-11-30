@@ -151,7 +151,7 @@ const sanitizeForFirestore = (obj) => JSON.parse(JSON.stringify(obj));
 
 export default function App() {
   const currentVNDate = getVietnamTodayStr();
-  const currentVNParts = parseYearMonth(currentVNDate) || { year: 2026, month: 11 };
+  const currentVNParts = parseYearMonth(currentVNDate) || { year: 2026, month: 12 };
 
   const [activeTab, setActiveTab] = useState('calendar');
   const [selectedMonth, setSelectedMonth] = useState(currentVNParts.month);
@@ -1063,19 +1063,26 @@ export default function App() {
     setIsShowModalOpen(true);
   };
 
-  const openDayDetailByDate = (targetDateStr, updatedShowsList = shows) => {
-    if (!targetDateStr) return;
-    const dayShows = updatedShowsList
-      .filter((s) => isShowOnDate(s, targetDateStr))
-      .sort((a, b) => (a.startTime || '00:00').localeCompare(b.startTime || '00:00'));
-    
-    const ym = parseYearMonth(targetDateStr);
+  const openSingleShowDetail = (targetShowId, fallbackDateStr = null, updatedShowsList = shows) => {
+    const matchedShow = updatedShowsList.find(s => s.id === targetShowId);
+    const effectiveDateStr = matchedShow?.date || fallbackDateStr;
+    if (!effectiveDateStr) return;
+
+    const ym = parseYearMonth(effectiveDateStr);
     if (ym) {
       setSelectedMonth(ym.month);
       setSelectedYear(ym.year);
     }
 
-    setSelectedCalendarDay({ dateStr: targetDateStr, shows: dayShows, singleShowMode: dayShows.length === 1 });
+    const dayShows = updatedShowsList
+      .filter((s) => isShowOnDate(s, effectiveDateStr))
+      .sort((a, b) => (a.startTime || '00:00').localeCompare(b.startTime || '00:00'));
+
+    setSelectedCalendarDay({
+      dateStr: effectiveDateStr,
+      shows: dayShows,
+      focusedShowId: matchedShow ? matchedShow.id : null
+    });
     setActiveTab('calendar');
   };
 
@@ -1131,6 +1138,8 @@ export default function App() {
       }
 
       let updatedShows = [...shows];
+      let savedShowId = editingShow ? editingShow.id : null;
+
       if (editingShow) {
         const previousSnapshot = { ...editingShow };
         delete previousSnapshot.id;
@@ -1150,6 +1159,7 @@ export default function App() {
         });
       } else {
         const docRef = await addDoc(collection(db, "shows"), payload);
+        savedShowId = docRef.id;
         updatedShows.push({ ...payload, id: docRef.id });
 
         await writeActivityLog({
@@ -1174,8 +1184,8 @@ export default function App() {
 
       if (modalOriginTab === 'list') {
         setActiveTab('list');
-      } else {
-        openDayDetailByDate(targetDate, updatedShows);
+      } else if (savedShowId) {
+        openSingleShowDetail(savedShowId, targetDate, updatedShows);
       }
     } catch (error) {
       console.error("Lỗi lưu show:", error);
@@ -1205,9 +1215,16 @@ export default function App() {
           await deleteDoc(doc(db, "shows", id));
         }
 
-        const updatedShows = shows.filter(s => s.id !== id);
-        if (selectedCalendarDay && targetDate) {
-          openDayDetailByDate(targetDate, updatedShows);
+        if (selectedCalendarDay) {
+          if (selectedCalendarDay.focusedShowId === id) {
+            setSelectedCalendarDay(null);
+          } else if (targetDate) {
+            const updatedShows = shows.filter(s => s.id !== id);
+            const remainingDayShows = updatedShows
+              .filter((s) => isShowOnDate(s, targetDate))
+              .sort((a, b) => (a.startTime || '00:00').localeCompare(b.startTime || '00:00'));
+            setSelectedCalendarDay(prev => prev ? { ...prev, shows: remainingDayShows } : null);
+          }
         }
       } catch (error) {
         console.error("Lỗi xóa show:", error);
@@ -1386,6 +1403,16 @@ export default function App() {
     () => syncDeletePrompt.candidates.filter(c => c.selected).length,
     [syncDeletePrompt.candidates]
   );
+
+  const visibleDetailShows = useMemo(() => {
+    if (!selectedCalendarDay) return [];
+    if (selectedCalendarDay.focusedShowId) {
+      const exactShow = shows.find(s => s.id === selectedCalendarDay.focusedShowId)
+        || selectedCalendarDay.shows.find(s => s.id === selectedCalendarDay.focusedShowId);
+      return exactShow ? [exactShow] : [];
+    }
+    return selectedCalendarDay.shows || [];
+  }, [selectedCalendarDay, shows]);
 
   return (
     <div className="min-h-screen bg-[#f7f4ef] text-[#2c2621] font-sans pb-24 selection:bg-[#e0d6c8]">
@@ -1612,7 +1639,15 @@ export default function App() {
                   const isToday = cell.dateStr === todayStr;
 
                   return (
-                    <div key={idx} onClick={() => { if (cell.dateStr) { setSelectedCalendarDay({ dateStr: cell.dateStr, shows: cell.shows, singleShowMode: cell.shows.length === 1 }); } }} className={`min-h-[105px] sm:min-h-[135px] p-1 border-r border-b border-[#e6dfd5] flex flex-col justify-start transition ${cell.isCurrentMonth ? 'bg-[#ffffff] hover:bg-[#fcfbf9] font-normal' : 'bg-[#f7f4ef]/60'} cursor-pointer`}>
+                    <div
+                      key={idx}
+                      onClick={() => {
+                        if (cell.dateStr) {
+                          setSelectedCalendarDay({ dateStr: cell.dateStr, shows: cell.shows, focusedShowId: null });
+                        }
+                      }}
+                      className={`min-h-[105px] sm:min-h-[135px] p-1 border-r border-b border-[#e6dfd5] flex flex-col justify-start transition ${cell.isCurrentMonth ? 'bg-[#ffffff] hover:bg-[#fcfbf9] font-normal' : 'bg-[#f7f4ef]/60'} cursor-pointer`}
+                    >
                       <div className="flex justify-center sm:justify-start mb-1">
                         <span className={`w-5 h-5 sm:w-5.5 sm:h-5.5 flex items-center justify-center rounded-full text-[11px] sm:text-xs font-medium ${isToday ? 'bg-[#2c2621] text-[#f9f6f0] font-bold shadow-2xs' : cell.isCurrentMonth ? 'text-[#1c1815]' : 'text-[#a89f91]'}`}>{cell.dayNum}</span>
                       </div>
@@ -1628,7 +1663,19 @@ export default function App() {
                           const isEndDate = show.endDate === cell.dateStr;
 
                           return (
-                            <div key={show.id} className={`px-1.5 py-1 text-[9px] sm:text-[10px] leading-tight ${bgStyle} ${hasMultiDays ? (isStartDate ? 'rounded-l-md ml-0.5' : isEndDate ? 'rounded-r-md mr-0.5' : 'rounded-none mx-[-4px]') : 'rounded-md'} space-y-0.5`} title={`${show.clientName} (${show.packageType}) - ${show.status || 'Chưa cọc'}`}>
+                            <div
+                              key={show.id}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedCalendarDay({
+                                  dateStr: cell.dateStr,
+                                  shows: cell.shows,
+                                  focusedShowId: show.id
+                                });
+                              }}
+                              className={`px-1.5 py-1 text-[9px] sm:text-[10px] leading-tight ${bgStyle} ${hasMultiDays ? (isStartDate ? 'rounded-l-md ml-0.5' : isEndDate ? 'rounded-r-md mr-0.5' : 'rounded-none mx-[-4px]') : 'rounded-md'} space-y-0.5 hover:brightness-95 transition`}
+                              title={`${show.clientName} (${show.packageType}) - ${show.status || 'Chưa cọc'}`}
+                            >
                               {isStartDate || !hasMultiDays ? (
                                 <>
                                   <div className="font-bold uppercase tracking-tighter opacity-95 break-words flex items-center justify-between gap-1">
@@ -2536,20 +2583,26 @@ export default function App() {
         </div>
       )}
 
-      {/* MODAL: CALENDAR DAY DETAIL */}
+      {/* MODAL: CALENDAR DAY / SINGLE SHOW DETAIL */}
       {selectedCalendarDay && !confirmationModal.isOpen && (
         <div className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs flex items-center justify-center p-3 overflow-y-auto">
           <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-xl w-full max-w-lg p-4 sm:p-5 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center border-b border-[#e6dfd5] pb-3">
               <div>
-                <h3 className="font-bold text-[#1c1815]">Lịch Ngày {new Date(`${selectedCalendarDay.dateStr}T00:00:00`).toLocaleDateString('vi-VN')}</h3>
-                <p className="text-xs text-[#635950] font-medium">Tổng số: {selectedCalendarDay.shows.length} lịch hẹn/show</p>
+                <h3 className="font-bold text-[#1c1815]">
+                  {selectedCalendarDay.focusedShowId ? 'Chi Tiết Show' : `Lịch Ngày ${new Date(`${selectedCalendarDay.dateStr}T00:00:00`).toLocaleDateString('vi-VN')}`}
+                </h3>
+                <p className="text-xs text-[#635950] font-medium">
+                  {selectedCalendarDay.focusedShowId
+                    ? `Ngày ${new Date(`${selectedCalendarDay.dateStr}T00:00:00`).toLocaleDateString('vi-VN')}`
+                    : `Tổng số: ${visibleDetailShows.length} lịch hẹn/show`}
+                </p>
               </div>
               <button onClick={() => setSelectedCalendarDay(null)} className="text-[#635950] hover:text-[#1c1815]"><Icons.X className="w-5 h-5" /></button>
             </div>
 
             <div className="space-y-3.5">
-              {selectedCalendarDay.shows.length === 0 ? (
+              {visibleDetailShows.length === 0 ? (
                 <div className="text-center py-6 space-y-3">
                   <p className="text-xs text-[#635950] font-medium">Chưa có lịch hẹn hoặc show nào trong ngày này.</p>
                   <button onClick={() => { const dateStr = selectedCalendarDay.dateStr; setSelectedCalendarDay(null); handleOpenShowModal(null, dateStr); }} className="bg-[#2c2621] text-[#f9f6f0] px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5">
@@ -2557,7 +2610,7 @@ export default function App() {
                   </button>
                 </div>
               ) : (
-                selectedCalendarDay.shows.map((show) => {
+                visibleDetailShows.map((show) => {
                   const isOff = show.packageType === 'Ngày nghỉ';
                   const isNonComm = isNonCommercialPackage(show.packageType);
                   const contractAmt = Number(show.totalAmount || 0);
