@@ -998,16 +998,11 @@ export default function App() {
   const handleMarkShowAsPaid = async (showObj) => {
     if (!showObj || showObj.status === 'Đã thanh toán') return;
 
-    const totalRevenueAmt = calculateShowTotalRevenue(showObj);
-    const currentDeposit = Number(showObj.depositAmount || 0);
-    const nextDeposit = currentDeposit < totalRevenueAmt ? totalRevenueAmt : currentDeposit;
-
     const previousSnapshot = { ...showObj };
     delete previousSnapshot.id;
 
     const updatedFields = {
-      status: 'Đã thanh toán',
-      depositAmount: nextDeposit
+      status: 'Đã thanh toán'
     };
 
     if (selectedCalendarDay) {
