@@ -995,6 +995,46 @@ export default function App() {
     }
   };
 
+  const handleMarkShowAsPaid = async (showObj) => {
+    if (!showObj || showObj.status === 'Đã thanh toán') return;
+
+    const totalRevenueAmt = calculateShowTotalRevenue(showObj);
+    const currentDeposit = Number(showObj.depositAmount || 0);
+    const nextDeposit = currentDeposit < totalRevenueAmt ? totalRevenueAmt : currentDeposit;
+
+    const previousSnapshot = { ...showObj };
+    delete previousSnapshot.id;
+
+    const updatedFields = {
+      status: 'Đã thanh toán',
+      depositAmount: nextDeposit
+    };
+
+    if (selectedCalendarDay) {
+      setSelectedCalendarDay(prev => {
+        if (!prev) return null;
+        return {
+          ...prev,
+          shows: prev.shows.map(s => s.id === showObj.id ? { ...s, ...updatedFields } : s)
+        };
+      });
+    }
+
+    try {
+      await updateDoc(doc(db, "shows", showObj.id), updatedFields);
+      await writeActivityLog({
+        actionType: 'update',
+        targetType: 'show',
+        targetId: showObj.id,
+        summary: `Cập nhật Đã thanh toán [${showObj.packageType}] - ${showObj.clientName}`,
+        detail: `Từ "${showObj.status || 'Chưa cọc'}" → "Đã thanh toán" · Ngày ${showObj.date}`,
+        previousData: previousSnapshot
+      });
+    } catch (error) {
+      console.error("Lỗi cập nhật trạng thái đã thanh toán:", error);
+    }
+  };
+
   const calendarDays = useMemo(() => {
     const firstDayOfMonth = new Date(selectedYear, selectedMonth - 1, 1);
     const daysInMonth = new Date(selectedYear, selectedMonth, 0).getDate();
@@ -2645,6 +2685,8 @@ export default function App() {
                   const profit = totalPackage - totalExp;
                   const dateText = show.endDate && show.endDate !== show.date ? `${new Date(`${show.date}T00:00:00`).toLocaleDateString('vi-VN')} ➔ ${new Date(`${show.endDate}T00:00:00`).toLocaleDateString('vi-VN')}` : new Date(`${show.date}T00:00:00`).toLocaleDateString('vi-VN');
                   const clientTel = sanitizeTelHref(show.clientPhone);
+                  const isPaidStatus = show.status === 'Đã thanh toán';
+                  const canQuickMarkPaid = !isNonComm && !isPaidStatus;
 
                   return (
                     <div key={show.id} className="bg-[#f7f4ef]/50 p-3.5 rounded-xl border border-[#e6dfd5] space-y-3">
@@ -2653,7 +2695,21 @@ export default function App() {
                           <div className="flex items-center gap-2 flex-wrap">
                             <h4 className="font-bold text-sm text-[#1c1815]">{show.clientName}</h4>
                             <span className="text-[10px] font-bold bg-[#ffffff] border border-[#dcd2c4] text-[#1c1815] px-2 py-0.5 rounded-md">{show.packageType}</span>
-                            {!isNonComm && renderStatusBadge(show.status)}
+                            {!isNonComm && (
+                              <span className="inline-flex items-center gap-1.5">
+                                {renderStatusBadge(show.status)}
+                                {canQuickMarkPaid && (
+                                  <input
+                                    type="checkbox"
+                                    checked={false}
+                                    onChange={() => handleMarkShowAsPaid(show)}
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="w-4 h-4 rounded accent-[#137333] cursor-pointer"
+                                    title="Tick để chuyển trạng thái thành Đã thanh toán"
+                                  />
+                                )}
+                              </span>
+                            )}
                           </div>
                           {!isOff && (
                             <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
@@ -2743,8 +2799,12 @@ export default function App() {
                               <div className="flex justify-between items-center text-[#137333]"><span className="font-medium">Khoản thu khác:</span><span className="font-bold">+{formatCurrency(otherRevenuesSum)}</span></div>
                             )}
                             <div className="flex justify-between items-center border-t border-[#e6dfd5] pt-1"><span className="text-[#1c1815] font-semibold">Tổng doanh thu show:</span><span className="font-bold text-[#1c1815]">{formatCurrency(totalPackage)}</span></div>
-                            <div className="flex justify-between items-center text-[#4a4036]"><span className="text-[#635950] font-medium">Đã đặt cọc:</span><span className="font-bold text-[#1c1815]">{formatCurrency(deposit)}</span></div>
-                            <div className="flex justify-between items-center text-rose-700"><span className="text-[#635950] font-medium">Còn lại phải thu:</span><span className="font-bold">{formatCurrency(remaining)}</span></div>
+                            {!isPaidStatus && (
+                              <>
+                                <div className="flex justify-between items-center text-[#4a4036]"><span className="text-[#635950] font-medium">Đã đặt cọc:</span><span className="font-bold text-[#1c1815]">{formatCurrency(deposit)}</span></div>
+                                <div className="flex justify-between items-center text-rose-700"><span className="text-[#635950] font-medium">Còn lại phải thu:</span><span className="font-bold">{formatCurrency(remaining)}</span></div>
+                              </>
+                            )}
                             <div className="flex justify-between items-center text-rose-700 pt-1 border-t border-[#e6dfd5]"><span className="text-[#635950] font-medium">Tổng chi phí (Lương thợ + phát sinh):</span><span className="font-bold">-{formatCurrency(totalExp)}</span></div>
                             <div className="flex justify-between items-center text-[#137333] pt-1 border-t border-[#e6dfd5] font-semibold"><span>Lợi nhuận ròng show:</span><span>{formatCurrency(profit)}</span></div>
                           </div>
