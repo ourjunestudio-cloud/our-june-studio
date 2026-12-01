@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { initializeApp } from "firebase/app";
 import { getFirestore, collection, onSnapshot, doc, addDoc, updateDoc, deleteDoc, setDoc } from "firebase/firestore";
 
@@ -147,6 +147,17 @@ const normalizePackageName = (pkg) => {
   return pkg;
 };
 
+const isNonCommercialPackage = (pkgType) => pkgType === 'Gặp khách' || pkgType === 'Đợi khách' || pkgType === 'Ngày nghỉ';
+
+const computeTotalRevenueFromParts = (pkgType, baseAmount, revenuesArr) => {
+  if (isNonCommercialPackage(pkgType)) return 0;
+  const otherSum = (Array.isArray(revenuesArr) ? revenuesArr : []).reduce(
+    (sum, item) => sum + Number(item?.amount || 0),
+    0
+  );
+  return Number(baseAmount || 0) + otherSum;
+};
+
 const sanitizeForFirestore = (obj) => JSON.parse(JSON.stringify(obj));
 
 export default function App() {
@@ -165,6 +176,7 @@ export default function App() {
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const [lastSeenLogAt, setLastSeenLogAt] = useState(() => Number(localStorage.getItem('ojs_last_seen_log_at') || 0));
   const [restoringLogId, setRestoringLogId] = useState(null);
+  const auditedPaidShowIdsRef = useRef(new Set());
 
   const [isGoogleConnected, setIsGoogleConnected] = useState(false);
   const [tokenClient, setTokenClient] = useState(null);
@@ -199,6 +211,29 @@ export default function App() {
         };
       });
       setShows(items);
+
+      items.forEach((showItem) => {
+        if (isNonCommercialPackage(showItem.packageType)) return;
+        if (showItem.status !== 'Đã thanh toán') return;
+        if (auditedPaidShowIdsRef.current.has(showItem.id)) return;
+
+        const expectedTotal = computeTotalRevenueFromParts(
+          showItem.packageType,
+          showItem.totalAmount,
+          showItem.revenues
+        );
+        const currentDeposit = Number(showItem.depositAmount || 0);
+
+        if (currentDeposit < expectedTotal) {
+          auditedPaidShowIdsRef.current.add(showItem.id);
+          updateDoc(doc(db, "shows", showItem.id), { depositAmount: expectedTotal }).catch((err) => {
+            auditedPaidShowIdsRef.current.delete(showItem.id);
+            console.error("Lỗi rà soát cập nhật tiền cọc cho show đã thanh toán:", err);
+          });
+        } else {
+          auditedPaidShowIdsRef.current.add(showItem.id);
+        }
+      });
     });
 
     const unsubStaff = onSnapshot(collection(db, "staff"), (snapshot) => {
@@ -658,8 +693,6 @@ export default function App() {
   const [newExpenseTitle, setNewExpenseTitle] = useState('');
   const [newExpenseAmount, setNewExpenseAmount] = useState('');
 
-  const isNonCommercialPackage = (pkgType) => pkgType === 'Gặp khách' || pkgType === 'Đợi khách' || pkgType === 'Ngày nghỉ';
-
   const getBrandName = (pkgType) => {
     if (pkgType === 'Makeup') return 'DO ANH THI MAKEUP';
     return 'OUR JUNE STUDIO';
@@ -682,8 +715,7 @@ export default function App() {
   };
 
   const calculateShowTotalRevenue = (show) => {
-    if (isNonCommercialPackage(show.packageType)) return 0;
-    return Number(show.totalAmount || 0) + calculateShowOtherRevenues(show);
+    return computeTotalRevenueFromParts(show.packageType, show.totalAmount, show.revenues);
   };
 
   const calculateShowStaffPay = (show) => {
@@ -778,8 +810,12 @@ export default function App() {
       if (isShowInSelectedYearMonth(show, selectedYear, selectedMonth)) {
         if (!isNonCommercialPackage(show.packageType)) {
           commercialShowsCount++;
-          totalRevenue += calculateShowTotalRevenue(show);
-          totalDeposit += Number(show.depositAmount || 0);
+          const showRev = calculateShowTotalRevenue(show);
+          totalRevenue += showRev;
+          const effectiveDeposit = show.status === 'Đã thanh toán'
+            ? Math.max(Number(show.depositAmount || 0), showRev)
+            : Number(show.depositAmount || 0);
+          totalDeposit += effectiveDeposit;
           totalExpenses += calculateShowTotalExpenses(show);
           if (show.status === 'Đã thanh toán') completedShowsCount++;
         }
@@ -1002,6 +1038,8 @@ export default function App() {
     const currentDeposit = Number(showObj.depositAmount || 0);
     const nextDeposit = currentDeposit < totalRevenueAmt ? totalRevenueAmt : currentDeposit;
 
+    auditedPaidShowIdsRef.current.add(showObj.id);
+
     const previousSnapshot = { ...showObj };
     delete previousSnapshot.id;
 
@@ -1183,11 +1221,20 @@ export default function App() {
           note: (m.note || '').trim()
         }));
 
+    const baseContractAmt = isNonComm ? 0 : Number(showFormData.totalAmount || 0);
+    const computedTotalRev = isNonComm
+      ? 0
+      : computeTotalRevenueFromParts(showFormData.packageType, baseContractAmt, finalRevenues);
+    const rawDepositAmt = isNonComm ? 0 : Number(showFormData.depositAmount || 0);
+    const finalDepositAmt = !isNonComm && showFormData.status === 'Đã thanh toán'
+      ? Math.max(rawDepositAmt, computedTotalRev)
+      : rawDepositAmt;
+
     const payload = {
       ...showFormData,
       clientName: showFormData.packageType === 'Ngày nghỉ' ? (showFormData.clientName || 'Ngày nghỉ cá nhân') : showFormData.clientName,
-      totalAmount: isNonComm ? 0 : Number(showFormData.totalAmount || 0),
-      depositAmount: isNonComm ? 0 : Number(showFormData.depositAmount || 0),
+      totalAmount: baseContractAmt,
+      depositAmount: finalDepositAmt,
       revenues: isNonComm ? [] : finalRevenues,
       expenses: isNonComm ? [] : finalExpenses,
       assignedStaff: { crewList: cleanedCrewList }
@@ -1206,6 +1253,7 @@ export default function App() {
       if (editingShow) {
         const previousSnapshot = { ...editingShow };
         delete previousSnapshot.id;
+        auditedPaidShowIdsRef.current.add(editingShow.id);
 
         await deleteShowFromGoogleCalendar(editingShow);
         const showRef = doc(db, "shows", editingShow.id);
@@ -1223,6 +1271,7 @@ export default function App() {
       } else {
         const docRef = await addDoc(collection(db, "shows"), payload);
         savedShowId = docRef.id;
+        auditedPaidShowIdsRef.current.add(docRef.id);
         updatedShows.push({ ...payload, id: docRef.id });
 
         await writeActivityLog({
