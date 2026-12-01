@@ -2,7 +2,6 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { initializeApp } from "firebase/app";
 import { getFirestore, collection, onSnapshot, doc, addDoc, updateDoc, deleteDoc, setDoc } from "firebase/firestore";
 
-// Cấu hình Firebase của Our June Studio
 const firebaseConfig = {
   apiKey: "AIzaSyDnFRaxtiIjchf8OSkLW566DeIlCmPoML0",
   authDomain: "ourjunestudio-95727.firebaseapp.com",
@@ -16,7 +15,6 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-// GOOGLE CLIENT ID CỦA VIỆT
 const GOOGLE_CLIENT_ID = "83206256640-mdhtk892f3vimvegdfm2jgm63ebp0a1r.apps.googleusercontent.com";
 const SCOPES = "https://www.googleapis.com/auth/calendar.events";
 
@@ -137,6 +135,8 @@ const PACKAGES = [
   'Makeup',
   'Freelance'
 ];
+
+const PAYMENT_STATUSES = ['Chưa cọc', 'Đã cọc', 'Đã thanh toán'];
 
 const normalizePackageName = (pkg) => {
   if (!pkg) return pkg;
@@ -338,6 +338,7 @@ export default function App() {
   const [isStaffModalOpen, setIsStaffModalOpen] = useState(false);
   const [editingShow, setEditingShow] = useState(null);
   const [selectedCalendarDay, setSelectedCalendarDay] = useState(null);
+  const [openStatusMenuShowId, setOpenStatusMenuShowId] = useState(null);
   const [expandedAnalyticsMonth, setExpandedAnalyticsMonth] = useState(null);
   const [selectedStaffForModal, setSelectedStaffForModal] = useState(null);
   const [modalOriginTab, setModalOriginTab] = useState('calendar');
@@ -371,9 +372,17 @@ export default function App() {
   }, [hasAnyModalOpen]);
 
   useEffect(() => {
+    if (!selectedCalendarDay) {
+      setOpenStatusMenuShowId(null);
+    }
+  }, [selectedCalendarDay]);
+
+  useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
-        if (isNotificationOpen) {
+        if (openStatusMenuShowId) {
+          setOpenStatusMenuShowId(null);
+        } else if (isNotificationOpen) {
           setIsNotificationOpen(false);
         } else if (syncDeletePrompt.isOpen && !syncDeletePrompt.isExecuting) {
           setSyncDeletePrompt({ isOpen: false, candidates: [], addedCount: 0, isExecuting: false });
@@ -392,7 +401,7 @@ export default function App() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isNotificationOpen, syncDeletePrompt.isOpen, syncDeletePrompt.isExecuting, confirmationModal.isOpen, isShowModalOpen, isStaffModalOpen, selectedStaffForModal, selectedCalendarDay]);
+  }, [openStatusMenuShowId, isNotificationOpen, syncDeletePrompt.isOpen, syncDeletePrompt.isExecuting, confirmationModal.isOpen, isShowModalOpen, isStaffModalOpen, selectedStaffForModal, selectedCalendarDay]);
 
   const handleConnectGoogle = () => {
     if (tokenClient) {
@@ -404,20 +413,16 @@ export default function App() {
     return new Promise((resolve) => {
       const savedToken = localStorage.getItem('google_access_token');
       const expiresAt = localStorage.getItem('google_token_expires_at');
-      
       if (savedToken && expiresAt && new Date().getTime() < Number(expiresAt)) {
         setIsGoogleConnected(true);
         resolve(savedToken);
         return;
       }
-
       setIsGoogleConnected(false);
-
       if (!tokenClient) {
         resolve(null);
         return;
       }
-
       tokenClient.callback = (response) => {
         if (response && response.access_token) {
           const newExpiresAt = new Date().getTime() + (response.expires_in || 3600) * 1000;
@@ -430,7 +435,6 @@ export default function App() {
           resolve(null);
         }
       };
-
       tokenClient.requestAccessToken({ prompt: '' });
     });
   };
@@ -447,18 +451,12 @@ export default function App() {
     endDateObj.setDate(endDateObj.getDate() + 1);
     const endDateStr = endDateObj.toISOString().split('T')[0];
 
-    let colorId = '2'; 
-    if (showData.packageType === 'Ngày nghỉ') {
-      colorId = '3'; 
-    } else if (showData.packageType === 'Đợi khách') {
-      colorId = '5'; 
-    } else if (showData.packageType === 'Gặp khách') {
-      colorId = '9'; 
-    } else if (showData.packageType === 'Makeup') {
-      colorId = '4'; 
-    } else if (['Prewedding', 'Photoshoot', 'Tiệc cưới', 'Đính hôn', 'Psc', 'Tiệc thân mật'].includes(showData.packageType)) {
-      colorId = '10'; 
-    }
+    let colorId = '2';
+    if (showData.packageType === 'Ngày nghỉ') colorId = '3';
+    else if (showData.packageType === 'Đợi khách') colorId = '5';
+    else if (showData.packageType === 'Gặp khách') colorId = '9';
+    else if (showData.packageType === 'Makeup') colorId = '4';
+    else if (['Prewedding', 'Photoshoot', 'Tiệc cưới', 'Đính hôn', 'Psc', 'Tiệc thân mật'].includes(showData.packageType)) colorId = '10';
 
     const expectedSummary = `[${showData.packageType}] ${showData.clientName}`;
 
@@ -468,19 +466,15 @@ export default function App() {
       });
       const checkData = await checkRes.json();
       const existingEvents = checkData.items || [];
-      
-      const alreadyExists = existingEvents.some(event => 
+      const alreadyExists = existingEvents.some(event =>
         event.summary === expectedSummary && event.start && event.start.date === startDate
       );
-
-      if (alreadyExists) {
-        return true; 
-      }
+      if (alreadyExists) return true;
 
       const eventDetails = {
         summary: expectedSummary,
-        description: showData.packageType === 'Ngày nghỉ' 
-          ? `Ghi chú: ${showData.notes || 'Không có'}` 
+        description: showData.packageType === 'Ngày nghỉ'
+          ? `Ghi chú: ${showData.notes || 'Không có'}`
           : `SĐT: ${showData.clientPhone || 'Không có'}\nĐịa điểm: ${showData.location || 'Studio'}\nGhi chú: ${showData.notes || 'Không có'}`,
         location: showData.packageType === 'Ngày nghỉ' ? 'Cá nhân' : (showData.location || 'Our June Studio'),
         start: { date: startDate },
@@ -515,7 +509,7 @@ export default function App() {
       const data = await response.json();
       if (data.items) {
         const expectedSummary = `[${showData.packageType}] ${showData.clientName}`;
-        const matchingEvents = data.items.filter(event => 
+        const matchingEvents = data.items.filter(event =>
           event.summary === expectedSummary &&
           event.start && event.start.date === showData.date
         );
@@ -673,8 +667,8 @@ export default function App() {
   const [showFormData, setShowFormData] = useState({
     clientName: '',
     clientPhone: '',
-    date: '', 
-    endDate: '', 
+    date: '',
+    endDate: '',
     startTime: '',
     endTime: '',
     packageType: '',
@@ -731,9 +725,7 @@ export default function App() {
 
   const calculateShowTotalExpenses = (show) => {
     if (isNonCommercialPackage(show.packageType)) return 0;
-    const staffPay = calculateShowStaffPay(show);
-    const otherExpenses = calculateShowOtherExpenses(show);
-    return staffPay + otherExpenses;
+    return calculateShowStaffPay(show) + calculateShowOtherExpenses(show);
   };
 
   const formatCurrency = (val) => {
@@ -762,7 +754,6 @@ export default function App() {
     const startYM = parseYearMonth(show.date);
     if (!startYM) return false;
     const endYM = show.endDate ? parseYearMonth(show.endDate) : startYM;
-
     const matchStart = startYM.year === targetYear && startYM.month === targetMonth;
     const matchEnd = Boolean(endYM && endYM.year === targetYear && endYM.month === targetMonth);
     return matchStart || matchEnd;
@@ -772,7 +763,6 @@ export default function App() {
     const filtered = shows.filter((show) => {
       if (!show.date) return false;
       if (isNonCommercialPackage(show.packageType)) return false;
-
       if (!isShowInSelectedYearMonth(show, selectedYear, selectedMonth)) return false;
 
       const matchSearch =
@@ -781,13 +771,9 @@ export default function App() {
         show.packageType.toLowerCase().includes(searchTerm.toLowerCase());
 
       let matchFilter = true;
-      if (statusFilter === 'Media') {
-        matchFilter = show.packageType !== 'Makeup';
-      } else if (statusFilter === 'Makeup') {
-        matchFilter = show.packageType === 'Makeup';
-      } else if (statusFilter !== 'All') {
-        matchFilter = show.status === statusFilter;
-      }
+      if (statusFilter === 'Media') matchFilter = show.packageType !== 'Makeup';
+      else if (statusFilter === 'Makeup') matchFilter = show.packageType === 'Makeup';
+      else if (statusFilter !== 'All') matchFilter = show.status === statusFilter;
 
       return matchSearch && matchFilter;
     });
@@ -847,7 +833,7 @@ export default function App() {
           const oRev = calculateShowOtherRevenues(s);
           revenue += totalAmt;
           otherRevenues += oRev;
-          
+
           const sPay = calculateShowStaffPay(s);
           const oExp = calculateShowOtherExpenses(s);
           const sExp = sPay + oExp;
@@ -889,14 +875,11 @@ export default function App() {
         }
       });
 
-      const photoProfit = photoRevenue - photoExpenses;
-      const makeupProfit = makeupRevenue - makeupExpenses;
-
-      return { 
-        month: monthNum, revenue, otherRevenues, expenses, staffPayExpenses, otherExpenses, 
-        profit: revenue - expenses, count, 
-        photoRevenue, photoExpenses, photoProfit, photoCount,
-        makeupRevenue, makeupExpenses, makeupProfit, makeupCount,
+      return {
+        month: monthNum, revenue, otherRevenues, expenses, staffPayExpenses, otherExpenses,
+        profit: revenue - expenses, count,
+        photoRevenue, photoExpenses, photoProfit: photoRevenue - photoExpenses, photoCount,
+        makeupRevenue, makeupExpenses, makeupProfit: makeupRevenue - makeupExpenses, makeupCount,
         staffEarnings, staffShowCounts,
         monthShows: monthShows.sort((a, b) => a.date.localeCompare(b.date))
       };
@@ -915,15 +898,8 @@ export default function App() {
         totalMakeupShows: acc.totalMakeupShows + curr.makeupCount
       }),
       {
-        totalRevenue: 0,
-        totalOtherRevenues: 0,
-        totalExpenses: 0,
-        totalStaffPay: 0,
-        totalOtherExpenses: 0,
-        totalProfit: 0,
-        totalShows: 0,
-        totalPhotoShows: 0,
-        totalMakeupShows: 0
+        totalRevenue: 0, totalOtherRevenues: 0, totalExpenses: 0, totalStaffPay: 0,
+        totalOtherExpenses: 0, totalProfit: 0, totalShows: 0, totalPhotoShows: 0, totalMakeupShows: 0
       }
     );
 
@@ -934,7 +910,6 @@ export default function App() {
     try {
       let csvContent = "\uFEFF";
       csvContent += `BÁO CÁO TỔNG KẾT TÀI CHÍNH NĂM ${selectedYear} - OUR JUNE STUDIO\n\n`;
-      
       csvContent += `--- TỔNG HỢP CÁC THÁNG TRONG NĂM ---\n`;
       csvContent += `Tháng,Số lượng Show,Số Show Chụp,Số Show Makeup,Tổng Doanh Thu (VNĐ),Khoản Thu Khác (VNĐ),Chi Phí Lương Thợ (VNĐ),Chi Phí Khác (VNĐ),Tổng Chi Phí (VNĐ),Lợi Nhuận Ròng (VNĐ),Lợi Nhuận Chụp Ảnh,Lợi Nhuận Makeup\n`;
 
@@ -943,14 +918,13 @@ export default function App() {
       });
 
       csvContent += `TỔNG CẢ NĂM,${yearlyStats.annualSummary.totalShows},${yearlyStats.annualSummary.totalPhotoShows},${yearlyStats.annualSummary.totalMakeupShows},${yearlyStats.annualSummary.totalRevenue},${yearlyStats.annualSummary.totalOtherRevenues},${yearlyStats.annualSummary.totalStaffPay},${yearlyStats.annualSummary.totalOtherExpenses},${yearlyStats.annualSummary.totalExpenses},${yearlyStats.annualSummary.totalProfit},,\n\n\n`;
-
       csvContent += `--- DANH SÁCH CHI TIẾT SHOW THEO TỪNG THÁNG TRONG NĂM ---\n\n`;
-      
+
       yearlyStats.monthlyBreakdown.forEach((item) => {
         if (item.monthShows.length > 0) {
           csvContent += `THÁNG ${item.month} (${item.count} show)\n`;
           csvContent += `Ngày,Gói dịch vụ,Tên khách hàng,Trạng thái,Hợp đồng (VNĐ),Thu khác (VNĐ),Tổng doanh thu (VNĐ),Lương ekip (VNĐ),Chi phí phát sinh (VNĐ),Tổng chi phí (VNĐ),Lợi nhuận ròng (VNĐ)\n`;
-          
+
           item.monthShows.forEach((show) => {
             const dateStr = show.endDate && show.endDate !== show.date ? `${show.date} -> ${show.endDate}` : show.date;
             const clientClean = (show.clientName || '').replace(/,/g, ' ');
@@ -976,8 +950,7 @@ export default function App() {
     if (!staffName) return [];
     const matchedShows = [];
     shows.forEach((s) => {
-      if (!s.date) return;
-      if (isNonCommercialPackage(s.packageType)) return;
+      if (!s.date || isNonCommercialPackage(s.packageType)) return;
       const ym = parseYearMonth(s.date);
       if (ym && ym.year === selectedYear) {
         const crewList = getNormalizeCrewList(s.assignedStaff);
@@ -1016,35 +989,41 @@ export default function App() {
     try {
       const showObj = shows.find(s => s.id === showId);
       if (!showObj) return;
-
       const crewList = getNormalizeCrewList(showObj.assignedStaff);
       const updatedCrewList = crewList.map((c) => {
         const identifier = c.id || c.name;
         if (identifier === memberIdentifier) return { ...c, paid: nextPaidStatus };
         return c;
       });
-
-      const showRef = doc(db, "shows", showId);
-      await updateDoc(showRef, { assignedStaff: { crewList: updatedCrewList } });
+      await updateDoc(doc(db, "shows", showId), { assignedStaff: { crewList: updatedCrewList } });
     } catch (error) {
       console.error("Lỗi cập nhật trạng thái thanh toán lương:", error);
     }
   };
 
-  const handleMarkShowAsPaid = async (showObj) => {
-    if (!showObj || showObj.status === 'Đã thanh toán') return;
+  const handleChangeShowPaymentStatus = async (showObj, nextStatus) => {
+    if (!showObj || !nextStatus) return;
+    setOpenStatusMenuShowId(null);
+
+    const prevStatus = showObj.status || 'Chưa cọc';
+    if (prevStatus === nextStatus) return;
 
     const totalRevenueAmt = calculateShowTotalRevenue(showObj);
     const currentDeposit = Number(showObj.depositAmount || 0);
-    const nextDeposit = currentDeposit < totalRevenueAmt ? totalRevenueAmt : currentDeposit;
+    let nextDeposit = currentDeposit;
 
-    auditedPaidShowIdsRef.current.add(showObj.id);
+    if (nextStatus === 'Đã thanh toán') {
+      nextDeposit = Math.max(currentDeposit, totalRevenueAmt);
+      auditedPaidShowIdsRef.current.add(showObj.id);
+    } else if (prevStatus === 'Đã thanh toán' && currentDeposit >= totalRevenueAmt) {
+      nextDeposit = 0;
+    }
 
     const previousSnapshot = { ...showObj };
     delete previousSnapshot.id;
 
     const updatedFields = {
-      status: 'Đã thanh toán',
+      status: nextStatus,
       depositAmount: nextDeposit
     };
 
@@ -1064,12 +1043,12 @@ export default function App() {
         actionType: 'update',
         targetType: 'show',
         targetId: showObj.id,
-        summary: `Cập nhật Đã thanh toán [${showObj.packageType}] - ${showObj.clientName}`,
-        detail: `Từ "${showObj.status || 'Chưa cọc'}" → "Đã thanh toán" · Ngày ${showObj.date}`,
+        summary: `Đổi trạng thái [${showObj.packageType}] - ${showObj.clientName}`,
+        detail: `Từ "${prevStatus}" → "${nextStatus}" · Ngày ${showObj.date}`,
         previousData: previousSnapshot
       });
     } catch (error) {
-      console.error("Lỗi cập nhật trạng thái đã thanh toán:", error);
+      console.error("Lỗi cập nhật trạng thái thanh toán:", error);
     }
   };
 
@@ -1119,13 +1098,8 @@ export default function App() {
     else { setSelectedMonth(selectedMonth + 1); }
   };
 
-  const handlePrevYear = () => {
-    setSelectedYear((y) => y - 1);
-  };
-
-  const handleNextYear = () => {
-    setSelectedYear((y) => y + 1);
-  };
+  const handlePrevYear = () => setSelectedYear((y) => y - 1);
+  const handleNextYear = () => setSelectedYear((y) => y + 1);
 
   const handleOpenShowModal = (showToEdit = null, defaultDate = null) => {
     setModalOriginTab(activeTab);
@@ -1256,8 +1230,7 @@ export default function App() {
         auditedPaidShowIdsRef.current.add(editingShow.id);
 
         await deleteShowFromGoogleCalendar(editingShow);
-        const showRef = doc(db, "shows", editingShow.id);
-        await updateDoc(showRef, payload);
+        await updateDoc(doc(db, "shows", editingShow.id), payload);
         updatedShows = updatedShows.map(s => s.id === editingShow.id ? { ...payload, id: editingShow.id } : s);
 
         await writeActivityLog({
@@ -1282,7 +1255,7 @@ export default function App() {
           detail: `Ngày ${payload.date}${payload.endDate && payload.endDate !== payload.date ? ` → ${payload.endDate}` : ''} · ${payload.location || 'Chưa rõ địa điểm'}`
         });
       }
-      
+
       const syncSuccess = await syncShowToGoogleCalendar(payload);
       if (!syncSuccess) {
         alert("⚠️ Lịch đã được lưu vào web nhưng chưa thể đẩy lên Google Calendar. Vui lòng kiểm tra lại kết nối.");
@@ -1354,11 +1327,9 @@ export default function App() {
       } else {
         await addDoc(collection(db, "shows"), restoredPayload);
       }
-
       if (restoredPayload.date) {
         await syncShowToGoogleCalendar(restoredPayload);
       }
-
       await writeActivityLog({
         actionType: 'restore',
         targetType: 'show',
@@ -1366,7 +1337,6 @@ export default function App() {
         summary: `Khôi phục lịch [${restoredPayload.packageType}] - ${restoredPayload.clientName}`,
         detail: `Khôi phục về bản ngày ${restoredPayload.date} (${logItem.timeLabel})`
       });
-
       alert(`Đã khôi phục lịch "${restoredPayload.clientName}" (${restoredPayload.date}) thành công!`);
     } catch (err) {
       console.error("Lỗi khôi phục lịch:", err);
@@ -1428,8 +1398,7 @@ export default function App() {
     if (!staffFormData.name) return;
     try {
       if (editingStaff) {
-        const staffRef = doc(db, "staff", editingStaff.id);
-        await updateDoc(staffRef, staffFormData);
+        await updateDoc(doc(db, "staff", editingStaff.id), staffFormData);
         await writeActivityLog({
           actionType: 'update',
           targetType: 'staff',
@@ -1473,14 +1442,24 @@ export default function App() {
     }
   };
 
-  const renderStatusBadge = (status) => {
+  const getStatusBadgeClasses = (status) => {
     switch (status) {
-      case 'Chưa cọc': return <span className="bg-[#f0eae1] text-[#7a6e62] text-[10px] font-semibold px-2 py-0.5 rounded-full border border-[#dcd2c4]">Chưa cọc</span>;
-      case 'Đã cọc': return <span className="bg-[#e8dfd2] text-[#4a4036] text-[10px] font-semibold px-2 py-0.5 rounded-full border border-[#d0c4b4]">Đã cọc</span>;
-      case 'Đã thanh toán': return <span className="bg-[#e6f4ea] text-[#137333] text-[10px] font-semibold px-2 py-0.5 rounded-full border border-[#ceead6]">Đã thanh toán</span>;
-      default: return <span className="bg-[#f0eae1] text-[#7a6e62] text-[10px] font-semibold px-2 py-0.5 rounded-full border border-[#dcd2c4]">{status}</span>;
+      case 'Chưa cọc':
+        return 'bg-[#f0eae1] text-[#7a6e62] border-[#dcd2c4]';
+      case 'Đã cọc':
+        return 'bg-[#e8dfd2] text-[#4a4036] border-[#d0c4b4]';
+      case 'Đã thanh toán':
+        return 'bg-[#e6f4ea] text-[#137333] border-[#ceead6]';
+      default:
+        return 'bg-[#f0eae1] text-[#7a6e62] border-[#dcd2c4]';
     }
   };
+
+  const renderStatusBadge = (status) => (
+    <span className={`${getStatusBadgeClasses(status)} text-[10px] font-semibold px-2 py-0.5 rounded-full border`}>
+      {status}
+    </span>
+  );
 
   const renderCalendarStatusIndicator = (status) => {
     switch (status) {
@@ -1531,7 +1510,7 @@ export default function App() {
       {/* Top Header & Sticky Navigation Bar */}
       <header className="bg-[#ffffff] border-b border-[#e6dfd5] sticky top-0 z-40 shadow-xs">
         <div className="max-w-7xl mx-auto px-2.5 sm:px-3 py-2 flex flex-col gap-1.5">
-          
+
           <div className="flex items-center justify-between gap-1.5">
             <div className="flex items-center gap-1.5 min-w-0">
               <span className="font-sans font-bold text-sm sm:text-base tracking-tight text-[#1c1815] truncate">OUR JUNE</span>
@@ -2048,7 +2027,7 @@ export default function App() {
           </div>
         )}
 
-        {/* TAB 4: STAFF MANAGEMENT (GROUPED INTO MEDIA & MAKEUP) */}
+        {/* TAB 4: STAFF MANAGEMENT */}
         {activeTab === 'staff' && (
           <div className="space-y-4">
             <div className="bg-[#ffffff] rounded-xl border border-[#e6dfd5] p-4 sm:p-5 shadow-2xs flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
@@ -2062,7 +2041,6 @@ export default function App() {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              {/* NHÓM 1: MEDIA & QUAY CHỤP */}
               <div className="bg-[#ffffff] rounded-xl border border-[#e6dfd5] p-4 sm:p-5 shadow-2xs space-y-3">
                 <div className="flex justify-between items-center border-b border-[#e6dfd5] pb-2.5">
                   <div className="flex items-center gap-2">
@@ -2105,7 +2083,6 @@ export default function App() {
                 )}
               </div>
 
-              {/* NHÓM 2: MAKEUP & LÀM TÓC */}
               <div className="bg-[#ffffff] rounded-xl border border-[#e6dfd5] p-4 sm:p-5 shadow-2xs space-y-3">
                 <div className="flex justify-between items-center border-b border-[#e6dfd5] pb-2.5">
                   <div className="flex items-center gap-2">
@@ -2697,7 +2674,10 @@ export default function App() {
 
       {/* MODAL: CALENDAR DAY / SINGLE SHOW DETAIL */}
       {selectedCalendarDay && !confirmationModal.isOpen && (
-        <div className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs overscroll-none flex items-center justify-center p-3 overflow-hidden">
+        <div
+          onClick={() => setOpenStatusMenuShowId(null)}
+          className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs overscroll-none flex items-center justify-center p-3 overflow-hidden"
+        >
           <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
             <div className="p-4 sm:px-5 flex justify-between items-center border-b border-[#e6dfd5] bg-[#ffffff] shrink-0">
               <div>
@@ -2734,34 +2714,67 @@ export default function App() {
                   const profit = totalPackage - totalExp;
                   const dateText = show.endDate && show.endDate !== show.date ? `${new Date(`${show.date}T00:00:00`).toLocaleDateString('vi-VN')} ➔ ${new Date(`${show.endDate}T00:00:00`).toLocaleDateString('vi-VN')}` : new Date(`${show.date}T00:00:00`).toLocaleDateString('vi-VN');
                   const clientTel = sanitizeTelHref(show.clientPhone);
-                  const isPaidStatus = show.status === 'Đã thanh toán';
-                  const canQuickMarkPaid = !isNonComm && !isPaidStatus;
+                  const currentStatus = show.status || 'Chưa cọc';
+                  const isPaidStatus = currentStatus === 'Đã thanh toán';
+                  const isStatusMenuOpen = openStatusMenuShowId === show.id;
 
                   return (
                     <div key={show.id} className="bg-[#f7f4ef]/50 p-3.5 rounded-xl border border-[#e6dfd5] space-y-3">
                       <div className="flex justify-between items-start gap-2 border-b border-[#e6dfd5] pb-2">
-                        <div>
+                        <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 flex-wrap">
                             <h4 className="font-bold text-sm text-[#1c1815]">{show.clientName}</h4>
                             <span className="text-[10px] font-bold bg-[#ffffff] border border-[#dcd2c4] text-[#1c1815] px-2 py-0.5 rounded-md">{show.packageType}</span>
                             {!isNonComm && (
-                              <span className="inline-flex items-center gap-1.5">
-                                {renderStatusBadge(show.status)}
-                                {canQuickMarkPaid && (
-                                  <input
-                                    type="checkbox"
-                                    checked={false}
-                                    onChange={() => handleMarkShowAsPaid(show)}
-                                    onClick={(e) => e.stopPropagation()}
-                                    className="w-4 h-4 rounded accent-[#137333] cursor-pointer"
-                                    title="Tick để chuyển trạng thái thành Đã thanh toán"
-                                  />
+                              <div className="relative inline-block" onClick={(e) => e.stopPropagation()}>
+                                <button
+                                  type="button"
+                                  onClick={() => setOpenStatusMenuShowId(isStatusMenuOpen ? null : show.id)}
+                                  className={`${getStatusBadgeClasses(currentStatus)} text-[11px] font-semibold px-2.5 py-0.5 rounded-full border inline-flex items-center gap-1 cursor-pointer active:scale-95 transition`}
+                                  title="Bấm để đổi trạng thái thanh toán"
+                                >
+                                  <span>{currentStatus}</span>
+                                  <span className="text-[9px] opacity-80">▾</span>
+                                </button>
+
+                                {isStatusMenuOpen && (
+                                  <div className="absolute left-0 top-full mt-1.5 z-30 w-44 bg-[#ffffff] rounded-xl border border-[#dcd2c4] shadow-xl p-1 space-y-1">
+                                    {PAYMENT_STATUSES.map((stOption) => {
+                                      const isSelected = currentStatus === stOption;
+                                      return (
+                                        <button
+                                          key={stOption}
+                                          type="button"
+                                          onClick={() => handleChangeShowPaymentStatus(show, stOption)}
+                                          className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-between transition ${
+                                            isSelected
+                                              ? 'bg-[#f2ede6] text-[#1c1815] font-bold'
+                                              : 'text-[#4a4036] hover:bg-[#f7f4ef]'
+                                          }`}
+                                        >
+                                          <span className="flex items-center gap-2">
+                                            <span
+                                              className={`w-2 h-2 rounded-full ${
+                                                stOption === 'Đã thanh toán'
+                                                  ? 'bg-[#137333]'
+                                                  : stOption === 'Đã cọc'
+                                                  ? 'bg-[#85786c]'
+                                                  : 'bg-[#b5a799]'
+                                              }`}
+                                            />
+                                            <span>{stOption}</span>
+                                          </span>
+                                          {isSelected && <span className="text-[#137333] text-xs font-bold">✓</span>}
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
                                 )}
-                              </span>
+                              </div>
                             )}
                           </div>
                           {!isOff && (
-                            <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                            <div className="flex items-center gap-1.5 mt-1 flex-wrap">
                               <p className="text-xs text-[#635950] font-medium">📞 SĐT: {show.clientPhone || 'Chưa có'}</p>
                               {clientTel && (
                                 <a
@@ -2777,7 +2790,7 @@ export default function App() {
                           )}
                           <p className="text-xs text-[#4a4036] font-medium mt-0.5">📅 Thời gian: {dateText}</p>
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 shrink-0">
                           <button onClick={() => { setSelectedCalendarDay(null); handleOpenShowModal(show); }} className="text-xs font-semibold text-[#4a4036] hover:underline flex items-center gap-1"><Icons.Edit className="w-3.5 h-3.5" /> Sửa</button>
                           <button onClick={() => handleDeleteShow(show.id, selectedCalendarDay.dateStr)} className="text-rose-700 hover:text-rose-800 p-1 bg-[#ffffff] border border-rose-200 rounded-md"><Icons.Trash2 className="w-3.5 h-3.5" /></button>
                         </div>
@@ -3016,10 +3029,10 @@ export default function App() {
                   const msgBrandFooter = isMakeupShow ? 'Do Anh Thi Makeup' : 'Our June Studio';
                   const defaultLocationText = isMakeupShow ? 'Tại Do Anh Thi Makeup' : 'Tại Studio Our June';
 
-                  const dateStrText = show.endDate && show.endDate !== show.date 
-                    ? `${new Date(`${show.date}T00:00:00`).toLocaleDateString('vi-VN')} đến ${new Date(`${show.endDate}T00:00:00`).toLocaleDateString('vi-VN')}` 
+                  const dateStrText = show.endDate && show.endDate !== show.date
+                    ? `${new Date(`${show.date}T00:00:00`).toLocaleDateString('vi-VN')} đến ${new Date(`${show.endDate}T00:00:00`).toLocaleDateString('vi-VN')}`
                     : new Date(`${show.date}T00:00:00`).toLocaleDateString('vi-VN');
-                  
+
                   let text = '';
                   if (confirmationModal.type === 'client') {
                     text = `[${msgBrandHeader}] XÁC NHẬN LỊCH HẸN & DỊCH VỤ\n` +
@@ -3030,7 +3043,7 @@ export default function App() {
                            `- Ngày: ${dateStrText}\n` +
                            `- Khung giờ: ${show.startTime || '08:00'} - ${show.endTime || '12:00'}\n` +
                            `- Địa điểm: ${show.location || defaultLocationText}\n`;
-                    
+
                     if (!isNonCommercialPackage(show.packageType)) {
                       text += `- Giá hợp đồng: ${formatCurrency(contractAmt)}\n`;
                       if (otherRevenuesSum > 0) {
