@@ -2912,6 +2912,7 @@ export default function App() {
       {confirmationModal.isOpen && confirmationModal.show && (() => {
         const brandTitle = getBrandName(confirmationModal.show.packageType);
         const contractAmt = Number(confirmationModal.show.totalAmount || 0);
+        const otherRevenuesList = Array.isArray(confirmationModal.show.revenues) ? confirmationModal.show.revenues : [];
         const otherRevenuesSum = calculateShowOtherRevenues(confirmationModal.show);
         const totalRevenueAmt = calculateShowTotalRevenue(confirmationModal.show);
         const depositAmt = Number(confirmationModal.show.depositAmount || 0);
@@ -2959,10 +2960,23 @@ export default function App() {
                     {!isNonCommercialPackage(confirmationModal.show.packageType) && (
                       <div className="bg-[#f7f4ef] p-3.5 rounded-xl border border-[#e6dfd5] space-y-1.5">
                         <div className="flex justify-between text-[#4a4036]"><span>Giá hợp đồng:</span><strong className="text-[#1c1815]">{formatCurrency(contractAmt)}</strong></div>
-                        {otherRevenuesSum > 0 && (
-                          <div className="flex justify-between text-[#137333]"><span>Khoản thu thêm:</span><strong>+{formatCurrency(otherRevenuesSum)}</strong></div>
+                        {otherRevenuesList.length > 0 && (
+                          <div className="space-y-1 pt-1 border-t border-dashed border-[#dcd2c4]">
+                            <div className="flex justify-between text-[#137333] font-semibold">
+                              <span>Khoản thu thêm:</span>
+                              <strong>+{formatCurrency(otherRevenuesSum)}</strong>
+                            </div>
+                            <div className="space-y-0.5 pl-2.5">
+                              {otherRevenuesList.map((rev, idx) => (
+                                <div key={rev.id || idx} className="flex justify-between items-center text-[11px] text-[#4a4036]">
+                                  <span className="truncate pr-2">• {rev.title || 'Khoản thu khác'}</span>
+                                  <span className="font-semibold text-[#137333] shrink-0">+{formatCurrency(rev.amount)}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
                         )}
-                        <div className="flex justify-between text-[#4a4036]"><span>Đã đặt cọc:</span><strong className="text-[#1c1815]">{formatCurrency(depositAmt)}</strong></div>
+                        <div className="flex justify-between text-[#4a4036] pt-1 border-t border-dashed border-[#dcd2c4]"><span>Đã đặt cọc:</span><strong className="text-[#1c1815]">{formatCurrency(depositAmt)}</strong></div>
                         <div className="flex justify-between text-rose-700 font-bold border-t border-[#e6dfd5] pt-1.5 text-sm">
                           <span>Còn lại cần thanh toán:</span>
                           <span>{formatCurrency(remainingAmt)}</span>
@@ -3046,8 +3060,11 @@ export default function App() {
 
                     if (!isNonCommercialPackage(show.packageType)) {
                       text += `- Giá hợp đồng: ${formatCurrency(contractAmt)}\n`;
-                      if (otherRevenuesSum > 0) {
-                        text += `- Khoản thu thêm: +${formatCurrency(otherRevenuesSum)}\n`;
+                      if (otherRevenuesList.length > 0) {
+                        text += `- Khoản thu thêm (+${formatCurrency(otherRevenuesSum)}):\n`;
+                        otherRevenuesList.forEach((rev) => {
+                          text += `  + ${rev.title || 'Khoản thu khác'}: +${formatCurrency(rev.amount)}\n`;
+                        });
                       }
                       text += `- Đã đặt cọc: ${formatCurrency(depositAmt)}\n` +
                               `- Còn lại cần thanh toán: ${formatCurrency(remainingAmt)}\n`;
