@@ -43,22 +43,6 @@ const sanitizeTelHref = (phoneStr) => {
   return String(phoneStr).replace(/[^0-9+]/g, '');
 };
 
-const escapeHtml = (unsafe) => {
-  if (unsafe === null || unsafe === undefined) return '';
-  return String(unsafe)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
-};
-
-const detectContractTemplate = (pkgType) => {
-  if (pkgType === 'Tiệc thân mật') return 'intimate';
-  if (['Tiệc cưới', 'Đính hôn', 'Psc'].includes(pkgType)) return 'wedding';
-  return 'prewedding';
-};
-
 const Icons = {
   Calendar: (props) => (
     <svg className={props.className || "w-5 h-5"} fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -363,13 +347,11 @@ export default function App() {
   const [staffFormData, setStaffFormData] = useState({ name: '', role: 'Photo', phone: '' });
 
   const [confirmationModal, setConfirmationModal] = useState({ isOpen: false, type: 'client', show: null });
-  const [contractModal, setContractModal] = useState({ isOpen: false, show: null, templateType: 'prewedding' });
 
   const hasAnyModalOpen = Boolean(
     isNotificationOpen ||
     syncDeletePrompt.isOpen ||
     confirmationModal.isOpen ||
-    contractModal.isOpen ||
     isShowModalOpen ||
     isStaffModalOpen ||
     selectedStaffForModal ||
@@ -404,8 +386,6 @@ export default function App() {
           setIsNotificationOpen(false);
         } else if (syncDeletePrompt.isOpen && !syncDeletePrompt.isExecuting) {
           setSyncDeletePrompt({ isOpen: false, candidates: [], addedCount: 0, isExecuting: false });
-        } else if (contractModal.isOpen) {
-          setContractModal({ isOpen: false, show: null, templateType: 'prewedding' });
         } else if (confirmationModal.isOpen) {
           setConfirmationModal({ isOpen: false, type: 'client', show: null });
         } else if (isShowModalOpen) {
@@ -421,7 +401,7 @@ export default function App() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [openStatusMenuShowId, isNotificationOpen, syncDeletePrompt.isOpen, syncDeletePrompt.isExecuting, contractModal.isOpen, confirmationModal.isOpen, isShowModalOpen, isStaffModalOpen, selectedStaffForModal, selectedCalendarDay]);
+  }, [openStatusMenuShowId, isNotificationOpen, syncDeletePrompt.isOpen, syncDeletePrompt.isExecuting, confirmationModal.isOpen, isShowModalOpen, isStaffModalOpen, selectedStaffForModal, selectedCalendarDay]);
 
   const handleConnectGoogle = () => {
     if (tokenClient) {
@@ -761,232 +741,6 @@ export default function App() {
       return `${formatted} tr`;
     }
     return formatCurrency(val);
-  };
-
-  const buildContractContext = (show, templateType) => {
-    const crewList = getNormalizeCrewList(show.assignedStaff).filter(c => (c.name || '').trim() || (c.role || '').trim());
-    const hasVideo = crewList.some(c => {
-      const r = (c.role || '').toLowerCase();
-      return r.includes('video') || r.includes('quay') || r.includes('film');
-    });
-    const hasPhoto = crewList.some(c => {
-      const r = (c.role || '').toLowerCase();
-      return r.includes('photo') || r.includes('chụp');
-    });
-
-    const contractAmt = Number(show.totalAmount || 0);
-    const otherRevenuesList = Array.isArray(show.revenues) ? show.revenues : [];
-    const totalAmt = calculateShowTotalRevenue(show);
-    const depositAmt = Number(show.depositAmount || 0);
-    const remainingAmt = Math.max(0, totalAmt - depositAmt);
-
-    const formattedDate = show.endDate && show.endDate !== show.date
-      ? `Từ ngày ${new Date(`${show.date}T00:00:00`).toLocaleDateString('vi-VN')} đến ngày ${new Date(`${show.endDate}T00:00:00`).toLocaleDateString('vi-VN')}`
-      : (show.date ? new Date(`${show.date}T00:00:00`).toLocaleDateString('vi-VN') : '....../....../2026');
-
-    const timeRange = `${show.startTime || '08:00'} - ${show.endTime || '12:00'}`;
-    const shootingLocationFromNotes = (show.notes || '').trim() || (show.location || '').trim() || 'Theo thỏa thuận giữa hai bên';
-
-    let contractTitle = 'HỢP ĐỒNG CUNG CẤP DỊCH VỤ CHỤP ẢNH PRE-WEDDING';
-    let serviceLabel = `Gói chụp Pre-wedding (${show.packageType || 'Prewedding'})`;
-    let deliverables = [
-      'Toàn bộ file ảnh gốc chụp trong buổi chụp (giao qua Google Drive / Shotpik sau buổi chụp).',
-      'Chỉnh sửa màu sắc & retouch chi tiết theo phong cách của Our June Studio (số lượng ảnh hoàn thiện theo gói khách hàng đã chọn).',
-      'Thời gian bàn giao ảnh hoàn thiện: trong vòng 10 – 15 ngày làm việc kể từ ngày Bên B nhận đủ danh sách mã ảnh chọn từ Bên A.',
-      'Sản phẩm in ấn (Album / Ảnh cổng / Ảnh để bàn nếu bao gồm trong gói) được bàn giao sau 07 – 10 ngày kể từ khi Bên A duyệt file thiết kế.'
-    ];
-
-    if (templateType === 'wedding' || templateType === 'intimate') {
-      const isIntimate = templateType === 'intimate';
-      contractTitle = isIntimate
-        ? 'HỢP ĐỒNG CUNG CẤP DỊCH VỤ PHÓNG SỰ TIỆC THÂN MẬT'
-        : 'HỢP ĐỒNG CUNG CẤP DỊCH VỤ PHÓNG SỰ CƯỚI / WEDDING';
-      serviceLabel = isIntimate
-        ? `Gói dịch vụ Tiệc thân mật (${show.packageType || 'Tiệc thân mật'})`
-        : `Gói dịch vụ Wedding / Phóng sự cưới (${show.packageType || 'Tiệc cưới'})`;
-
-      const dynamicDeliverables = [];
-      if (hasPhoto || (!hasPhoto && !hasVideo)) {
-        dynamicDeliverables.push(
-          'Hạng mục Chụp ảnh (Photo): Bàn giao toàn bộ file ảnh gốc chụp trong sự kiện; chỉnh sửa màu sắc đồng bộ toàn bộ bộ ảnh và retouch chi tiết các khoảnh khắc trọng điểm.'
-        );
-      }
-      if (hasVideo) {
-        dynamicDeliverables.push(
-          'Hạng mục Quay phim (Video): Dựng hoàn chỉnh 01 phim Highlight phóng sự sự kiện (độ phân giải Full HD / 4K, lồng nhạc bản quyền/theo thỏa thuận) kèm các source quay theo gói.'
-        );
-      }
-      dynamicDeliverables.push(
-        'Hình thức bàn giao: Gửi link lưu trữ trực tuyến chất lượng cao (Google Drive / Shotpik) trong vòng 15 – 20 ngày làm việc sau ngày diễn ra sự kiện.'
-      );
-      deliverables = dynamicDeliverables;
-    }
-
-    return {
-      contractTitle,
-      serviceLabel,
-      crewList,
-      hasVideo,
-      hasPhoto,
-      contractAmt,
-      otherRevenuesList,
-      totalAmt,
-      depositAmt,
-      remainingAmt,
-      formattedDate,
-      timeRange,
-      shootingLocationFromNotes,
-      deliverables
-    };
-  };
-
-  const handleDownloadContractDoc = (show, templateType) => {
-    const ctx = buildContractContext(show, templateType);
-    const todayVN = new Date().toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
-
-    const crewRowsHtml = ctx.crewList.length > 0
-      ? ctx.crewList.map((member, idx) => `
-          <tr>
-            <td style="border:1px solid #333;padding:6px 8px;text-align:center;">${idx + 1}</td>
-            <td style="border:1px solid #333;padding:6px 8px;font-weight:bold;">${escapeHtml(member.role || 'Ekip')}</td>
-            <td style="border:1px solid #333;padding:6px 8px;">${escapeHtml(member.name || 'Nhân sự Our June Studio')}</td>
-            <td style="border:1px solid #333;padding:6px 8px;">${escapeHtml(member.note || 'Thực hiện theo lịch trình sự kiện')}</td>
-          </tr>
-        `).join('')
-      : `
-          <tr>
-            <td style="border:1px solid #333;padding:6px 8px;text-align:center;">1</td>
-            <td style="border:1px solid #333;padding:6px 8px;font-weight:bold;">Ekip thực hiện</td>
-            <td style="border:1px solid #333;padding:6px 8px;">Our June Studio Team</td>
-            <td style="border:1px solid #333;padding:6px 8px;">Bố trí nhân sự đầy đủ theo gói dịch vụ</td>
-          </tr>
-        `;
-
-    const otherRevHtml = ctx.otherRevenuesList.map(rev => `
-      <li>${escapeHtml(rev.title || 'Khoản thu bổ sung')}: <strong>+${escapeHtml(formatCurrency(rev.amount))}</strong></li>
-    `).join('');
-
-    const deliverablesHtml = ctx.deliverables.map(item => `
-      <li style="margin-bottom:4px;">${escapeHtml(item)}</li>
-    `).join('');
-
-    const docHtml = `
-      <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
-      <head>
-        <meta charset="utf-8" />
-        <title>${escapeHtml(ctx.contractTitle)}</title>
-        <style>
-          @page { size: A4; margin: 1.8cm 2cm; }
-          body { font-family: "Times New Roman", Times, serif; font-size: 13pt; line-height: 1.45; color: #111; }
-          .center { text-align: center; }
-          .bold { font-weight: bold; }
-          .italic { font-style: italic; }
-          .uppercase { text-transform: uppercase; }
-          h1 { font-size: 15pt; margin: 12px 0 4px 0; text-align: center; text-transform: uppercase; }
-          h2 { font-size: 13pt; margin: 14px 0 6px 0; text-transform: uppercase; }
-          p { margin: 4px 0; }
-          table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 12pt; }
-          ul { margin: 4px 0 8px 20px; padding: 0; }
-        </style>
-      </head>
-      <body>
-        <div class="center">
-          <p class="bold uppercase" style="margin:0;">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</p>
-          <p class="bold" style="margin:0;text-decoration:underline;">Độc lập - Tự do - Hạnh phúc</p>
-          <p class="italic" style="text-align:right;margin-top:8px;">Đà Nẵng, ngày ${escapeHtml(todayVN)}</p>
-          <h1>${escapeHtml(ctx.contractTitle)}</h1>
-          <p class="italic">(Số: OJS-${escapeHtml(show.date || '2026').replace(/-/g, '')})</p>
-        </div>
-
-        <p style="margin-top:10px;">Hôm nay, ngày ${escapeHtml(todayVN)}, tại Đà Nẵng, chúng tôi gồm có:</p>
-
-        <h2>I. BÊN SỬ DỤNG DỊCH VỤ (BÊN A)</h2>
-        <p>• Họ và tên khách hàng: <strong>${escapeHtml(show.clientName || '................................................')}</strong></p>
-        <p>• Số điện thoại liên hệ: <strong>${escapeHtml(show.clientPhone || '................................................')}</strong></p>
-        <p>• Địa chỉ / Ghi chú liên hệ: ................................................................................................</p>
-
-        <h2>II. BÊN CUNG CẤP DỊCH VỤ (BÊN B)</h2>
-        <p>• Đơn vị cung cấp: <strong>OUR JUNE STUDIO</strong></p>
-        <p>• Đại diện: <strong>Phan Văn Việt</strong> – Chức vụ: Photographer / Quản lý Studio</p>
-        <p>• Địa chỉ: Hòa Xuân, Cẩm Lệ, Thành phố Đà Nẵng</p>
-        <p>• Website / Portfolio: ourjunestudio.com | Instagram: @ourjune.studio</p>
-
-        <p style="margin-top:8px;">Hai bên thống nhất ký kết hợp đồng cung cấp dịch vụ với các điều khoản cụ thể như sau:</p>
-
-        <h2>ĐIỀU 1: NỘI DUNG DỊCH VỤ, THỜI GIAN &amp; ĐỊA ĐIỂM THỰC HIỆN</h2>
-        <p>• <strong>Gói dịch vụ:</strong> ${escapeHtml(ctx.serviceLabel)}</p>
-        <p>• <strong>Ngày thực hiện:</strong> ${escapeHtml(ctx.formattedDate)}</p>
-        <p>• <strong>Khung giờ dự kiến:</strong> ${escapeHtml(ctx.timeRange)}</p>
-        <p>• <strong>Địa điểm chụp / thực hiện:</strong> ${escapeHtml(ctx.shootingLocationFromNotes)}</p>
-
-        <h2>ĐIỀU 2: NHÂN SỰ THỰC HIỆN (${ctx.crewList.length > 0 ? `${ctx.crewList.length} nhân sự` : 'Theo gói'})</h2>
-        <table>
-          <thead>
-            <tr style="background:#f2ede6;">
-              <th style="border:1px solid #333;padding:6px 8px;width:45px;">STT</th>
-              <th style="border:1px solid #333;padding:6px 8px;width:130px;">Vị trí</th>
-              <th style="border:1px solid #333;padding:6px 8px;">Nhân sự phụ trách</th>
-              <th style="border:1px solid #333;padding:6px 8px;">Ghi chú công việc</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${crewRowsHtml}
-          </tbody>
-        </table>
-
-        <h2>ĐIỀU 3: THÀNH PHẨM BÀN GIAO</h2>
-        <ul>
-          ${deliverablesHtml}
-        </ul>
-
-        <h2>ĐIỀU 4: GIÁ TRỊ HỢP ĐỒNG &amp; PHƯƠNG THỨC THANH TOÁN</h2>
-        <ul>
-          <li>Giá trị gói dịch vụ cơ bản: <strong>${escapeHtml(formatCurrency(ctx.contractAmt))}</strong></li>
-          ${otherRevHtml}
-          <li><strong>Tổng giá trị hợp đồng: ${escapeHtml(formatCurrency(ctx.totalAmt))}</strong></li>
-          <li>Số tiền Bên A đã đặt cọc: <strong>${escapeHtml(formatCurrency(ctx.depositAmt))}</strong></li>
-          <li>Số tiền còn lại Bên A thanh toán ngay sau khi kết thúc buổi chụp / sự kiện: <strong>${escapeHtml(formatCurrency(ctx.remainingAmt))}</strong></li>
-        </ul>
-
-        <h2>ĐIỀU 5: QUYỀN LỢI, TRÁCH NHIỆM CỦA HAI BÊN &amp; ĐIỀU KHOẢN CHUNG</h2>
-        <p>1. <strong>Trách nhiệm Bên B:</strong> Bố trí đúng số lượng và chuyên môn nhân sự đã thỏa thuận; đảm bảo thiết bị tác nghiệp, tác phong đúng giờ và bàn giao sản phẩm đúng tiến độ.</p>
-        <p>2. <strong>Trách nhiệm Bên A:</strong> Phối hợp cung cấp lịch trình chi tiết, hỗ trợ chi phí vé vào cổng / phí địa điểm chụp / chi phí di chuyển ngoài khu vực trung tâm Đà Nẵng (nếu phát sinh theo thỏa thuận) và thanh toán đúng hạn.</p>
-        <p>3. <strong>Thay đổi lịch trình:</strong> Trường hợp thời tiết bất khả kháng hoặc thay đổi ngày tổ chức, Bên A thông báo cho Bên B trước ít nhất 05 ngày để hai bên sắp xếp lịch mới phù hợp. Khoản tiền đặt cọc không hoàn lại nếu Bên A tự ý hủy hợp đồng.</p>
-        <p>4. Hợp đồng được lập thành 02 bản có giá trị pháp lý như nhau, mỗi bên giữ 01 bản và có hiệu lực kể từ ngày ký.</p>
-
-        <table style="border:none;margin-top:24px;">
-          <tr>
-            <td style="border:none;width:50%;text-align:center;vertical-align:top;">
-              <p class="bold uppercase">ĐẠI DIỆN BÊN A</p>
-              <p class="italic">(Ký và ghi rõ họ tên)</p>
-              <br/><br/><br/><br/>
-              <p class="bold">${escapeHtml(show.clientName || '')}</p>
-            </td>
-            <td style="border:none;width:50%;text-align:center;vertical-align:top;">
-              <p class="bold uppercase">ĐẠI DIỆN BÊN B</p>
-              <p class="italic">(Ký và ghi rõ họ tên)</p>
-              <br/><br/><br/><br/>
-              <p class="bold">OUR JUNE STUDIO</p>
-            </td>
-          </tr>
-        </table>
-      </body>
-      </html>
-    `;
-
-    const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const safeClientName = (show.clientName || 'KhachHang')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^a-zA-Z0-9_-]+/g, '_');
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `HopDong_${safeClientName}_${show.date || 'OurJuneStudio'}.doc`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
   };
 
   const isShowOnDate = (show, dateStr) => {
@@ -2919,7 +2673,7 @@ export default function App() {
       )}
 
       {/* MODAL: CALENDAR DAY / SINGLE SHOW DETAIL */}
-      {selectedCalendarDay && !confirmationModal.isOpen && !contractModal.isOpen && (
+      {selectedCalendarDay && !confirmationModal.isOpen && (
         <div
           onClick={() => setOpenStatusMenuShowId(null)}
           className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs overscroll-none flex items-center justify-center p-3 overflow-hidden"
@@ -3127,24 +2881,13 @@ export default function App() {
                       )}
 
                       {!isOff && (
-                        <div className="space-y-2 pt-1 border-t border-[#e6dfd5]">
-                          <div className="flex flex-col sm:flex-row gap-2">
-                            <button onClick={() => setConfirmationModal({ isOpen: true, type: 'client', show })} className="flex-1 bg-[#2c2621] text-[#f9f6f0] hover:bg-[#4a4036] px-3 py-1.5 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 transition">
-                              📄 Thông tin gửi Khách xác nhận
-                            </button>
-                            {!isNonComm && (
-                              <button onClick={() => setConfirmationModal({ isOpen: true, type: 'staff', show })} className="flex-1 bg-[#ffffff] hover:bg-[#f2ede6] text-[#1c1815] border border-[#dcd2c4] px-3 py-1.5 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 transition">
-                                👥 Thông tin gửi Nhân sự xác nhận
-                              </button>
-                            )}
-                          </div>
-                          {!isNonComm && show.packageType !== 'Makeup' && (
-                            <button
-                              type="button"
-                              onClick={() => setContractModal({ isOpen: true, show, templateType: detectContractTemplate(show.packageType) })}
-                              className="w-full bg-[#e6f4ea] hover:bg-[#ceead6] text-[#137333] border border-[#ceead6] px-3 py-1.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1.5 transition"
-                            >
-                              📜 Xuất Hợp Đồng Dịch Vụ
+                        <div className="flex flex-col sm:flex-row gap-2 pt-1 border-t border-[#e6dfd5]">
+                          <button onClick={() => setConfirmationModal({ isOpen: true, type: 'client', show })} className="flex-1 bg-[#2c2621] text-[#f9f6f0] hover:bg-[#4a4036] px-3 py-1.5 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 transition">
+                            📄 Thông tin gửi Khách xác nhận
+                          </button>
+                          {!isNonComm && (
+                            <button onClick={() => setConfirmationModal({ isOpen: true, type: 'staff', show })} className="flex-1 bg-[#ffffff] hover:bg-[#f2ede6] text-[#1c1815] border border-[#dcd2c4] px-3 py-1.5 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 transition">
+                              👥 Thông tin gửi Nhân sự xác nhận
                             </button>
                           )}
                         </div>
@@ -3164,150 +2907,6 @@ export default function App() {
           </div>
         </div>
       )}
-
-      {/* MODAL: EXPORT CONTRACT (.DOC) */}
-      {contractModal.isOpen && contractModal.show && (() => {
-        const show = contractModal.show;
-        const tplType = contractModal.templateType;
-        const ctx = buildContractContext(show, tplType);
-
-        return (
-          <div className="fixed inset-0 z-[65] bg-[#1c1815]/75 backdrop-blur-md overscroll-none flex items-center justify-center p-3 overflow-hidden">
-            <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
-              <div className="p-3.5 border-b border-[#e6dfd5] flex justify-between items-center bg-[#ffffff] shrink-0">
-                <span className="font-bold text-xs uppercase tracking-wider text-[#137333]">
-                  📜 Xuất Hợp Đồng — Our June Studio
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setContractModal({ isOpen: false, show: null, templateType: 'prewedding' })}
-                  className="text-[#635950] hover:text-[#1c1815] p-1"
-                >
-                  <Icons.X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <div className="px-4 py-2.5 bg-[#f7f4ef] border-b border-[#e6dfd5] space-y-1.5 shrink-0">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#635950] block">Chọn mẫu hợp đồng:</span>
-                <div className="grid grid-cols-3 gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setContractModal(prev => ({ ...prev, templateType: 'prewedding' }))}
-                    className={`py-1.5 px-2 rounded-lg text-[11px] font-semibold border transition ${
-                      tplType === 'prewedding'
-                        ? 'bg-[#2c2621] text-[#f9f6f0] border-[#2c2621]'
-                        : 'bg-[#ffffff] text-[#4a4036] border-[#dcd2c4] hover:bg-[#f2ede6]'
-                    }`}
-                  >
-                    Pre-wedding
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setContractModal(prev => ({ ...prev, templateType: 'wedding' }))}
-                    className={`py-1.5 px-2 rounded-lg text-[11px] font-semibold border transition ${
-                      tplType === 'wedding'
-                        ? 'bg-[#2c2621] text-[#f9f6f0] border-[#2c2621]'
-                        : 'bg-[#ffffff] text-[#4a4036] border-[#dcd2c4] hover:bg-[#f2ede6]'
-                    }`}
-                  >
-                    Wedding / PSC
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setContractModal(prev => ({ ...prev, templateType: 'intimate' }))}
-                    className={`py-1.5 px-2 rounded-lg text-[11px] font-semibold border transition ${
-                      tplType === 'intimate'
-                        ? 'bg-[#2c2621] text-[#f9f6f0] border-[#2c2621]'
-                        : 'bg-[#ffffff] text-[#4a4036] border-[#dcd2c4] hover:bg-[#f2ede6]'
-                    }`}
-                  >
-                    Tiệc thân mật
-                  </button>
-                </div>
-              </div>
-
-              <div className="p-4 space-y-3 overflow-y-auto overscroll-contain flex-1 text-xs text-[#1c1815]">
-                <div className="text-center border-b border-[#e6dfd5] pb-2.5">
-                  <p className="font-bold text-sm uppercase">{ctx.contractTitle}</p>
-                  <p className="text-[11px] text-[#635950] mt-0.5">{ctx.serviceLabel}</p>
-                </div>
-
-                <div className="bg-[#f7f4ef] p-3 rounded-xl border border-[#e6dfd5] space-y-1.5">
-                  <div className="flex justify-between"><span className="text-[#635950]">Bên A (Khách hàng):</span><strong>{show.clientName}</strong></div>
-                  <div className="flex justify-between"><span className="text-[#635950]">Số điện thoại:</span><strong>{show.clientPhone || 'Chưa cung cấp'}</strong></div>
-                  <div className="flex justify-between"><span className="text-[#635950]">Ngày thực hiện:</span><strong>{ctx.formattedDate}</strong></div>
-                  <div className="flex justify-between"><span className="text-[#635950]">Khung giờ:</span><strong>{ctx.timeRange}</strong></div>
-                  <div className="pt-1 border-t border-dashed border-[#dcd2c4]">
-                    <span className="text-[#635950] block">📍 Địa điểm chụp (từ ghi chú):</span>
-                    <strong className="text-[#1c1815] block mt-0.5 whitespace-pre-wrap">{ctx.shootingLocationFromNotes}</strong>
-                  </div>
-                </div>
-
-                <div className="bg-[#f7f4ef] p-3 rounded-xl border border-[#e6dfd5] space-y-1.5">
-                  <span className="font-bold text-[11px] text-[#635950] uppercase tracking-wider block">
-                    👥 Nhân sự thực hiện ({ctx.crewList.length} nhân sự):
-                  </span>
-                  {ctx.crewList.length > 0 ? (
-                    <div className="space-y-1">
-                      {ctx.crewList.map((member, idx) => (
-                        <div key={member.id || idx} className="flex justify-between items-center bg-[#ffffff] px-2.5 py-1.5 rounded border border-[#e6dfd5]">
-                          <span><strong>{member.role}:</strong> {member.name || 'Nhân sự Studio'}</span>
-                          {member.note && <span className="text-[10px] text-[#635950] italic truncate max-w-[140px]">{member.note}</span>}
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="text-[11px] text-[#635950] italic">Chưa gắn nhân sự cụ thể trong show (sẽ để mục nhân sự mặc định của Studio).</p>
-                  )}
-                </div>
-
-                <div className="bg-[#f7f4ef] p-3 rounded-xl border border-[#e6dfd5] space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-[11px] text-[#635950] uppercase tracking-wider">📦 Thành phẩm bàn giao:</span>
-                    {(tplType === 'wedding' || tplType === 'intimate') && (
-                      <span className="text-[10px] font-semibold text-[#137333] bg-[#e6f4ea] px-2 py-0.5 rounded border border-[#ceead6]">
-                        {ctx.hasPhoto ? 'Có Photo' : ''}{ctx.hasPhoto && ctx.hasVideo ? ' + ' : ''}{ctx.hasVideo ? 'Có Quay phim' : ''}
-                      </span>
-                    )}
-                  </div>
-                  <ul className="list-disc pl-4 space-y-1 text-[11px] text-[#4a4036]">
-                    {ctx.deliverables.map((d, i) => (
-                      <li key={i}>{d}</li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="bg-[#f7f4ef] p-3 rounded-xl border border-[#e6dfd5] space-y-1">
-                  <div className="flex justify-between"><span className="text-[#635950]">Tổng giá trị hợp đồng:</span><strong>{formatCurrency(ctx.totalAmt)}</strong></div>
-                  <div className="flex justify-between"><span className="text-[#635950]">Đã đặt cọc:</span><strong>{formatCurrency(ctx.depositAmt)}</strong></div>
-                  <div className="flex justify-between text-rose-700 font-bold border-t border-[#dcd2c4] pt-1">
-                    <span>Còn lại thanh toán:</span>
-                    <span>{formatCurrency(ctx.remainingAmt)}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-3 bg-[#ffffff] border-t border-[#e6dfd5] flex justify-between gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => handleDownloadContractDoc(show, tplType)}
-                  className="flex-1 bg-[#137333] hover:bg-[#0f5c28] text-white px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition"
-                >
-                  <Icons.Download className="w-4 h-4" />
-                  <span>Tải File Hợp Đồng (.doc)</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setContractModal({ isOpen: false, show: null, templateType: 'prewedding' })}
-                  className="px-4 py-2 border border-[#e6dfd5] text-[#635950] rounded-xl text-xs font-semibold"
-                >
-                  Đóng
-                </button>
-              </div>
-            </div>
-          </div>
-        );
-      })()}
 
       {/* MODAL: EXPORT CONFIRMATION CARDS */}
       {confirmationModal.isOpen && confirmationModal.show && (() => {
