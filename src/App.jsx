@@ -43,6 +43,24 @@ const sanitizeTelHref = (phoneStr) => {
   return String(phoneStr).replace(/[^0-9+]/g, '');
 };
 
+const splitTimeRange = (timeRangeStr) => {
+  if (!timeRangeStr || typeof timeRangeStr !== 'string') {
+    return { startTime: '', endTime: '' };
+  }
+  const parts = timeRangeStr.split('-').map(s => s.trim()).filter(Boolean);
+  return {
+    startTime: parts[0] || '',
+    endTime: parts[1] || ''
+  };
+};
+
+const formatTimeRange = (startTime, endTime) => {
+  const s = (startTime || '').trim();
+  const e = (endTime || '').trim();
+  if (s && e) return `${s} - ${e}`;
+  return s || e || '';
+};
+
 const Icons = {
   Calendar: (props) => (
     <svg className={props.className || "w-5 h-5"} fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -135,7 +153,6 @@ const PACKAGES = [
   'Freelance'
 ];
 
-const LEAD_STATUSES = ['Đang tư vấn', 'Đã chốt show', 'Tạm hoãn'];
 const PAYMENT_STATUSES = ['Chưa cọc', 'Đã cọc', 'Đã thanh toán'];
 
 const normalizePackageName = (pkg) => {
@@ -168,7 +185,6 @@ export default function App() {
   const [selectedMonth, setSelectedMonth] = useState(currentVNParts.month);
   const [selectedYear, setSelectedYear] = useState(currentVNParts.year);
   const [leadSearchTerm, setLeadSearchTerm] = useState('');
-  const [leadStatusFilter, setLeadStatusFilter] = useState('All');
   const [isAuditingWaitingLeads, setIsAuditingWaitingLeads] = useState(false);
 
   const [shows, setShows] = useState([]);
@@ -372,7 +388,8 @@ export default function App() {
     interestedPackage: '',
     expectedDate: '',
     expectedEndDate: '',
-    expectedTime: '',
+    expectedStartTime: '',
+    expectedEndTime: '',
     expectedLocation: '',
     requirementsNote: '',
     promoOffer: '',
@@ -802,30 +819,31 @@ export default function App() {
     return matchStart || matchEnd;
   };
 
+  const consultingLeads = useMemo(() => {
+    return leads.filter((lead) => (lead.status || 'Đang tư vấn') === 'Đang tư vấn');
+  }, [leads]);
+
   const filteredLeads = useMemo(() => {
-    return leads.filter((lead) => {
+    return consultingLeads.filter((lead) => {
       const q = leadSearchTerm.trim().toLowerCase();
-      const matchSearch = !q ||
+      if (!q) return true;
+      return (
         (lead.clientName || '').toLowerCase().includes(q) ||
         (lead.clientPhone || '').toLowerCase().includes(q) ||
         (lead.interestedPackage || '').toLowerCase().includes(q) ||
         (lead.expectedLocation || '').toLowerCase().includes(q) ||
         (lead.requirementsNote || '').toLowerCase().includes(q) ||
-        (lead.promoOffer || '').toLowerCase().includes(q);
-
-      const currentLeadStatus = lead.status || 'Đang tư vấn';
-      const matchStatus = leadStatusFilter === 'All' || currentLeadStatus === leadStatusFilter;
-      return matchSearch && matchStatus;
+        (lead.promoOffer || '').toLowerCase().includes(q)
+      );
     });
-  }, [leads, leadSearchTerm, leadStatusFilter]);
+  }, [consultingLeads, leadSearchTerm]);
 
   const leadSummaryStats = useMemo(() => {
-    const consultingCount = leads.filter(l => (l.status || 'Đang tư vấn') === 'Đang tư vấn').length;
-    const scheduledCount = leads.filter(l => Boolean(l.expectedDate) && (l.status || 'Đang tư vấn') === 'Đang tư vấn').length;
-    const convertedCount = leads.filter(l => l.status === 'Đã chốt show').length;
-    const promoCount = leads.filter(l => Boolean((l.promoOffer || '').trim())).length;
-    return { consultingCount, scheduledCount, convertedCount, promoCount };
-  }, [leads]);
+    const consultingCount = consultingLeads.length;
+    const scheduledCount = consultingLeads.filter(l => Boolean(l.expectedDate)).length;
+    const promoCount = consultingLeads.filter(l => Boolean((l.promoOffer || '').trim())).length;
+    return { consultingCount, scheduledCount, promoCount };
+  }, [consultingLeads]);
 
   const handleAuditWaitingShowsToLeads = async () => {
     if (isAuditingWaitingLeads) return;
@@ -854,20 +872,18 @@ export default function App() {
           (l.expectedDate || '') === (wShow.date || '')
         );
 
+        const timeLabel = formatTimeRange(wShow.startTime, wShow.endTime);
+
         if (matchedLead) {
           await updateDoc(doc(db, "leads", matchedLead.id), {
             waitingShowId: wShow.id,
             expectedEndDate: matchedLead.expectedEndDate || wShow.endDate || wShow.date || '',
-            expectedTime: matchedLead.expectedTime || ((wShow.startTime && wShow.endTime) ? `${wShow.startTime} - ${wShow.endTime}` : (wShow.startTime || '')),
+            expectedTime: matchedLead.expectedTime || timeLabel,
             expectedLocation: matchedLead.expectedLocation || wShow.location || ''
           });
           linkedCount++;
           continue;
         }
-
-        const timeLabel = (wShow.startTime && wShow.endTime)
-          ? `${wShow.startTime} - ${wShow.endTime}`
-          : (wShow.startTime || '');
 
         const newLeadPayload = {
           clientName: (wShow.clientName || 'Khách đợi lịch').trim(),
@@ -899,7 +915,6 @@ export default function App() {
       }
 
       setLeadSearchTerm('');
-      setLeadStatusFilter('All');
       alert(`Rà soát hoàn tất!\n- Tổng lịch Đợi khách: ${waitingShows.length}\n- Đã list thêm mới vào tab Khách Hàng: ${addedCount}\n- Đã có / liên kết sẵn: ${linkedCount}`);
     } catch (err) {
       console.error("Lỗi rà soát lịch Đợi khách sang tab Khách Hàng:", err);
@@ -1259,18 +1274,17 @@ export default function App() {
       return { waitingShowId: null, gCalSynced: true };
     }
 
-    const [startHour = '08:00', endHour = '12:00'] = (leadObj.expectedTime || '')
-      .split('-')
-      .map(s => s.trim())
-      .filter(Boolean);
+    const parsedTimes = splitTimeRange(leadObj.expectedTime || '');
+    const startHour = parsedTimes.startTime || '08:00';
+    const endHour = parsedTimes.endTime || '12:00';
 
     const waitingPayload = {
       clientName: leadObj.clientName.trim(),
       clientPhone: (leadObj.clientPhone || '').trim(),
       date: startDate,
       endDate: endDate || startDate,
-      startTime: startHour || '08:00',
-      endTime: endHour || '12:00',
+      startTime: startHour,
+      endTime: endHour,
       packageType: 'Đợi khách',
       location: (leadObj.expectedLocation || '').trim(),
       assignedStaff: { crewList: [] },
@@ -1301,6 +1315,7 @@ export default function App() {
 
   const handleOpenLeadModal = (leadToEdit = null) => {
     if (leadToEdit) {
+      const parsedTimes = splitTimeRange(leadToEdit.expectedTime || '');
       setEditingLead(leadToEdit);
       setLeadFormData({
         clientName: leadToEdit.clientName || '',
@@ -1308,7 +1323,8 @@ export default function App() {
         interestedPackage: leadToEdit.interestedPackage || '',
         expectedDate: leadToEdit.expectedDate || '',
         expectedEndDate: leadToEdit.expectedEndDate || leadToEdit.expectedDate || '',
-        expectedTime: leadToEdit.expectedTime || '',
+        expectedStartTime: parsedTimes.startTime,
+        expectedEndTime: parsedTimes.endTime,
         expectedLocation: leadToEdit.expectedLocation || '',
         requirementsNote: leadToEdit.requirementsNote || '',
         promoOffer: leadToEdit.promoOffer || '',
@@ -1323,7 +1339,8 @@ export default function App() {
         interestedPackage: '',
         expectedDate: '',
         expectedEndDate: '',
-        expectedTime: '',
+        expectedStartTime: '',
+        expectedEndTime: '',
         expectedLocation: '',
         requirementsNote: '',
         promoOffer: '',
@@ -1342,13 +1359,14 @@ export default function App() {
     if (!leadFormData.clientName.trim()) return;
 
     try {
+      const formattedTimeRange = formatTimeRange(leadFormData.expectedStartTime, leadFormData.expectedEndTime);
       const normalizedLead = {
         clientName: leadFormData.clientName.trim(),
         clientPhone: (leadFormData.clientPhone || '').trim(),
         interestedPackage: leadFormData.interestedPackage || '',
         expectedDate: (leadFormData.expectedDate || '').trim(),
         expectedEndDate: (leadFormData.expectedEndDate || leadFormData.expectedDate || '').trim(),
-        expectedTime: (leadFormData.expectedTime || '').trim(),
+        expectedTime: formattedTimeRange,
         expectedLocation: (leadFormData.expectedLocation || '').trim(),
         requirementsNote: (leadFormData.requirementsNote || '').trim(),
         promoOffer: (leadFormData.promoOffer || '').trim(),
@@ -1396,7 +1414,6 @@ export default function App() {
       setIsLeadModalOpen(false);
       setEditingLead(null);
       setLeadSearchTerm('');
-      setLeadStatusFilter('All');
       setActiveTab('leads');
     } catch (err) {
       console.error("Lỗi lưu khách hàng theo dõi:", err);
@@ -1432,9 +1449,7 @@ export default function App() {
     setConvertingLead(leadObj);
 
     const isDirectCommercialPkg = PACKAGES.includes(leadObj.interestedPackage) && !isNonCommercialPackage(leadObj.interestedPackage);
-    const timeParts = (leadObj.expectedTime || '').split('-').map(s => s.trim());
-    const startTimePrefill = timeParts[0] || '';
-    const endTimePrefill = timeParts[1] || '';
+    const parsedTimes = splitTimeRange(leadObj.expectedTime || '');
 
     const noteLines = [];
     if (leadObj.interestedPackage) {
@@ -1455,8 +1470,8 @@ export default function App() {
       clientPhone: leadObj.clientPhone || '',
       date: startDatePrefill,
       endDate: endDatePrefill,
-      startTime: startTimePrefill,
-      endTime: endTimePrefill,
+      startTime: parsedTimes.startTime,
+      endTime: parsedTimes.endTime,
       packageType: isDirectCommercialPkg ? leadObj.interestedPackage : '',
       location: leadObj.expectedLocation || '',
       assignedStaff: { crewList: [] },
@@ -1850,17 +1865,6 @@ export default function App() {
     }
   };
 
-  const getLeadStatusBadge = (status) => {
-    switch (status) {
-      case 'Đã chốt show':
-        return <span className="bg-[#e6f4ea] text-[#137333] border-[#ceead6] text-[10px] font-semibold px-2 py-0.5 rounded-full border">Đã chốt show</span>;
-      case 'Tạm hoãn':
-        return <span className="bg-[#f0eae1] text-[#7a6e62] border-[#dcd2c4] text-[10px] font-semibold px-2 py-0.5 rounded-full border">Tạm hoãn</span>;
-      default:
-        return <span className="bg-amber-50 text-amber-900 border-amber-200 text-[10px] font-semibold px-2 py-0.5 rounded-full border">Đang tư vấn</span>;
-    }
-  };
-
   const renderCalendarStatusIndicator = (status) => {
     switch (status) {
       case 'Chưa cọc': return <span className="text-[8px] px-1.5 py-0.2 bg-[#f0eae1] text-[#7a6e62] rounded font-semibold border border-[#dcd2c4]">Chưa cọc</span>;
@@ -2199,7 +2203,7 @@ export default function App() {
         {/* TAB 2: THEO DÕI KHÁCH HÀNG ĐANG TƯ VẤN */}
         {activeTab === 'leads' && (
           <div className="space-y-3">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div className="grid grid-cols-3 gap-2.5">
               <div className="bg-[#ffffff] p-3 rounded-xl border border-[#e6dfd5] shadow-2xs space-y-1">
                 <span className="text-[11px] font-semibold text-[#635950] uppercase tracking-wider">Đang Tư Vấn</span>
                 <div className="text-xl sm:text-2xl font-bold text-[#1c1815]">{leadSummaryStats.consultingCount}</div>
@@ -2209,39 +2213,22 @@ export default function App() {
                 <div className="text-xl sm:text-2xl font-bold text-amber-800">{leadSummaryStats.scheduledCount}</div>
               </div>
               <div className="bg-[#ffffff] p-3 rounded-xl border border-[#e6dfd5] shadow-2xs space-y-1">
-                <span className="text-[11px] font-semibold text-[#137333] uppercase tracking-wider">Đã Chốt Show</span>
-                <div className="text-xl sm:text-2xl font-bold text-[#137333]">{leadSummaryStats.convertedCount}</div>
-              </div>
-              <div className="bg-[#ffffff] p-3 rounded-xl border border-[#e6dfd5] shadow-2xs space-y-1">
-                <span className="text-[11px] font-semibold text-[#4a4036] uppercase tracking-wider">Có Ưu Đãi Báo</span>
-                <div className="text-xl sm:text-2xl font-bold text-[#4a4036]">{leadSummaryStats.promoCount}</div>
+                <span className="text-[11px] font-semibold text-[#137333] uppercase tracking-wider">Có Ưu Đãi Báo</span>
+                <div className="text-xl sm:text-2xl font-bold text-[#137333]">{leadSummaryStats.promoCount}</div>
               </div>
             </div>
 
             <div className="bg-[#ffffff] p-3 rounded-xl border border-[#e6dfd5] flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-2">
-              <div className="flex flex-col sm:flex-row gap-2 flex-1">
-                <div className="relative flex-1 max-w-md">
-                  <Icons.Search className="w-4 h-4 absolute left-3 top-2.5 text-[#635950]" />
-                  <input
-                    type="text"
-                    placeholder="Tìm tên khách, SĐT, gói quan tâm, lưu ý, ưu đãi..."
-                    value={leadSearchTerm}
-                    onChange={(e) => setLeadSearchTerm(e.target.value)}
-                    style={{ fontSize: '16px' }}
-                    className="w-full pl-9 pr-3 py-1.5 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg text-xs font-medium focus:outline-none text-[#1c1815]"
-                  />
-                </div>
-                <select
-                  value={leadStatusFilter}
-                  onChange={(e) => setLeadStatusFilter(e.target.value)}
+              <div className="relative flex-1 max-w-md">
+                <Icons.Search className="w-4 h-4 absolute left-3 top-2.5 text-[#635950]" />
+                <input
+                  type="text"
+                  placeholder="Tìm tên khách, SĐT, gói quan tâm, lưu ý, ưu đãi..."
+                  value={leadSearchTerm}
+                  onChange={(e) => setLeadSearchTerm(e.target.value)}
                   style={{ fontSize: '16px' }}
-                  className="w-full sm:w-auto px-2.5 py-1.5 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg text-xs font-semibold text-[#635950] focus:outline-none"
-                >
-                  <option value="All">Tất cả khách theo dõi</option>
-                  {LEAD_STATUSES.map((st) => (
-                    <option key={st} value={st}>{st}</option>
-                  ))}
-                </select>
+                  className="w-full pl-9 pr-3 py-1.5 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg text-xs font-medium focus:outline-none text-[#1c1815]"
+                />
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
@@ -2267,7 +2254,7 @@ export default function App() {
             <div className="space-y-3">
               {filteredLeads.length === 0 ? (
                 <div className="bg-[#ffffff] p-8 rounded-xl border border-[#e6dfd5] text-center space-y-2">
-                  <p className="text-[#635950] font-medium text-xs">Chưa có khách hàng nào trong danh sách theo dõi tư vấn.</p>
+                  <p className="text-[#635950] font-medium text-xs">Chưa có khách hàng đang tư vấn nào trong danh sách.</p>
                   <button
                     type="button"
                     onClick={() => handleOpenLeadModal(null)}
@@ -2279,7 +2266,6 @@ export default function App() {
               ) : (
                 filteredLeads.map((lead) => {
                   const clientTel = sanitizeTelHref(lead.clientPhone);
-                  const currentStatus = lead.status || 'Đang tư vấn';
                   const isCreatedToday = Boolean(lead.createdAt) && new Intl.DateTimeFormat('en-CA', {
                     timeZone: 'Asia/Ho_Chi_Minh',
                     year: 'numeric',
@@ -2300,13 +2286,13 @@ export default function App() {
                           {isCreatedToday && (
                             <span className="bg-blue-50 text-blue-900 border-blue-200 text-[10px] font-bold px-2 py-0.5 rounded-full border">Vừa thêm</span>
                           )}
-                          {getLeadStatusBadge(currentStatus)}
+                          <span className="bg-amber-50 text-amber-900 border-amber-200 text-[10px] font-semibold px-2 py-0.5 rounded-full border">Đang tư vấn</span>
                           {lead.interestedPackage && (
                             <span className="font-semibold text-[11px] bg-[#f2ede6] border border-[#dcd2c4] text-[#4a4036] px-2 py-0.5 rounded-md">
                               Gói: {lead.interestedPackage}
                             </span>
                           )}
-                          {lead.expectedDate && currentStatus === 'Đang tư vấn' && (
+                          {lead.expectedDate && (
                             <span className="text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-md">
                               Lịch Đợi khách: {new Date(`${lead.expectedDate}T00:00:00`).toLocaleDateString('vi-VN')}
                             </span>
@@ -2314,16 +2300,14 @@ export default function App() {
                         </div>
 
                         <div className="flex items-center gap-1.5 flex-wrap self-end sm:self-auto">
-                          {currentStatus !== 'Đã chốt show' && (
-                            <button
-                              type="button"
-                              onClick={() => handleConvertLeadToShow(lead)}
-                              className="px-2.5 py-1.5 rounded-lg bg-[#137333] hover:bg-[#0f5c28] text-white text-xs font-semibold transition flex items-center gap-1"
-                              title="Chuyển thông tin khách sang mẫu tạo Show mới"
-                            >
-                              <span>✓ Chốt & Tạo Show</span>
-                            </button>
-                          )}
+                          <button
+                            type="button"
+                            onClick={() => handleConvertLeadToShow(lead)}
+                            className="px-2.5 py-1.5 rounded-lg bg-[#137333] hover:bg-[#0f5c28] text-white text-xs font-semibold transition flex items-center gap-1"
+                            title="Chuyển thông tin khách sang mẫu tạo Show mới"
+                          >
+                            <span>✓ Chốt & Tạo Show</span>
+                          </button>
                           <button
                             type="button"
                             onClick={() => handleOpenLeadModal(lead)}
@@ -2794,29 +2778,39 @@ export default function App() {
                 )}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-bold text-[#4a4036]">Khung Giờ Dự Kiến</label>
+                  <label className="block text-[11px] font-bold text-[#4a4036]">Giờ Bắt Đầu</label>
                   <input
-                    type="text"
-                    value={leadFormData.expectedTime}
-                    onChange={(e) => setLeadFormData({ ...leadFormData, expectedTime: e.target.value })}
-                    placeholder="VD: 08:00 - 11:00"
+                    type="time"
+                    value={leadFormData.expectedStartTime}
+                    onChange={(e) => setLeadFormData({ ...leadFormData, expectedStartTime: e.target.value })}
                     style={{ fontSize: '16px' }}
-                    className="w-full px-2.5 py-1.5 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#1c1815] focus:outline-none"
+                    className="w-full px-2.5 py-1 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#1c1815] focus:outline-none"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-bold text-[#4a4036]">Địa Điểm Dự Kiến</label>
+                  <label className="block text-[11px] font-bold text-[#4a4036]">Giờ Kết Thúc</label>
                   <input
-                    type="text"
-                    value={leadFormData.expectedLocation}
-                    onChange={(e) => setLeadFormData({ ...leadFormData, expectedLocation: e.target.value })}
-                    placeholder="VD: Studio, Hải Châu..."
+                    type="time"
+                    value={leadFormData.expectedEndTime}
+                    onChange={(e) => setLeadFormData({ ...leadFormData, expectedEndTime: e.target.value })}
                     style={{ fontSize: '16px' }}
-                    className="w-full px-2.5 py-1.5 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#1c1815] focus:outline-none"
+                    className="w-full px-2.5 py-1 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#1c1815] focus:outline-none"
                   />
                 </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-[11px] font-bold text-[#4a4036]">Địa Điểm Dự Kiến</label>
+                <input
+                  type="text"
+                  value={leadFormData.expectedLocation}
+                  onChange={(e) => setLeadFormData({ ...leadFormData, expectedLocation: e.target.value })}
+                  placeholder="VD: Studio, Hải Châu..."
+                  style={{ fontSize: '16px' }}
+                  className="w-full px-2.5 py-1.5 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#1c1815] focus:outline-none"
+                />
               </div>
 
               <div className="space-y-1">
@@ -2841,20 +2835,6 @@ export default function App() {
                   style={{ fontSize: '16px' }}
                   className="w-full px-2.5 py-1.5 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#137333] focus:outline-none"
                 />
-              </div>
-
-              <div className="space-y-1">
-                <label className="block text-[11px] font-bold text-[#4a4036]">Trạng Thái Tư Vấn</label>
-                <select
-                  value={leadFormData.status}
-                  onChange={(e) => setLeadFormData({ ...leadFormData, status: e.target.value })}
-                  style={{ fontSize: '16px' }}
-                  className="w-full px-2.5 py-1.5 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#1c1815] focus:outline-none"
-                >
-                  {LEAD_STATUSES.map((st) => (
-                    <option key={st} value={st}>{st}</option>
-                  ))}
-                </select>
               </div>
 
               <div className="flex justify-end gap-2 pt-2.5 border-t border-[#e6dfd5]">
