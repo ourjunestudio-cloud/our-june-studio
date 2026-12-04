@@ -442,7 +442,7 @@ export default function App() {
     }
   };
 
-  const getVerifiedAccessToken = () => {
+  const getVerifiedAccessToken = (allowInteractive = true) => {
     return new Promise((resolve) => {
       const savedToken = localStorage.getItem('google_access_token');
       const expiresAt = localStorage.getItem('google_token_expires_at');
@@ -452,7 +452,7 @@ export default function App() {
         return;
       }
       setIsGoogleConnected(false);
-      if (!tokenClient) {
+      if (!allowInteractive || !tokenClient) {
         resolve(null);
         return;
       }
@@ -473,7 +473,7 @@ export default function App() {
   };
 
   const syncShowToGoogleCalendar = async (showData, providedToken = null) => {
-    const accessToken = providedToken || await getVerifiedAccessToken();
+    const accessToken = providedToken || await getVerifiedAccessToken(false);
     if (!accessToken) {
       return false;
     }
@@ -496,6 +496,7 @@ export default function App() {
       const checkRes = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events?maxResults=2500', {
         headers: { 'Authorization': `Bearer ${accessToken}` },
       });
+      if (!checkRes.ok) return false;
       const checkData = await checkRes.json();
       const existingEvents = checkData.items || [];
       const alreadyExists = existingEvents.some(event =>
@@ -531,13 +532,14 @@ export default function App() {
   };
 
   const deleteShowFromGoogleCalendar = async (showData, providedToken = null) => {
-    const accessToken = providedToken || await getVerifiedAccessToken();
+    const accessToken = providedToken || await getVerifiedAccessToken(false);
     if (!accessToken) return;
 
     try {
       const response = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events?maxResults=2500', {
         headers: { 'Authorization': `Bearer ${accessToken}` },
       });
+      if (!response.ok) return;
       const data = await response.json();
       if (data.items) {
         const expectedSummary = `[${showData.packageType}] ${showData.clientName}`;
@@ -558,7 +560,7 @@ export default function App() {
   };
 
   const handleSmartSyncWithGoogle = async () => {
-    const accessToken = await getVerifiedAccessToken();
+    const accessToken = await getVerifiedAccessToken(true);
     if (!accessToken) {
       alert("Vui lòng kết nối Google trước!");
       return;
@@ -650,7 +652,7 @@ export default function App() {
       return;
     }
 
-    const accessToken = await getVerifiedAccessToken();
+    const accessToken = await getVerifiedAccessToken(true);
     if (!accessToken) {
       alert("Phiên kết nối Google đã hết hạn. Vui lòng kết nối lại!");
       return;
@@ -1167,7 +1169,7 @@ export default function App() {
       if (existingWaitingId) {
         await removeWaitingShowById(existingWaitingId, providedToken);
       }
-      return null;
+      return { waitingShowId: null, gCalSynced: true };
     }
 
     const [startHour = '08:00', endHour = '12:00'] = (leadObj.expectedTime || '')
@@ -1180,8 +1182,8 @@ export default function App() {
       clientPhone: (leadObj.clientPhone || '').trim(),
       date: startDate,
       endDate: endDate || startDate,
-      startTime: startHour,
-      endTime: endHour,
+      startTime: startHour || '08:00',
+      endTime: endHour || '12:00',
       packageType: 'Đợi khách',
       location: (leadObj.expectedLocation || '').trim(),
       assignedStaff: { crewList: [] },
@@ -1193,20 +1195,21 @@ export default function App() {
       notes: buildWaitingNotes(leadObj)
     };
 
+    let savedWaitingId = existingWaitingId;
     if (existingWaitingId) {
       const oldShow = shows.find(s => s.id === existingWaitingId);
       if (oldShow) {
         await deleteShowFromGoogleCalendar(oldShow, providedToken);
       }
       await updateDoc(doc(db, "shows", existingWaitingId), waitingPayload);
-      await syncShowToGoogleCalendar(waitingPayload, providedToken);
-      return existingWaitingId;
     } else {
       const docRef = await addDoc(collection(db, "shows"), waitingPayload);
+      savedWaitingId = docRef.id;
       auditedPaidShowIdsRef.current.add(docRef.id);
-      await syncShowToGoogleCalendar(waitingPayload, providedToken);
-      return docRef.id;
     }
+
+    const gCalSynced = await syncShowToGoogleCalendar(waitingPayload, providedToken);
+    return { waitingShowId: savedWaitingId, gCalSynced };
   };
 
   const handleOpenLeadModal = (leadToEdit = null) => {
@@ -1252,17 +1255,6 @@ export default function App() {
     if (!leadFormData.clientName.trim()) return;
 
     try {
-      const hasExpectedDate = Boolean((leadFormData.expectedDate || '').trim());
-      let googleToken = null;
-
-      if (hasExpectedDate || editingLead?.waitingShowId) {
-        googleToken = await getVerifiedAccessToken();
-        if (!googleToken) {
-          alert("⚠️ Cần kết nối Google để tự động đồng bộ lịch 'Đợi khách' lên Google Calendar!");
-          return;
-        }
-      }
-
       const normalizedLead = {
         clientName: leadFormData.clientName.trim(),
         clientPhone: (leadFormData.clientPhone || '').trim(),
@@ -1277,46 +1269,45 @@ export default function App() {
         waitingShowId: editingLead?.waitingShowId || leadFormData.waitingShowId || null
       };
 
-      const nextWaitingId = await upsertWaitingShowForLead(
+      let savedLeadId = editingLead ? editingLead.id : null;
+      if (editingLead) {
+        await updateDoc(doc(db, "leads", editingLead.id), normalizedLead);
+      } else {
+        const docRef = await addDoc(collection(db, "leads"), normalizedLead);
+        savedLeadId = docRef.id;
+      }
+
+      const googleToken = await getVerifiedAccessToken(false);
+      const { waitingShowId: nextWaitingId, gCalSynced } = await upsertWaitingShowForLead(
         normalizedLead,
         normalizedLead.waitingShowId,
         googleToken
       );
 
-      const finalLeadPayload = {
-        ...normalizedLead,
-        waitingShowId: nextWaitingId
-      };
-
-      if (editingLead) {
-        await updateDoc(doc(db, "leads", editingLead.id), finalLeadPayload);
-        await writeActivityLog({
-          actionType: 'update',
-          targetType: 'lead',
-          targetId: editingLead.id,
-          summary: `Cập nhật khách tư vấn: ${finalLeadPayload.clientName}`,
-          detail: finalLeadPayload.expectedDate
-            ? `Dự kiến: ${finalLeadPayload.expectedDate} · Đã đồng bộ lịch Đợi khách`
-            : `Trạng thái: ${finalLeadPayload.status}`
-        });
-      } else {
-        const docRef = await addDoc(collection(db, "leads"), finalLeadPayload);
-        await writeActivityLog({
-          actionType: 'create',
-          targetType: 'lead',
-          targetId: docRef.id,
-          summary: `Thêm khách tư vấn: ${finalLeadPayload.clientName}`,
-          detail: finalLeadPayload.expectedDate
-            ? `Dự kiến: ${finalLeadPayload.expectedDate} · Tự thêm lịch Đợi khách`
-            : `Gói quan tâm: ${finalLeadPayload.interestedPackage || 'Chưa chọn'}`
-        });
+      if (nextWaitingId !== normalizedLead.waitingShowId && savedLeadId) {
+        await updateDoc(doc(db, "leads", savedLeadId), { waitingShowId: nextWaitingId });
       }
 
-      if (finalLeadPayload.expectedDate) {
-        const ym = parseYearMonth(finalLeadPayload.expectedDate);
+      await writeActivityLog({
+        actionType: editingLead ? 'update' : 'create',
+        targetType: 'lead',
+        targetId: savedLeadId,
+        summary: editingLead
+          ? `Cập nhật khách tư vấn: ${normalizedLead.clientName}`
+          : `Thêm khách tư vấn: ${normalizedLead.clientName}`,
+        detail: normalizedLead.expectedDate
+          ? `Dự kiến: ${normalizedLead.expectedDate} · Đã thêm lịch Đợi khách`
+          : `Gói quan tâm: ${normalizedLead.interestedPackage || 'Chưa chọn'}`
+      });
+
+      if (normalizedLead.expectedDate) {
+        const ym = parseYearMonth(normalizedLead.expectedDate);
         if (ym) {
           setSelectedMonth(ym.month);
           setSelectedYear(ym.year);
+        }
+        if (!gCalSynced) {
+          alert("Đã lưu khách hàng và thêm lịch Đợi khách trên web. (Chưa đồng bộ Google Calendar do phiên Google chưa kết nối/hết hạn — bấm 'Kết nối Google' hoặc 'Đồng bộ Google' ở thanh trên nếu cần).");
         }
       }
 
@@ -1324,7 +1315,7 @@ export default function App() {
       setEditingLead(null);
     } catch (err) {
       console.error("Lỗi lưu khách hàng theo dõi:", err);
-      alert("Có lỗi xảy ra khi lưu thông tin khách hàng.");
+      alert(`Có lỗi xảy ra khi lưu thông tin khách hàng: ${err?.message || err}`);
     }
   };
 
@@ -1333,7 +1324,7 @@ export default function App() {
     if (!window.confirm(`Xóa khách hàng "${leadObj.clientName}" khỏi danh sách theo dõi?`)) return;
 
     try {
-      const googleToken = leadObj.waitingShowId ? await getVerifiedAccessToken() : null;
+      const googleToken = leadObj.waitingShowId ? await getVerifiedAccessToken(false) : null;
       if (leadObj.waitingShowId) {
         await removeWaitingShowById(leadObj.waitingShowId, googleToken);
       }
@@ -1519,7 +1510,7 @@ export default function App() {
     };
 
     try {
-      const accessToken = await getVerifiedAccessToken();
+      const accessToken = await getVerifiedAccessToken(true);
       if (!accessToken) {
         alert("⚠️ Phiên kết nối Google đã hết hạn. Vui lòng bấm đồng ý đăng nhập Google để hoàn tất việc lưu và đồng bộ lịch!");
         return;
@@ -1592,6 +1583,7 @@ export default function App() {
       }
     } catch (error) {
       console.error("Lỗi lưu show:", error);
+      alert(`Có lỗi xảy ra khi lưu lịch: ${error?.message || error}`);
     }
   };
 
