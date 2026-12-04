@@ -61,6 +61,36 @@ const formatTimeRange = (startTime, endTime) => {
   return s || e || '';
 };
 
+const compareLeadsByExpectedShootTime = (a, b) => {
+  const dateA = (a.expectedDate || '').trim();
+  const dateB = (b.expectedDate || '').trim();
+
+  if (dateA && !dateB) return -1;
+  if (!dateA && dateB) return 1;
+  if (!dateA && !dateB) {
+    return Number(b.createdAt || 0) - Number(a.createdAt || 0);
+  }
+
+  const dateCmp = dateA.localeCompare(dateB);
+  if (dateCmp !== 0) return dateCmp;
+
+  const startA = splitTimeRange(a.expectedTime || '').startTime;
+  const startB = splitTimeRange(b.expectedTime || '').startTime;
+  if (startA && !startB) return -1;
+  if (!startA && startB) return 1;
+  if (startA && startB) {
+    const timeCmp = startA.localeCompare(startB);
+    if (timeCmp !== 0) return timeCmp;
+  }
+
+  const endDateA = (a.expectedEndDate || dateA).trim();
+  const endDateB = (b.expectedEndDate || dateB).trim();
+  const endDateCmp = endDateA.localeCompare(endDateB);
+  if (endDateCmp !== 0) return endDateCmp;
+
+  return Number(b.createdAt || 0) - Number(a.createdAt || 0);
+};
+
 const Icons = {
   Calendar: (props) => (
     <svg className={props.className || "w-5 h-5"} fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -260,11 +290,7 @@ export default function App() {
         id: doc.id,
         interestedPackage: normalizePackageName(doc.data().interestedPackage || '')
       }));
-      items.sort((a, b) => {
-        const createdDiff = Number(b.createdAt || 0) - Number(a.createdAt || 0);
-        if (createdDiff !== 0) return createdDiff;
-        return (a.expectedDate || '9999-99-99').localeCompare(b.expectedDate || '9999-99-99');
-      });
+      items.sort(compareLeadsByExpectedShootTime);
       setLeads(items);
     });
 
@@ -820,22 +846,26 @@ export default function App() {
   };
 
   const consultingLeads = useMemo(() => {
-    return leads.filter((lead) => (lead.status || 'Đang tư vấn') === 'Đang tư vấn');
+    return leads
+      .filter((lead) => (lead.status || 'Đang tư vấn') === 'Đang tư vấn')
+      .sort(compareLeadsByExpectedShootTime);
   }, [leads]);
 
   const filteredLeads = useMemo(() => {
-    return consultingLeads.filter((lead) => {
-      const q = leadSearchTerm.trim().toLowerCase();
-      if (!q) return true;
-      return (
-        (lead.clientName || '').toLowerCase().includes(q) ||
-        (lead.clientPhone || '').toLowerCase().includes(q) ||
-        (lead.interestedPackage || '').toLowerCase().includes(q) ||
-        (lead.expectedLocation || '').toLowerCase().includes(q) ||
-        (lead.requirementsNote || '').toLowerCase().includes(q) ||
-        (lead.promoOffer || '').toLowerCase().includes(q)
-      );
-    });
+    return consultingLeads
+      .filter((lead) => {
+        const q = leadSearchTerm.trim().toLowerCase();
+        if (!q) return true;
+        return (
+          (lead.clientName || '').toLowerCase().includes(q) ||
+          (lead.clientPhone || '').toLowerCase().includes(q) ||
+          (lead.interestedPackage || '').toLowerCase().includes(q) ||
+          (lead.expectedLocation || '').toLowerCase().includes(q) ||
+          (lead.requirementsNote || '').toLowerCase().includes(q) ||
+          (lead.promoOffer || '').toLowerCase().includes(q)
+        );
+      })
+      .sort(compareLeadsByExpectedShootTime);
   }, [consultingLeads, leadSearchTerm]);
 
   const leadSummaryStats = useMemo(() => {
