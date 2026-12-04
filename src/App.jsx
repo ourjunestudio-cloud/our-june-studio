@@ -243,7 +243,11 @@ export default function App() {
         id: doc.id,
         interestedPackage: normalizePackageName(doc.data().interestedPackage || '')
       }));
-      items.sort((a, b) => (a.expectedDate || '9999-99-99').localeCompare(b.expectedDate || '9999-99-99'));
+      items.sort((a, b) => {
+        const createdDiff = Number(b.createdAt || 0) - Number(a.createdAt || 0);
+        if (createdDiff !== 0) return createdDiff;
+        return (a.expectedDate || '9999-99-99').localeCompare(b.expectedDate || '9999-99-99');
+      });
       setLeads(items);
     });
 
@@ -1266,7 +1270,9 @@ export default function App() {
         requirementsNote: (leadFormData.requirementsNote || '').trim(),
         promoOffer: (leadFormData.promoOffer || '').trim(),
         status: leadFormData.status || 'Đang tư vấn',
-        waitingShowId: editingLead?.waitingShowId || leadFormData.waitingShowId || null
+        waitingShowId: editingLead?.waitingShowId || leadFormData.waitingShowId || null,
+        createdAt: editingLead?.createdAt || Date.now(),
+        updatedAt: Date.now()
       };
 
       let savedLeadId = editingLead ? editingLead.id : null;
@@ -1300,19 +1306,15 @@ export default function App() {
           : `Gói quan tâm: ${normalizedLead.interestedPackage || 'Chưa chọn'}`
       });
 
-      if (normalizedLead.expectedDate) {
-        const ym = parseYearMonth(normalizedLead.expectedDate);
-        if (ym) {
-          setSelectedMonth(ym.month);
-          setSelectedYear(ym.year);
-        }
-        if (!gCalSynced) {
-          alert("Đã lưu khách hàng và thêm lịch Đợi khách trên web. (Chưa đồng bộ Google Calendar do phiên Google chưa kết nối/hết hạn — bấm 'Kết nối Google' hoặc 'Đồng bộ Google' ở thanh trên nếu cần).");
-        }
+      if (normalizedLead.expectedDate && !gCalSynced) {
+        alert("Đã lưu khách tư vấn vào danh sách và thêm lịch Đợi khách trên web. (Chưa đồng bộ Google Calendar do phiên Google chưa kết nối/hết hạn — bấm 'Kết nối Google' hoặc 'Đồng bộ Google' ở thanh trên nếu cần).");
       }
 
       setIsLeadModalOpen(false);
       setEditingLead(null);
+      setLeadSearchTerm('');
+      setLeadStatusFilter('All');
+      setActiveTab('leads');
     } catch (err) {
       console.error("Lỗi lưu khách hàng theo dõi:", err);
       alert(`Có lỗi xảy ra khi lưu thông tin khách hàng: ${err?.message || err}`);
@@ -2184,6 +2186,12 @@ export default function App() {
                 filteredLeads.map((lead) => {
                   const clientTel = sanitizeTelHref(lead.clientPhone);
                   const currentStatus = lead.status || 'Đang tư vấn';
+                  const isCreatedToday = Boolean(lead.createdAt) && new Intl.DateTimeFormat('en-CA', {
+                    timeZone: 'Asia/Ho_Chi_Minh',
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit'
+                  }).format(new Date(Number(lead.createdAt))) === currentVNDate;
                   const dateRangeText = lead.expectedDate
                     ? (lead.expectedEndDate && lead.expectedEndDate !== lead.expectedDate
                       ? `${new Date(`${lead.expectedDate}T00:00:00`).toLocaleDateString('vi-VN')} ➔ ${new Date(`${lead.expectedEndDate}T00:00:00`).toLocaleDateString('vi-VN')}`
@@ -2195,6 +2203,9 @@ export default function App() {
                       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-[#e6dfd5] pb-2.5">
                         <div className="flex items-center gap-2 flex-wrap">
                           <h3 className="font-bold text-sm sm:text-base text-[#1c1815]">{lead.clientName}</h3>
+                          {isCreatedToday && (
+                            <span className="bg-blue-50 text-blue-900 border-blue-200 text-[10px] font-bold px-2 py-0.5 rounded-full border">Vừa thêm</span>
+                          )}
                           {getLeadStatusBadge(currentStatus)}
                           {lead.interestedPackage && (
                             <span className="font-semibold text-[11px] bg-[#f2ede6] border border-[#dcd2c4] text-[#4a4036] px-2 py-0.5 rounded-md">
@@ -2203,7 +2214,7 @@ export default function App() {
                           )}
                           {lead.expectedDate && currentStatus === 'Đang tư vấn' && (
                             <span className="text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-md">
-                              Đã lên lịch Đợi khách
+                              Lịch Đợi khách: {new Date(`${lead.expectedDate}T00:00:00`).toLocaleDateString('vi-VN')}
                             </span>
                           )}
                         </div>
