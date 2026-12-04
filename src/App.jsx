@@ -169,6 +169,7 @@ export default function App() {
   const [selectedYear, setSelectedYear] = useState(currentVNParts.year);
   const [leadSearchTerm, setLeadSearchTerm] = useState('');
   const [leadStatusFilter, setLeadStatusFilter] = useState('All');
+  const [isAuditingWaitingLeads, setIsAuditingWaitingLeads] = useState(false);
 
   const [shows, setShows] = useState([]);
   const [leads, setLeads] = useState([]);
@@ -825,6 +826,88 @@ export default function App() {
     const promoCount = leads.filter(l => Boolean((l.promoOffer || '').trim())).length;
     return { consultingCount, scheduledCount, convertedCount, promoCount };
   }, [leads]);
+
+  const handleAuditWaitingShowsToLeads = async () => {
+    if (isAuditingWaitingLeads) return;
+    setIsAuditingWaitingLeads(true);
+    try {
+      const waitingShows = shows.filter(s => s.packageType === 'Đợi khách');
+      if (waitingShows.length === 0) {
+        alert("Hiện không có lịch Đợi khách nào trên tab Lịch.");
+        return;
+      }
+
+      let addedCount = 0;
+      let linkedCount = 0;
+      const baseCreatedAt = Date.now();
+
+      for (let i = 0; i < waitingShows.length; i++) {
+        const wShow = waitingShows[i];
+        const linkedById = leads.find(l => l.waitingShowId === wShow.id);
+        if (linkedById) {
+          linkedCount++;
+          continue;
+        }
+
+        const matchedLead = leads.find(l =>
+          (l.clientName || '').trim().toLowerCase() === (wShow.clientName || '').trim().toLowerCase() &&
+          (l.expectedDate || '') === (wShow.date || '')
+        );
+
+        if (matchedLead) {
+          await updateDoc(doc(db, "leads", matchedLead.id), {
+            waitingShowId: wShow.id,
+            expectedEndDate: matchedLead.expectedEndDate || wShow.endDate || wShow.date || '',
+            expectedTime: matchedLead.expectedTime || ((wShow.startTime && wShow.endTime) ? `${wShow.startTime} - ${wShow.endTime}` : (wShow.startTime || '')),
+            expectedLocation: matchedLead.expectedLocation || wShow.location || ''
+          });
+          linkedCount++;
+          continue;
+        }
+
+        const timeLabel = (wShow.startTime && wShow.endTime)
+          ? `${wShow.startTime} - ${wShow.endTime}`
+          : (wShow.startTime || '');
+
+        const newLeadPayload = {
+          clientName: (wShow.clientName || 'Khách đợi lịch').trim(),
+          clientPhone: (wShow.clientPhone || '').trim(),
+          interestedPackage: '',
+          expectedDate: wShow.date || '',
+          expectedEndDate: wShow.endDate || wShow.date || '',
+          expectedTime: timeLabel,
+          expectedLocation: (wShow.location || '').trim(),
+          requirementsNote: (wShow.notes || '').trim(),
+          promoOffer: '',
+          status: 'Đang tư vấn',
+          waitingShowId: wShow.id,
+          createdAt: baseCreatedAt - i * 1000,
+          updatedAt: Date.now()
+        };
+
+        await addDoc(collection(db, "leads"), newLeadPayload);
+        addedCount++;
+      }
+
+      if (addedCount > 0) {
+        await writeActivityLog({
+          actionType: 'create',
+          targetType: 'lead',
+          summary: `Rà soát nhập ${addedCount} lịch Đợi khách vào tab Khách Hàng`,
+          detail: `Tổng lịch Đợi khách quét được: ${waitingShows.length} · Đã khớp/liên kết: ${linkedCount}`
+        });
+      }
+
+      setLeadSearchTerm('');
+      setLeadStatusFilter('All');
+      alert(`Rà soát hoàn tất!\n- Tổng lịch Đợi khách: ${waitingShows.length}\n- Đã list thêm mới vào tab Khách Hàng: ${addedCount}\n- Đã có / liên kết sẵn: ${linkedCount}`);
+    } catch (err) {
+      console.error("Lỗi rà soát lịch Đợi khách sang tab Khách Hàng:", err);
+      alert(`Có lỗi khi rà soát lịch Đợi khách: ${err?.message || err}`);
+    } finally {
+      setIsAuditingWaitingLeads(false);
+    }
+  };
 
   const monthStats = useMemo(() => {
     let totalRevenue = 0;
@@ -2161,13 +2244,24 @@ export default function App() {
                 </select>
               </div>
 
-              <button
-                type="button"
-                onClick={() => handleOpenLeadModal(null)}
-                className="bg-[#2c2621] hover:bg-[#4a4036] text-[#f9f6f0] px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition shrink-0"
-              >
-                <Icons.Plus className="w-4 h-4 text-[#dcd2c4]" /> Thêm Khách Tư Vấn
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  disabled={isAuditingWaitingLeads}
+                  onClick={handleAuditWaitingShowsToLeads}
+                  className="bg-[#f7f4ef] hover:bg-[#e8dfd2] text-[#1c1815] border border-[#dcd2c4] px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition disabled:opacity-50"
+                  title="Quét toàn bộ lịch Đợi khách trên tab Lịch và nhập vào tab Khách Hàng"
+                >
+                  <span>{isAuditingWaitingLeads ? 'Đang rà soát...' : '↻ Rà soát & Nhập Đợi khách'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleOpenLeadModal(null)}
+                  className="bg-[#2c2621] hover:bg-[#4a4036] text-[#f9f6f0] px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition"
+                >
+                  <Icons.Plus className="w-4 h-4 text-[#dcd2c4]" /> Thêm Khách Tư Vấn
+                </button>
+              </div>
             </div>
 
             <div className="space-y-3">
