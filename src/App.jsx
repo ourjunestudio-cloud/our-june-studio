@@ -2670,7 +2670,6 @@ export default function App() {
                   required
                   value={leadFormData.clientName}
                   onChange={(e) => setLeadFormData({ ...leadFormData, clientName: e.target.value })}
-                  placeholder="Nhập tên khách hàng"
                   style={{ fontSize: '16px' }}
                   className="w-full px-2.5 py-1.5 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#1c1815] focus:outline-none"
                 />
@@ -2683,7 +2682,6 @@ export default function App() {
                     type="text"
                     value={leadFormData.clientPhone}
                     onChange={(e) => setLeadFormData({ ...leadFormData, clientPhone: e.target.value })}
-                    placeholder="090..."
                     style={{ fontSize: '16px' }}
                     className="w-full px-2.5 py-1.5 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#1c1815] focus:outline-none"
                   />
@@ -2822,7 +2820,6 @@ export default function App() {
                   type="text"
                   value={leadFormData.expectedLocation}
                   onChange={(e) => setLeadFormData({ ...leadFormData, expectedLocation: e.target.value })}
-                  placeholder="VD: Studio, Hải Châu..."
                   style={{ fontSize: '16px' }}
                   className="w-full px-2.5 py-1.5 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#1c1815] focus:outline-none"
                 />
@@ -2834,7 +2831,6 @@ export default function App() {
                   rows={2}
                   value={leadFormData.requirementsNote}
                   onChange={(e) => setLeadFormData({ ...leadFormData, requirementsNote: e.target.value })}
-                  placeholder="VD: Thích tone ảnh film sáng trong, chụp gia đình, cần chỉnh nhanh..."
                   style={{ fontSize: '16px' }}
                   className="w-full px-2.5 py-1.5 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#1c1815] focus:outline-none"
                 />
@@ -2846,7 +2842,6 @@ export default function App() {
                   type="text"
                   value={leadFormData.promoOffer}
                   onChange={(e) => setLeadFormData({ ...leadFormData, promoOffer: e.target.value })}
-                  placeholder="VD: Giảm 500k khi cọc trong tuần, tặng thêm 5 ảnh retouch..."
                   style={{ fontSize: '16px' }}
                   className="w-full px-2.5 py-1.5 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#137333] focus:outline-none"
                 />
@@ -3031,7 +3026,7 @@ export default function App() {
             <form onSubmit={handleSaveStaff} autoComplete="off" className="p-4 space-y-3 overflow-y-auto overscroll-contain flex-1 text-xs">
               <div>
                 <label className="block font-bold text-[#4a4036] mb-1">Tên Nhân Sự *</label>
-                <input type="text" required placeholder="VD: Nguyễn Văn A" value={staffFormData.name} onChange={(e) => setStaffFormData({ ...staffFormData, name: e.target.value })} style={{ fontSize: '16px' }} className="w-full px-2.5 py-1.5 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#1c1815]" />
+                <input type="text" required value={staffFormData.name} onChange={(e) => setStaffFormData({ ...staffFormData, name: e.target.value })} style={{ fontSize: '16px' }} className="w-full px-2.5 py-1.5 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#1c1815]" />
               </div>
               <div>
                 <label className="block font-bold text-[#4a4036] mb-1">Vị Trí Chuyên Môn</label>
@@ -3045,7 +3040,7 @@ export default function App() {
               </div>
               <div>
                 <label className="block font-bold text-[#4a4036] mb-1">Số Điện Thoại</label>
-                <input type="text" placeholder="0901234567" value={staffFormData.phone} onChange={(e) => setStaffFormData({ ...staffFormData, phone: e.target.value })} style={{ fontSize: '16px' }} className="w-full px-2.5 py-1.5 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#1c1815]" />
+                <input type="text" value={staffFormData.phone} onChange={(e) => setStaffFormData({ ...staffFormData, phone: e.target.value })} style={{ fontSize: '16px' }} className="w-full px-2.5 py-1.5 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#1c1815]" />
               </div>
 
               <div className="flex justify-end gap-2 pt-2 border-t border-[#e6dfd5]">
@@ -3170,9 +3165,9 @@ export default function App() {
 
                 <div className="space-y-1">
                   <label className="block text-[11px] font-bold text-[#4a4036]">
-                    {showFormData.packageType === 'Ngày nghỉ' ? 'Tiêu đề / Tên lịch nghỉ (VD: Nghỉ phép, Việc cá nhân)' : 'Tên Khách Hàng *'}
+                    {showFormData.packageType === 'Ngày nghỉ' ? 'Tiêu đề / Tên lịch nghỉ' : 'Tên Khách Hàng *'}
                   </label>
-                  <input type="text" required value={showFormData.clientName} onChange={(e) => setShowFormData({ ...showFormData, clientName: e.target.value })} placeholder={showFormData.packageType === 'Ngày nghỉ' ? 'Ví dụ: Ngày nghỉ cá nhân' : 'Nhập tên khách hàng'} style={{ fontSize: '16px' }} className="w-full px-2.5 py-1 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#1c1815] focus:outline-none" />
+                  <input type="text" required value={showFormData.clientName} onChange={(e) => setShowFormData({ ...showFormData, clientName: e.target.value })} style={{ fontSize: '16px' }} className="w-full px-2.5 py-1 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#1c1815] focus:outline-none" />
                 </div>
 
                 {showFormData.packageType !== 'Ngày nghỉ' && (
@@ -3274,7 +3269,7 @@ export default function App() {
 
               <div className="space-y-1">
                 <label className="block text-[11px] font-bold text-[#4a4036]">Ghi Chú</label>
-                <textarea rows={2} value={showFormData.notes} onChange={(e) => setShowFormData({ ...showFormData, notes: e.target.value })} placeholder="Nhập ghi chú cho ngày nghỉ hoặc lịch hẹn" style={{ fontSize: '16px' }} className="w-full px-2.5 py-1 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#1c1815] focus:outline-none" />
+                <textarea rows={2} value={showFormData.notes} onChange={(e) => setShowFormData({ ...showFormData, notes: e.target.value })} style={{ fontSize: '16px' }} className="w-full px-2.5 py-1 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#1c1815] focus:outline-none" />
               </div>
 
               {!isNonCommercialPackage(showFormData.packageType) && (
@@ -3299,13 +3294,12 @@ export default function App() {
                           </div>
 
                           <div className="flex items-center gap-1.5">
-                            <input type="number" placeholder="0 đ" value={member.pay || ''} onChange={(e) => { const updated = [...showFormData.assignedStaff.crewList]; updated[idx].pay = Number(e.target.value); setShowFormData({ ...showFormData, assignedStaff: { crewList: updated } }); }} style={{ fontSize: '16px' }} className="flex-1 px-2.5 py-1 bg-[#ffffff] border border-[#dcd2c4] rounded font-bold text-rose-700" />
+                            <input type="number" value={member.pay || ''} onChange={(e) => { const updated = [...showFormData.assignedStaff.crewList]; updated[idx].pay = Number(e.target.value); setShowFormData({ ...showFormData, assignedStaff: { crewList: updated } }); }} style={{ fontSize: '16px' }} className="flex-1 px-2.5 py-1 bg-[#ffffff] border border-[#dcd2c4] rounded font-bold text-rose-700" />
                             <button type="button" onClick={() => { const updated = showFormData.assignedStaff.crewList.filter((_, i) => i !== idx); setShowFormData({ ...showFormData, assignedStaff: { crewList: updated } }); }} className="text-[#635950] hover:text-rose-700 p-1 bg-[#ffffff] border border-[#dcd2c4] rounded"><Icons.X className="w-3.5 h-3.5" /></button>
                           </div>
 
                           <input
                             type="text"
-                            placeholder="Ghi chú riêng cho nhân sự này (VD: Chụp gia đình, cầm đèn, dặn giờ...)"
                             value={member.note || ''}
                             onChange={(e) => {
                               const updated = [...showFormData.assignedStaff.crewList];
@@ -3322,7 +3316,7 @@ export default function App() {
 
                   {/* KHOẢN THU KHÁC */}
                   <div className="space-y-1.5 border-t border-[#e6dfd5] pt-2.5">
-                    <span className="font-bold text-[10px] text-[#137333] uppercase tracking-wider block">Khoản Thu Khác (Tip, thu lại studio, hoa tươi...)</span>
+                    <span className="font-bold text-[10px] text-[#137333] uppercase tracking-wider block">Khoản Thu Khác</span>
                     <div className="space-y-1">
                       {(showFormData.revenues || []).map((rev) => (
                         <div key={rev.id} className="flex justify-between items-center bg-[#e6f4ea]/40 p-1.5 rounded border border-[#ceead6]">
@@ -3335,8 +3329,8 @@ export default function App() {
                       ))}
                     </div>
                     <div className="flex gap-1.5">
-                      <input type="text" placeholder="Tên khoản thu (VD: Tip, Thu studio)" value={newRevenueTitle} onChange={(e) => setNewRevenueTitle(e.target.value)} style={{ fontSize: '16px' }} className="flex-1 min-w-0 px-2.5 py-1 bg-[#f7f4ef] border border-[#dcd2c4] rounded text-[#1c1815]" />
-                      <input type="number" placeholder="Số tiền" value={newRevenueAmount} onChange={(e) => setNewRevenueAmount(e.target.value)} style={{ fontSize: '16px' }} className="w-24 shrink-0 px-2 py-1 bg-[#f7f4ef] border border-[#dcd2c4] rounded font-bold text-[#137333]" />
+                      <input type="text" value={newRevenueTitle} onChange={(e) => setNewRevenueTitle(e.target.value)} style={{ fontSize: '16px' }} className="flex-1 min-w-0 px-2.5 py-1 bg-[#f7f4ef] border border-[#dcd2c4] rounded text-[#1c1815]" />
+                      <input type="number" value={newRevenueAmount} onChange={(e) => setNewRevenueAmount(e.target.value)} style={{ fontSize: '16px' }} className="w-24 shrink-0 px-2 py-1 bg-[#f7f4ef] border border-[#dcd2c4] rounded font-bold text-[#137333]" />
                       <button type="button" onClick={handleAddRevenue} className="shrink-0 px-2.5 py-1 bg-[#137333] text-white font-semibold rounded">+ Thêm</button>
                     </div>
                   </div>
@@ -3353,8 +3347,8 @@ export default function App() {
                       ))}
                     </div>
                     <div className="flex gap-1.5">
-                      <input type="text" placeholder="Tên chi phí" value={newExpenseTitle} onChange={(e) => setNewExpenseTitle(e.target.value)} style={{ fontSize: '16px' }} className="flex-1 min-w-0 px-2.5 py-1 bg-[#f7f4ef] border border-[#dcd2c4] rounded text-[#1c1815]" />
-                      <input type="number" placeholder="Số tiền" value={newExpenseAmount} onChange={(e) => setNewExpenseAmount(e.target.value)} style={{ fontSize: '16px' }} className="w-24 shrink-0 px-2 py-1 bg-[#f7f4ef] border border-[#dcd2c4] rounded font-bold text-rose-700" />
+                      <input type="text" value={newExpenseTitle} onChange={(e) => setNewExpenseTitle(e.target.value)} style={{ fontSize: '16px' }} className="flex-1 min-w-0 px-2.5 py-1 bg-[#f7f4ef] border border-[#dcd2c4] rounded text-[#1c1815]" />
+                      <input type="number" value={newExpenseAmount} onChange={(e) => setNewExpenseAmount(e.target.value)} style={{ fontSize: '16px' }} className="w-24 shrink-0 px-2 py-1 bg-[#f7f4ef] border border-[#dcd2c4] rounded font-bold text-rose-700" />
                       <button type="button" onClick={handleAddExpense} className="shrink-0 px-2.5 py-1 bg-[#2c2621] text-[#f9f6f0] font-semibold rounded">+ Thêm</button>
                     </div>
                   </div>
