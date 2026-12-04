@@ -2296,12 +2296,6 @@ export default function App() {
               ) : (
                 filteredLeads.map((lead) => {
                   const clientTel = sanitizeTelHref(lead.clientPhone);
-                  const isCreatedToday = Boolean(lead.createdAt) && new Intl.DateTimeFormat('en-CA', {
-                    timeZone: 'Asia/Ho_Chi_Minh',
-                    year: 'numeric',
-                    month: '2-digit',
-                    day: '2-digit'
-                  }).format(new Date(Number(lead.createdAt))) === currentVNDate;
                   const dateRangeText = lead.expectedDate
                     ? (lead.expectedEndDate && lead.expectedEndDate !== lead.expectedDate
                       ? `${new Date(`${lead.expectedDate}T00:00:00`).toLocaleDateString('vi-VN')} ➔ ${new Date(`${lead.expectedEndDate}T00:00:00`).toLocaleDateString('vi-VN')}`
@@ -2313,18 +2307,9 @@ export default function App() {
                       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-[#e6dfd5] pb-2.5">
                         <div className="flex items-center gap-2 flex-wrap">
                           <h3 className="font-bold text-sm sm:text-base text-[#1c1815]">{lead.clientName}</h3>
-                          {isCreatedToday && (
-                            <span className="bg-blue-50 text-blue-900 border-blue-200 text-[10px] font-bold px-2 py-0.5 rounded-full border">Vừa thêm</span>
-                          )}
-                          <span className="bg-amber-50 text-amber-900 border-amber-200 text-[10px] font-semibold px-2 py-0.5 rounded-full border">Đang tư vấn</span>
                           {lead.interestedPackage && (
                             <span className="font-semibold text-[11px] bg-[#f2ede6] border border-[#dcd2c4] text-[#4a4036] px-2 py-0.5 rounded-md">
                               Gói: {lead.interestedPackage}
-                            </span>
-                          )}
-                          {lead.expectedDate && (
-                            <span className="text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-md">
-                              Lịch Đợi khách: {new Date(`${lead.expectedDate}T00:00:00`).toLocaleDateString('vi-VN')}
                             </span>
                           )}
                         </div>
