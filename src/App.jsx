@@ -1482,9 +1482,6 @@ export default function App() {
     const parsedTimes = splitTimeRange(leadObj.expectedTime || '');
 
     const noteLines = [];
-    if (leadObj.interestedPackage) {
-      noteLines.push(`Gói từng quan tâm: ${leadObj.interestedPackage}`);
-    }
     if ((leadObj.requirementsNote || '').trim()) {
       noteLines.push(`Yêu cầu khách: ${leadObj.requirementsNote.trim()}`);
     }
