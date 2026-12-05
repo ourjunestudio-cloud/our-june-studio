@@ -1964,7 +1964,7 @@ export default function App() {
       <style>{`
         .ojs-scroll {
           -webkit-overflow-scrolling: touch;
-          overscroll-behavior-y: contain;
+          overscroll-behavior-y: auto;
         }
         .ojs-dark,
         .ojs-dark .bg-\\[\\#f7f4ef\\] {
