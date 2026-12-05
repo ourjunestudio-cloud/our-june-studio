@@ -2457,17 +2457,17 @@ export default function App() {
                     type="button"
                     disabled={isAuditingWaitingLeads}
                     onClick={handleAuditWaitingShowsToLeads}
-                    className="bg-[#f7f4ef] hover:bg-[#e8dfd2] text-[#1c1815] border border-[#dcd2c4] px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition disabled:opacity-50"
+                    className="bg-[#f7f4ef] hover:bg-[#e8dfd2] text-[#1c1815] border border-[#dcd2c4] px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition disabled:opacity-50 whitespace-nowrap"
                     title="Quét toàn bộ lịch Đợi khách trên tab Lịch và nhập vào tab Khách Hàng"
                   >
-                    <span>{isAuditingWaitingLeads ? 'Đang rà soát...' : '↻ Rà soát & Nhập Đợi khách'}</span>
+                    <span>{isAuditingWaitingLeads ? 'Đang rà soát...' : '↻ Rà soát'}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => handleOpenLeadModal(null)}
                     className="bg-[#2c2621] hover:bg-[#4a4036] text-[#f9f6f0] px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition"
                   >
-                    <Icons.Plus className="w-4 h-4 text-[#dcd2c4]" /> Thêm Khách Tư Vấn
+                    <Icons.Plus className="w-4 h-4 text-[#dcd2c4]" /> Thêm khách
                   </button>
                 </div>
               </div>
@@ -2480,7 +2480,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => handleOpenLeadModal(null)}
-                    className="text-xs font-semibold text-[#1c1815] hover:underline"
+                    className="text-xs font-semibold text-[#1c1815] hover:underline whitespace-nowrap"
                   >
                     + Thêm khách tư vấn mới ngay
                   </button>
