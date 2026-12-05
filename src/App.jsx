@@ -3181,7 +3181,7 @@ export default function App() {
                             <select value={member.role} onChange={(e) => { const updated = [...showFormData.assignedStaff.crewList]; updated[idx].role = e.target.value; setShowFormData({ ...showFormData, assignedStaff: { crewList: updated } }); }} style={{ fontSize: '16px' }} className="w-full px-2 py-1 bg-[#ffffff] border border-[#dcd2c4] rounded font-semibold text-[#1c1815]">
                               <option value="Photo">Photo</option><option value="Video">Video</option><option value="Makeup">Makeup</option><option value="Làm tóc">Làm tóc</option><option value="Freelance">Freelance</option>
                             </select>
-                            <select value=<span className="ojs-crew-name">{member.name}</span> onChange={(e) => { const updated = [...showFormData.assignedStaff.crewList]; updated[idx].name = e.target.value; setShowFormData({ ...showFormData, assignedStaff: { crewList: updated } }); }} style={{ fontSize: '16px' }} className="w-full px-2 py-1 bg-[#ffffff] border border-[#dcd2c4] rounded font-semibold text-[#1c1815]">
+                            <select value={member.name} onChange={(e) => { const updated = [...showFormData.assignedStaff.crewList]; updated[idx].name = e.target.value; setShowFormData({ ...showFormData, assignedStaff: { crewList: updated } }); }} style={{ fontSize: '16px' }} className="w-full px-2 py-1 bg-[#ffffff] border border-[#dcd2c4] rounded font-semibold text-[#1c1815]">
                               <option value="">-- Chọn Nhân Sự --</option>
                               {staffList.map((st) => (<option key={st.id} value={st.name}>{st.name} ({st.role})</option>))}
                             </select>
@@ -3414,7 +3414,7 @@ export default function App() {
                                       <div className="min-w-0 pr-1">
                                         <div className="flex items-center gap-1.5 flex-wrap">
                                           <span className="truncate">
-                                            <span className="font-bold text-[#1c1815]">{member.role}:</span> {member.name}
+                                            <span className="font-bold text-[#1c1815]">{member.role}:</span> <span className="ojs-crew-name">{member.name}</span>
                                           </span>
                                           {memberTel && (
                                             <a
