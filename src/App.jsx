@@ -103,6 +103,16 @@ const compareLeadsByExpectedShootTime = (a, b) => {
 };
 
 const Icons = {
+  Sun: (props) => (
+    <svg className={props.className || "w-4 h-4"} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+    </svg>
+  ),
+  Moon: (props) => (
+    <svg className={props.className || "w-4 h-4"} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+    </svg>
+  ),
   Calendar: (props) => (
     <svg className={props.className || "w-5 h-5"} fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -222,6 +232,7 @@ export default function App() {
   const currentVNDate = getVietnamTodayStr();
   const currentVNParts = parseYearMonth(currentVNDate) || { year: 2026, month: 12 };
 
+  const [isDarkMode, setIsDarkMode] = useState(() => localStorage.getItem('ojs_dark_mode') === 'true');
   const [activeTab, setActiveTab] = useState('calendar');
   const [selectedMonth, setSelectedMonth] = useState(currentVNParts.month);
   const [selectedYear, setSelectedYear] = useState(currentVNParts.year);
@@ -247,6 +258,14 @@ export default function App() {
     addedCount: 0,
     isExecuting: false
   });
+
+  useEffect(() => {
+    localStorage.setItem('ojs_dark_mode', String(isDarkMode));
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', isDarkMode ? '#141210' : '#f7f4ef');
+    }
+  }, [isDarkMode]);
 
   const checkTokenStatus = () => {
     const savedToken = localStorage.getItem('google_access_token');
@@ -1981,12 +2000,12 @@ export default function App() {
   return (
     <div
       ref={scrollContainerRef}
-      style={{ overscrollBehavior: 'none', backgroundColor: '#f7f4ef' }}
-      className="h-dvh w-full overflow-y-auto overscroll-none bg-[#f7f4ef] text-[#2c2621] font-sans pb-24 selection:bg-[#e0d6c8]"
+      style={{ overscrollBehavior: 'none', backgroundColor: isDarkMode ? '#141210' : '#f7f4ef' }}
+      className={`${isDarkMode ? 'ojs-dark' : ''} h-dvh w-full overflow-y-auto overscroll-none bg-[#f7f4ef] text-[#2c2621] font-sans pb-24 selection:bg-[#e0d6c8] transition-colors duration-200`}
     >
       <style>{`
         html, body, #root {
-          background-color: #f7f4ef !important;
+          background-color: ${isDarkMode ? '#141210' : '#f7f4ef'} !important;
           overscroll-behavior: none !important;
           position: fixed;
           inset: 0;
@@ -1995,6 +2014,170 @@ export default function App() {
           overflow: hidden;
           margin: 0;
           padding: 0;
+        }
+        .ojs-dark,
+        .ojs-dark .bg-\\[\\#f7f4ef\\] {
+          background-color: #141210 !important;
+        }
+        .ojs-dark .bg-\\[\\#f7f4ef\\]\\/60 {
+          background-color: rgba(20, 18, 16, 0.72) !important;
+        }
+        .ojs-dark .bg-\\[\\#f7f4ef\\]\\/70 {
+          background-color: rgba(20, 18, 16, 0.8) !important;
+        }
+        .ojs-dark .bg-\\[\\#f7f4ef\\]\\/50 {
+          background-color: rgba(20, 18, 16, 0.65) !important;
+        }
+        .ojs-dark .bg-\\[\\#f7f4ef\\]\\/40 {
+          background-color: rgba(20, 18, 16, 0.55) !important;
+        }
+        .ojs-dark .bg-\\[\\#ffffff\\] {
+          background-color: #1e1b18 !important;
+        }
+        .ojs-dark .bg-\\[\\#f2ede6\\] {
+          background-color: #27231f !important;
+        }
+        .ojs-dark .bg-\\[\\#f0eae1\\] {
+          background-color: #2c2722 !important;
+        }
+        .ojs-dark .bg-\\[\\#e8dfd2\\] {
+          background-color: #352f29 !important;
+        }
+        .ojs-dark .bg-\\[\\#e2dbd0\\] {
+          background-color: #3c352e !important;
+        }
+        .ojs-dark .hover\\:bg-\\[\\#faf8f5\\]:hover,
+        .ojs-dark .hover\\:bg-\\[\\#fcfbf9\\]:hover {
+          background-color: #26221e !important;
+        }
+        .ojs-dark .hover\\:bg-\\[\\#f2ede6\\]:hover {
+          background-color: #312c27 !important;
+        }
+        .ojs-dark .hover\\:bg-\\[\\#e8dfd2\\]:hover {
+          background-color: #3b342e !important;
+        }
+        .ojs-dark .hover\\:bg-\\[\\#f7f4ef\\]:hover {
+          background-color: #25211d !important;
+        }
+        .ojs-dark .border-\\[\\#e6dfd5\\] {
+          border-color: #302b26 !important;
+        }
+        .ojs-dark .border-\\[\\#dcd2c4\\] {
+          border-color: #3d3630 !important;
+        }
+        .ojs-dark .border-\\[\\#d0c4b4\\] {
+          border-color: #4b423b !important;
+        }
+        .ojs-dark .border-\\[\\#f2ede6\\] {
+          border-color: #2b2622 !important;
+        }
+        .ojs-dark .text-\\[\\#1c1815\\],
+        .ojs-dark .text-\\[\\#2c2621\\] {
+          color: #f4efe8 !important;
+        }
+        .ojs-dark .text-\\[\\#4a4036\\] {
+          color: #d6cdc2 !important;
+        }
+        .ojs-dark .text-\\[\\#635950\\],
+        .ojs-dark .text-\\[\\#7a6e62\\],
+        .ojs-dark .text-\\[\\#85786c\\] {
+          color: #a69b8e !important;
+        }
+        .ojs-dark .text-\\[\\#a89f91\\] {
+          color: #776d62 !important;
+        }
+        .ojs-dark .hover\\:text-\\[\\#1c1815\\]:hover {
+          color: #ffffff !important;
+        }
+        .ojs-dark .bg-\\[\\#2c2621\\] {
+          background-color: #e7dfd4 !important;
+          color: #181512 !important;
+        }
+        .ojs-dark .hover\\:bg-\\[\\#4a4036\\]:hover {
+          background-color: #d5c9ba !important;
+        }
+        .ojs-dark .text-\\[\\#f9f6f0\\] {
+          color: #181512 !important;
+        }
+        .ojs-dark .text-\\[\\#137333\\] {
+          color: #4ade80 !important;
+        }
+        .ojs-dark .bg-\\[\\#e6f4ea\\] {
+          background-color: rgba(22, 101, 52, 0.28) !important;
+        }
+        .ojs-dark .bg-\\[\\#e6f4ea\\]\\/50,
+        .ojs-dark .bg-\\[\\#e6f4ea\\]\\/40 {
+          background-color: rgba(22, 101, 52, 0.2) !important;
+        }
+        .ojs-dark .border-\\[\\#ceead6\\] {
+          border-color: rgba(74, 222, 128, 0.35) !important;
+        }
+        .ojs-dark .hover\\:bg-\\[\\#ceead6\\]:hover {
+          background-color: rgba(22, 101, 52, 0.42) !important;
+        }
+        .ojs-dark .text-\\[\\#a51d24\\],
+        .ojs-dark .text-rose-700,
+        .ojs-dark .text-rose-800 {
+          color: #fda4af !important;
+        }
+        .ojs-dark .bg-\\[\\#fdf2f2\\] {
+          background-color: rgba(153, 27, 27, 0.28) !important;
+        }
+        .ojs-dark .border-\\[\\#fecaca\\] {
+          border-color: rgba(252, 165, 165, 0.35) !important;
+        }
+        .ojs-dark .bg-purple-100 {
+          background-color: rgba(126, 34, 206, 0.28) !important;
+          color: #e9d5ff !important;
+          border-color: rgba(192, 132, 252, 0.35) !important;
+        }
+        .ojs-dark .bg-amber-100,
+        .ojs-dark .bg-amber-50 {
+          background-color: rgba(180, 83, 9, 0.28) !important;
+          color: #fde68a !important;
+          border-color: rgba(251, 191, 36, 0.35) !important;
+        }
+        .ojs-dark .text-amber-800,
+        .ojs-dark .text-amber-900 {
+          color: #fcd34d !important;
+        }
+        .ojs-dark .bg-blue-50 {
+          background-color: rgba(29, 78, 216, 0.28) !important;
+          color: #bfdbfe !important;
+          border-color: rgba(96, 165, 250, 0.35) !important;
+        }
+        .ojs-dark .text-blue-900 {
+          color: #bfdbfe !important;
+        }
+        .ojs-dark .bg-rose-50 {
+          background-color: rgba(159, 18, 57, 0.28) !important;
+          color: #fecdd3 !important;
+          border-color: rgba(251, 113, 133, 0.35) !important;
+        }
+        .ojs-dark .bg-rose-50\\/60 {
+          background-color: rgba(159, 18, 57, 0.2) !important;
+        }
+        .ojs-dark .text-rose-900 {
+          color: #fecdd3 !important;
+        }
+        .ojs-dark .border-rose-200 {
+          border-color: rgba(251, 113, 133, 0.35) !important;
+        }
+        .ojs-dark .bg-emerald-50 {
+          background-color: rgba(6, 95, 70, 0.3) !important;
+          color: #a7f3d0 !important;
+          border-color: rgba(52, 211, 153, 0.35) !important;
+        }
+        .ojs-dark .text-emerald-900 {
+          color: #a7f3d0 !important;
+        }
+        .ojs-dark .border-emerald-200 {
+          border-color: rgba(52, 211, 153, 0.35) !important;
+        }
+        .ojs-dark input,
+        .ojs-dark select,
+        .ojs-dark textarea {
+          color-scheme: dark;
         }
       `}</style>
       <header className="bg-[#ffffff] border-b border-[#e6dfd5] sticky top-0 z-40 shadow-xs">
@@ -2007,6 +2190,20 @@ export default function App() {
             </div>
 
             <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setIsDarkMode(prev => !prev)}
+                aria-label={isDarkMode ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
+                title={isDarkMode ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
+                className="p-1.5 rounded-lg bg-[#f7f4ef] text-[#1c1815] border border-[#dcd2c4] hover:bg-[#e8dfd2] transition flex items-center justify-center shrink-0"
+              >
+                {isDarkMode ? (
+                  <Icons.Sun className="w-3.5 h-3.5 text-amber-300" />
+                ) : (
+                  <Icons.Moon className="w-3.5 h-3.5 text-[#4a4036]" />
+                )}
+              </button>
+
               <button
                 type="button"
                 onClick={handleOpenNotifications}
