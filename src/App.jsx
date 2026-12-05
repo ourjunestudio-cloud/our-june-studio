@@ -2497,9 +2497,9 @@ export default function App() {
 
                   return (
                     <div key={lead.id} className="bg-[#ffffff] rounded-xl border border-[#e6dfd5] p-4 shadow-2xs space-y-3 hover:border-[#dcd2c4] transition">
-                      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-[#e6dfd5] pb-2.5">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <h3 className="font-bold text-sm sm:text-base text-[#1c1815]">{lead.clientName}</h3>
+              <div className="flex items-center justify-between gap-2 border-b border-[#e6dfd5] pb-2.5">
+                <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                          <h3 className="font-bold text-sm sm:text-base text-[#1c1815] truncate">{lead.clientName}</h3>
                           {lead.interestedPackage && (
                             <span className={`font-bold text-[11px] border px-2 py-0.5 rounded-md ${badgeClass}`}>
                               {lead.interestedPackage}
@@ -2507,7 +2507,7 @@ export default function App() {
                           )}
                         </div>
 
-                        <div className="flex items-center gap-1.5 flex-wrap self-end sm:self-auto">
+                <div className="flex items-center gap-1 shrink-0">
                           <button
                             type="button"
                             onClick={() => handleConvertLeadToShow(lead)}
