@@ -2125,7 +2125,14 @@ export default function App() {
         .ojs-dark .border-emerald-200 {
           border-color: rgba(52, 211, 153, 0.35) !important;
         }
-        .ojs-dark input,
+                .ojs-dark .text-\[\#1c1815\] span,
+     .ojs-dark .font-bold.text-\[\#1c1815\] + span {
+       color: #f4efe8 !important;
+     }
+     .ojs-dark button svg {
+       color: currentColor;
+     }
+     .ojs-dark input,
         .ojs-dark select,
         .ojs-dark textarea {
           color-scheme: dark;
