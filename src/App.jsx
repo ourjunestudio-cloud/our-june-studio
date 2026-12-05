@@ -62,14 +62,14 @@ const formatTimeRange = (startTime, endTime) => {
 };
 
 const getLeadPackageBadgeClass = (interestedPackage) => {
-  const pkg = (interestedPackage || '').trim();
-  if (pkg === 'Makeup') {
-    return 'bg-rose-100 border-rose-300 text-rose-900';
+  const normalized = (interestedPackage || '').trim().toLowerCase();
+  if (!normalized) {
+    return 'bg-[#f2ede6] border-[#dcd2c4] text-[#4a4036]';
   }
-  if (pkg === 'Psc') {
-    return 'bg-emerald-100 border-emerald-300 text-emerald-900';
+  if (normalized.includes('makeup') || normalized.includes('make up')) {
+    return 'bg-rose-50 border-rose-200 text-rose-900';
   }
-  return 'bg-[#f2ede6] border-[#dcd2c4] text-[#4a4036]';
+  return 'bg-emerald-50 border-emerald-200 text-emerald-900';
 };
 
 const compareLeadsByExpectedShootTime = (a, b) => {
@@ -1954,7 +1954,6 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#f7f4ef] text-[#2c2621] font-sans pb-24 selection:bg-[#e0d6c8]">
-      {/* Top Header & Sticky Navigation Bar */}
       <header className="bg-[#ffffff] border-b border-[#e6dfd5] sticky top-0 z-40 shadow-xs">
         <div className="max-w-7xl mx-auto px-2.5 sm:px-3 py-2 flex flex-col gap-1.5">
 
@@ -2115,7 +2114,6 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Container */}
       <main className="max-w-7xl mx-auto px-2.5 sm:px-6 pt-3 space-y-3">
         {activeTab === 'calendar' && (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -2153,7 +2151,6 @@ export default function App() {
           </div>
         )}
 
-        {/* TAB 1: GOOGLE CALENDAR VIEW */}
         {activeTab === 'calendar' && (
           <div className="bg-[#ffffff] rounded-xl border border-[#e6dfd5] p-3 sm:p-4 shadow-2xs space-y-3">
             <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-2">
@@ -2243,7 +2240,6 @@ export default function App() {
           </div>
         )}
 
-        {/* TAB 2: THEO DÕI KHÁCH HÀNG ĐANG TƯ VẤN */}
         {activeTab === 'leads' && (
           <div className="space-y-3">
             <div className="grid grid-cols-3 gap-2.5">
@@ -2402,7 +2398,6 @@ export default function App() {
           </div>
         )}
 
-        {/* TAB 3: YEARLY ANALYTICS */}
         {activeTab === 'analytics' && (
           <div className="space-y-4">
             <div className="bg-[#ffffff] rounded-xl border border-[#e6dfd5] p-4 sm:p-5 shadow-lg space-y-3">
@@ -2526,7 +2521,6 @@ export default function App() {
           </div>
         )}
 
-        {/* TAB 4: STAFF MANAGEMENT */}
         {activeTab === 'staff' && (
           <div className="space-y-4">
             <div className="bg-[#ffffff] rounded-xl border border-[#e6dfd5] p-4 sm:p-5 shadow-2xs flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
@@ -2653,7 +2647,6 @@ export default function App() {
         )}
       </main>
 
-      {/* NÚT TẠO NHANH NỔI Ở GÓC DƯỚI BÊN PHẢI */}
       <button
         onClick={() => (activeTab === 'leads' ? handleOpenLeadModal(null) : handleOpenShowModal())}
         className="fixed bottom-6 right-6 z-40 bg-[#2c2621] hover:bg-[#4a4036] text-[#f9f6f0] p-3.5 rounded-2xl shadow-lg flex items-center justify-center transition-transform active:scale-95"
@@ -2662,7 +2655,6 @@ export default function App() {
         <Icons.Plus className="w-5 h-5 stroke-[2.5]" />
       </button>
 
-      {/* MODAL: THÊM / SỬA KHÁCH HÀNG ĐANG TƯ VẤN */}
       {isLeadModalOpen && (
         <div className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs overscroll-none flex items-center justify-center p-3 overflow-hidden">
           <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
@@ -2872,7 +2864,6 @@ export default function App() {
         </div>
       )}
 
-      {/* MODAL: NHẬT KÝ THÔNG BÁO & KHÔI PHỤC */}
       {isNotificationOpen && (
         <div className="fixed inset-0 z-[75] bg-[#1c1815]/55 backdrop-blur-xs overscroll-none flex items-center justify-center p-3 overflow-hidden">
           <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[88vh]">
@@ -2947,7 +2938,6 @@ export default function App() {
         </div>
       )}
 
-      {/* MODAL: XÁC NHẬN TRƯỚC KHI XÓA LỊCH TRÊN GOOGLE CALENDAR */}
       {syncDeletePrompt.isOpen && (
         <div className="fixed inset-0 z-[70] bg-[#1c1815]/55 backdrop-blur-xs overscroll-none flex items-center justify-center p-3 overflow-hidden">
           <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[88vh]">
@@ -3030,7 +3020,6 @@ export default function App() {
         </div>
       )}
 
-      {/* MODAL: STAFF FORM */}
       {isStaffModalOpen && (
         <div className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs overscroll-none flex items-center justify-center p-3 overflow-hidden">
           <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-xl w-full max-w-sm overflow-hidden flex flex-col max-h-[90vh]">
@@ -3068,7 +3057,6 @@ export default function App() {
         </div>
       )}
 
-      {/* MODAL: STAFF YEARLY SCHEDULE */}
       {selectedStaffForModal && (
         <div className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs overscroll-none flex items-center justify-center p-3 overflow-hidden">
           <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[85vh]">
@@ -3147,7 +3135,6 @@ export default function App() {
         </div>
       )}
 
-      {/* MODAL: SHOW FORM */}
       {isShowModalOpen && (
         <div className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs overscroll-none flex items-center justify-center p-3 overflow-hidden">
           <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
@@ -3330,7 +3317,6 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* KHOẢN THU KHÁC */}
                   <div className="space-y-1.5 border-t border-[#e6dfd5] pt-2.5">
                     <span className="font-bold text-[10px] text-[#137333] uppercase tracking-wider block">Khoản Thu Khác</span>
                     <div className="space-y-1">
@@ -3351,7 +3337,6 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* CHI PHÍ KHÁC */}
                   <div className="space-y-1.5 border-t border-[#e6dfd5] pt-2.5">
                     <span className="font-bold text-[10px] text-[#635950] uppercase tracking-wider block">Chi Phí Khác</span>
                     <div className="space-y-1">
@@ -3397,7 +3382,6 @@ export default function App() {
         </div>
       )}
 
-      {/* MODAL: CALENDAR DAY / SINGLE SHOW DETAIL */}
       {selectedCalendarDay && !confirmationModal.isOpen && (
         <div
           onClick={() => setOpenStatusMenuShowId(null)}
@@ -3638,7 +3622,6 @@ export default function App() {
         </div>
       )}
 
-      {/* MODAL: EXPORT CONFIRMATION CARDS */}
       {confirmationModal.isOpen && confirmationModal.show && (() => {
         const brandTitle = getBrandName(confirmationModal.show.packageType);
         const contractAmt = Number(confirmationModal.show.totalAmount || 0);
