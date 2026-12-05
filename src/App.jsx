@@ -1988,6 +1988,11 @@ export default function App() {
         html, body, #root {
           background-color: #f7f4ef !important;
           overscroll-behavior: none !important;
+          position: fixed;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          overflow: hidden;
           margin: 0;
           padding: 0;
         }
