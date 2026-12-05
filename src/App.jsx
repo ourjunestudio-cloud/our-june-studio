@@ -2433,19 +2433,9 @@ export default function App() {
 
         {activeTab === 'leads' && (
           <div className="space-y-3">
-            <div className="grid grid-cols-3 gap-2.5">
-              <div className="bg-[#ffffff] p-3 rounded-xl border border-[#e6dfd5] shadow-2xs space-y-1">
-                <span className="text-[11px] font-semibold text-[#635950] uppercase tracking-wider">Đang Tư Vấn</span>
-                <div className="text-xl sm:text-2xl font-bold text-[#1c1815]">{leadSummaryStats.consultingCount}</div>
-              </div>
-              <div className="bg-[#ffffff] p-3 rounded-xl border border-[#e6dfd5] shadow-2xs space-y-1">
-                <span className="text-[11px] font-semibold text-amber-800 uppercase tracking-wider">Có Lịch Đợi Khách</span>
-                <div className="text-xl sm:text-2xl font-bold text-amber-800">{leadSummaryStats.scheduledCount}</div>
-              </div>
-              <div className="bg-[#ffffff] p-3 rounded-xl border border-[#e6dfd5] shadow-2xs space-y-1">
-                <span className="text-[11px] font-semibold text-[#137333] uppercase tracking-wider">Có Ưu Đãi Báo</span>
-                <div className="text-xl sm:text-2xl font-bold text-[#137333]">{leadSummaryStats.promoCount}</div>
-              </div>
+            <div className="bg-[#ffffff] p-3 rounded-xl border border-[#e6dfd5] shadow-2xs flex items-center justify-between">
+              <span className="text-[11px] font-semibold text-[#635950] uppercase tracking-wider">Đang Tư Vấn</span>
+              <span className="text-xl sm:text-2xl font-bold text-[#1c1815]">{leadSummaryStats.consultingCount}</span>
             </div>
 
             <div className="bg-[#ffffff] p-3 rounded-xl border border-[#e6dfd5] flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-2">
