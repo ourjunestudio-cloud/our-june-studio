@@ -236,7 +236,7 @@ export default function App() {
   const [lastSeenLogAt, setLastSeenLogAt] = useState(() => Number(localStorage.getItem('ojs_last_seen_log_at') || 0));
   const [restoringLogId, setRestoringLogId] = useState(null);
   const auditedPaidShowIdsRef = useRef(new Set());
-  const pageContainerRef = useRef(null);
+  const scrollContainerRef = useRef(null);
 
   const [isGoogleConnected, setIsGoogleConnected] = useState(false);
   const [tokenClient, setTokenClient] = useState(null);
@@ -354,8 +354,8 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const el = pageContainerRef.current;
-    if (!el) return;
+    const scroller = scrollContainerRef.current;
+    if (!scroller) return;
 
     let startY = 0;
 
@@ -370,41 +370,35 @@ export default function App() {
       const currentY = e.touches[0].clientY;
       const deltaY = currentY - startY;
 
-      const scrollTop = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
-      const scrollHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
-      const clientHeight = window.innerHeight || document.documentElement.clientHeight;
-      const maxScroll = Math.max(0, scrollHeight - clientHeight);
+      const scrollTop = scroller.scrollTop;
+      const maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
 
       if (scrollTop <= 0 && deltaY > 0) {
-        window.scrollTo(0, 0);
+        scroller.scrollTop = 0;
         if (e.cancelable) e.preventDefault();
       } else if (scrollTop >= maxScroll - 1 && deltaY < 0) {
-        window.scrollTo(0, maxScroll);
+        scroller.scrollTop = maxScroll;
         if (e.cancelable) e.preventDefault();
       }
     };
 
-    const handleScroll = () => {
-      const scrollTop = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
-      const scrollHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
-      const clientHeight = window.innerHeight || document.documentElement.clientHeight;
-      const maxScroll = Math.max(0, scrollHeight - clientHeight);
-
-      if (scrollTop < 0) {
-        window.scrollTo(0, 0);
-      } else if (scrollTop > maxScroll) {
-        window.scrollTo(0, maxScroll);
+    const clampScroll = () => {
+      const maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+      if (scroller.scrollTop < 0) {
+        scroller.scrollTop = 0;
+      } else if (scroller.scrollTop > maxScroll) {
+        scroller.scrollTop = maxScroll;
       }
     };
 
-    el.addEventListener('touchstart', handleTouchStart, { passive: true });
-    el.addEventListener('touchmove', handleTouchMove, { passive: false });
-    window.addEventListener('scroll', handleScroll, { passive: true });
+    scroller.addEventListener('touchstart', handleTouchStart, { passive: true });
+    scroller.addEventListener('touchmove', handleTouchMove, { passive: false });
+    scroller.addEventListener('scroll', clampScroll, { passive: true });
 
     return () => {
-      el.removeEventListener('touchstart', handleTouchStart);
-      el.removeEventListener('touchmove', handleTouchMove);
-      window.removeEventListener('scroll', handleScroll);
+      scroller.removeEventListener('touchstart', handleTouchStart);
+      scroller.removeEventListener('touchmove', handleTouchMove);
+      scroller.removeEventListener('scroll', clampScroll);
     };
   }, []);
 
@@ -491,30 +485,6 @@ export default function App() {
   });
 
   const [confirmationModal, setConfirmationModal] = useState({ isOpen: false, type: 'client', show: null });
-
-  const hasAnyModalOpen = Boolean(
-    isNotificationOpen ||
-    syncDeletePrompt.isOpen ||
-    confirmationModal.isOpen ||
-    isShowModalOpen ||
-    isLeadModalOpen ||
-    isStaffModalOpen ||
-    selectedStaffForModal ||
-    selectedCalendarDay
-  );
-
-  useEffect(() => {
-    if (!hasAnyModalOpen) return;
-    const prevBodyOverflow = document.body.style.overflow;
-    const prevHtmlOverflow = document.documentElement.style.overflow;
-    document.body.style.overflow = 'hidden';
-    document.documentElement.style.overflow = 'hidden';
-
-    return () => {
-      document.body.style.overflow = prevBodyOverflow;
-      document.documentElement.style.overflow = prevHtmlOverflow;
-    };
-  }, [hasAnyModalOpen]);
 
   useEffect(() => {
     if (!selectedCalendarDay) {
@@ -2010,10 +1980,18 @@ export default function App() {
 
   return (
     <div
-      ref={pageContainerRef}
+      ref={scrollContainerRef}
       style={{ overscrollBehavior: 'none', backgroundColor: '#f7f4ef' }}
-      className="min-h-screen bg-[#f7f4ef] text-[#2c2621] font-sans pb-24 selection:bg-[#e0d6c8]"
+      className="h-dvh w-full overflow-y-auto overscroll-none bg-[#f7f4ef] text-[#2c2621] font-sans pb-24 selection:bg-[#e0d6c8]"
     >
+      <style>{`
+        html, body, #root {
+          background-color: #f7f4ef !important;
+          overscroll-behavior: none !important;
+          margin: 0;
+          padding: 0;
+        }
+      `}</style>
       <header className="bg-[#ffffff] border-b border-[#e6dfd5] sticky top-0 z-40 shadow-xs">
         <div className="max-w-7xl mx-auto px-2.5 sm:px-3 py-2 flex flex-col gap-1.5">
 
