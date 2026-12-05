@@ -1,8 +1,13 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
-body {
-  background-color: #141210;
-  color: #f3ece4;
+@layer base {
+  html,
+  body,
+  #root {
+    background-color: #f7f4ef;
+    color: #2c2621;
+    overscroll-behavior: none;
+    overscroll-behavior-y: none;
+    -webkit-overflow-scrolling: auto;
+  }
 }

@@ -236,6 +236,7 @@ export default function App() {
   const [lastSeenLogAt, setLastSeenLogAt] = useState(() => Number(localStorage.getItem('ojs_last_seen_log_at') || 0));
   const [restoringLogId, setRestoringLogId] = useState(null);
   const auditedPaidShowIdsRef = useRef(new Set());
+  const pageContainerRef = useRef(null);
 
   const [isGoogleConnected, setIsGoogleConnected] = useState(false);
   const [tokenClient, setTokenClient] = useState(null);
@@ -349,6 +350,61 @@ export default function App() {
       unsubStaff();
       unsubLogs();
       window.removeEventListener('focus', checkTokenStatus);
+    };
+  }, []);
+
+  useEffect(() => {
+    const el = pageContainerRef.current;
+    if (!el) return;
+
+    let startY = 0;
+
+    const handleTouchStart = (e) => {
+      if (e.touches && e.touches.length > 0) {
+        startY = e.touches[0].clientY;
+      }
+    };
+
+    const handleTouchMove = (e) => {
+      if (!e.touches || e.touches.length === 0) return;
+      const currentY = e.touches[0].clientY;
+      const deltaY = currentY - startY;
+
+      const scrollTop = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+      const scrollHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+      const clientHeight = window.innerHeight || document.documentElement.clientHeight;
+      const maxScroll = Math.max(0, scrollHeight - clientHeight);
+
+      if (scrollTop <= 0 && deltaY > 0) {
+        window.scrollTo(0, 0);
+        if (e.cancelable) e.preventDefault();
+      } else if (scrollTop >= maxScroll - 1 && deltaY < 0) {
+        window.scrollTo(0, maxScroll);
+        if (e.cancelable) e.preventDefault();
+      }
+    };
+
+    const handleScroll = () => {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+      const scrollHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+      const clientHeight = window.innerHeight || document.documentElement.clientHeight;
+      const maxScroll = Math.max(0, scrollHeight - clientHeight);
+
+      if (scrollTop < 0) {
+        window.scrollTo(0, 0);
+      } else if (scrollTop > maxScroll) {
+        window.scrollTo(0, maxScroll);
+      }
+    };
+
+    el.addEventListener('touchstart', handleTouchStart, { passive: true });
+    el.addEventListener('touchmove', handleTouchMove, { passive: false });
+    window.addEventListener('scroll', handleScroll, { passive: true });
+
+    return () => {
+      el.removeEventListener('touchstart', handleTouchStart);
+      el.removeEventListener('touchmove', handleTouchMove);
+      window.removeEventListener('scroll', handleScroll);
     };
   }, []);
 
@@ -1953,7 +2009,11 @@ export default function App() {
   }, [selectedCalendarDay, shows]);
 
   return (
-    <div className="min-h-screen bg-[#f7f4ef] text-[#2c2621] font-sans pb-24 selection:bg-[#e0d6c8]">
+    <div
+      ref={pageContainerRef}
+      style={{ overscrollBehavior: 'none', backgroundColor: '#f7f4ef' }}
+      className="min-h-screen bg-[#f7f4ef] text-[#2c2621] font-sans pb-24 selection:bg-[#e0d6c8]"
+    >
       <header className="bg-[#ffffff] border-b border-[#e6dfd5] sticky top-0 z-40 shadow-xs">
         <div className="max-w-7xl mx-auto px-2.5 sm:px-3 py-2 flex flex-col gap-1.5">
 
