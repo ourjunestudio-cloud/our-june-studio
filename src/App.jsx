@@ -555,9 +555,9 @@ export default function App() {
       const eventDetails = {
         summary: expectedSummary,
         description: showData.packageType === 'Ngày nghỉ'
-          ? `Ghi chú: ${showData.notes || 'Không có'}`
-          : `SĐT: ${showData.clientPhone || 'Không có'}\nĐịa điểm: ${showData.location || 'Studio'}\nGhi chú: ${showData.notes || 'Không có'}`,
-        location: showData.packageType === 'Ngày nghỉ' ? 'Cá nhân' : (showData.location || 'Our June Studio'),
+          ? `Ghi chú: ${showData.notes || ''}`
+          : `SĐT: ${showData.clientPhone || ''}\nĐịa điểm: ${showData.location || ''}\nGhi chú: ${showData.notes || ''}`,
+        location: showData.packageType === 'Ngày nghỉ' ? '' : (showData.location || ''),
         start: { date: startDate },
         end: { date: endDateStr },
         colorId: colorId,
@@ -916,7 +916,7 @@ export default function App() {
         }
 
         const newLeadPayload = {
-          clientName: (wShow.clientName || 'Khách đợi lịch').trim(),
+          clientName: (wShow.clientName || '').trim(),
           clientPhone: (wShow.clientPhone || '').trim(),
           interestedPackage: '',
           expectedDate: wShow.date || '',
@@ -1239,19 +1239,19 @@ export default function App() {
         const prevMonth = selectedMonth === 1 ? 12 : selectedMonth - 1;
         const prevYear = selectedMonth === 1 ? selectedYear - 1 : selectedYear;
         const dateStr = `${prevYear}-${String(prevMonth).padStart(2, '0')}-${String(prevDayNum).padStart(2, '0')}`;
-        const dayShows = shows.filter((s) => isShowOnDate(s, dateStr)).sort((a, b) => (a.startTime || '00:00').localeCompare(b.startTime || '00:00'));
+        const dayShows = shows.filter((s) => isShowOnDate(s, dateStr)).sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
         daysArr.push({ dayNum: prevDayNum, dateStr, isCurrentMonth: false, shows: dayShows });
       } else if (i >= startDayOfWeek + daysInMonth) {
         const nextDayNum = i - (startDayOfWeek + daysInMonth) + 1;
         const nextMonth = selectedMonth === 12 ? 1 : selectedMonth + 1;
         const nextYear = selectedMonth === 12 ? selectedYear + 1 : selectedYear;
         const dateStr = `${nextYear}-${String(nextMonth).padStart(2, '0')}-${String(nextDayNum).padStart(2, '0')}`;
-        const dayShows = shows.filter((s) => isShowOnDate(s, dateStr)).sort((a, b) => (a.startTime || '00:00').localeCompare(b.startTime || '00:00'));
+        const dayShows = shows.filter((s) => isShowOnDate(s, dateStr)).sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
         daysArr.push({ dayNum: nextDayNum, dateStr, isCurrentMonth: false, shows: dayShows });
       } else {
         const dayNum = i - startDayOfWeek + 1;
         const dateStr = `${selectedYear}-${String(selectedMonth).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
-        const dayShows = shows.filter((s) => isShowOnDate(s, dateStr)).sort((a, b) => (a.startTime || '00:00').localeCompare(b.startTime || '00:00'));
+        const dayShows = shows.filter((s) => isShowOnDate(s, dateStr)).sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
         daysArr.push({ dayNum, dateStr, isCurrentMonth: true, shows: dayShows });
       }
     }
@@ -1305,8 +1305,8 @@ export default function App() {
     }
 
     const parsedTimes = splitTimeRange(leadObj.expectedTime || '');
-    const startHour = parsedTimes.startTime || '08:00';
-    const endHour = parsedTimes.endTime || '12:00';
+    const startHour = parsedTimes.startTime || '';
+    const endHour = parsedTimes.endTime || '';
 
     const waitingPayload = {
       clientName: leadObj.clientName.trim(),
@@ -1434,7 +1434,7 @@ export default function App() {
           : `Thêm khách tư vấn: ${normalizedLead.clientName}`,
         detail: normalizedLead.expectedDate
           ? `Dự kiến: ${normalizedLead.expectedDate} · Đã thêm lịch Đợi khách`
-          : `Gói quan tâm: ${normalizedLead.interestedPackage || 'Chưa chọn'}`
+          : `Gói quan tâm: ${normalizedLead.interestedPackage || ''}`
       });
 
       if (normalizedLead.expectedDate && !gCalSynced) {
@@ -1573,7 +1573,7 @@ export default function App() {
 
     const dayShows = updatedShowsList
       .filter((s) => isShowOnDate(s, effectiveDateStr))
-      .sort((a, b) => (a.startTime || '00:00').localeCompare(b.startTime || '00:00'));
+      .sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
 
     setSelectedCalendarDay({
       dateStr: effectiveDateStr,
@@ -1628,7 +1628,12 @@ export default function App() {
 
     const payload = {
       ...showFormData,
-      clientName: showFormData.packageType === 'Ngày nghỉ' ? (showFormData.clientName || 'Ngày nghỉ cá nhân') : showFormData.clientName,
+      clientName: (showFormData.clientName || '').trim(),
+      clientPhone: (showFormData.clientPhone || '').trim(),
+      startTime: (showFormData.startTime || '').trim(),
+      endTime: (showFormData.endTime || '').trim(),
+      location: (showFormData.location || '').trim(),
+      notes: (showFormData.notes || '').trim(),
       totalAmount: baseContractAmt,
       depositAmount: finalDepositAmt,
       revenues: isNonComm ? [] : finalRevenues,
@@ -1679,7 +1684,7 @@ export default function App() {
           targetType: 'show',
           targetId: docRef.id,
           summary: `Thêm lịch [${payload.packageType}] - ${payload.clientName}`,
-          detail: `Ngày ${payload.date}${payload.endDate && payload.endDate !== payload.date ? ` → ${payload.endDate}` : ''} · ${payload.location || 'Chưa rõ địa điểm'}`
+          detail: `Ngày ${payload.date}${payload.endDate && payload.endDate !== payload.date ? ` → ${payload.endDate}` : ''}${payload.location ? ` · ${payload.location}` : ''}`
         });
       }
 
@@ -1744,7 +1749,7 @@ export default function App() {
             const updatedShows = shows.filter(s => s.id !== id);
             const remainingDayShows = updatedShows
               .filter((s) => isShowOnDate(s, targetDate))
-              .sort((a, b) => (a.startTime || '00:00').localeCompare(b.startTime || '00:00'));
+              .sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
             setSelectedCalendarDay(prev => prev ? { ...prev, shows: remainingDayShows } : null);
           }
         }
@@ -1841,7 +1846,7 @@ export default function App() {
           targetType: 'staff',
           targetId: editingStaff.id,
           summary: `Sửa nhân sự: ${staffFormData.name}`,
-          detail: `Vị trí: ${staffFormData.role} · SĐT: ${staffFormData.phone || 'Chưa có'}`
+          detail: `Vị trí: ${staffFormData.role} · SĐT: ${staffFormData.phone || ''}`
         });
       } else {
         const docRef = await addDoc(collection(db, "staff"), staffFormData);
@@ -1850,7 +1855,7 @@ export default function App() {
           targetType: 'staff',
           targetId: docRef.id,
           summary: `Thêm nhân sự: ${staffFormData.name}`,
-          detail: `Vị trí: ${staffFormData.role} · SĐT: ${staffFormData.phone || 'Chưa có'}`
+          detail: `Vị trí: ${staffFormData.role} · SĐT: ${staffFormData.phone || ''}`
         });
       }
       setStaffFormData({ name: '', role: 'Photo', phone: '' });
@@ -2297,7 +2302,7 @@ export default function App() {
                     ? (lead.expectedEndDate && lead.expectedEndDate !== lead.expectedDate
                       ? `${new Date(`${lead.expectedDate}T00:00:00`).toLocaleDateString('vi-VN')} ➔ ${new Date(`${lead.expectedEndDate}T00:00:00`).toLocaleDateString('vi-VN')}`
                       : new Date(`${lead.expectedDate}T00:00:00`).toLocaleDateString('vi-VN'))
-                    : 'Chưa chốt ngày dự kiến';
+                    : '';
 
                   return (
                     <div key={lead.id} className="bg-[#ffffff] rounded-xl border border-[#e6dfd5] p-4 shadow-2xs space-y-3 hover:border-[#dcd2c4] transition">
@@ -2340,7 +2345,7 @@ export default function App() {
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
                         <div className="space-y-1">
                           <div className="flex items-center gap-1.5 text-[#635950] font-medium">
-                            <span>📞 SĐT: {lead.clientPhone || 'Chưa có'}</span>
+                            <span>📞 SĐT: {lead.clientPhone || ''}</span>
                             {clientTel && (
                               <a
                                 href={`tel:${clientTel}`}
@@ -2351,7 +2356,9 @@ export default function App() {
                               </a>
                             )}
                           </div>
-                          <p className="text-[#1c1815] font-semibold">📅 Ngày dự định: {dateRangeText}</p>
+                          {dateRangeText && (
+                            <p className="text-[#1c1815] font-semibold">📅 Ngày dự định: {dateRangeText}</p>
+                          )}
                           {(lead.expectedTime || lead.expectedLocation) && (
                             <p className="text-[#4a4036]">
                               {lead.expectedTime ? `⏰ ${lead.expectedTime}` : ''}
@@ -2364,14 +2371,14 @@ export default function App() {
                         <div className="bg-[#f7f4ef]/70 p-2.5 rounded-lg border border-[#e6dfd5] space-y-1">
                           <span className="font-bold text-[11px] text-[#635950] uppercase tracking-wider block">Lưu Ý & Yêu Cầu Của Khách:</span>
                           <p className="text-[#1c1815] leading-relaxed whitespace-pre-wrap">
-                            {lead.requirementsNote || <span className="text-[#a89f91] italic">Chưa ghi lưu ý yêu cầu</span>}
+                            {lead.requirementsNote || ''}
                           </p>
                         </div>
 
                         <div className="bg-[#f7f4ef]/70 p-2.5 rounded-lg border border-[#e6dfd5] space-y-1">
                           <span className="font-bold text-[11px] text-[#137333] uppercase tracking-wider block">Ưu Đãi / Khuyến Mãi:</span>
                           <p className="text-[#1c1815] leading-relaxed whitespace-pre-wrap">
-                            {lead.promoOffer || <span className="text-[#a89f91] italic">Không có ưu đãi kèm theo</span>}
+                            {lead.promoOffer || ''}
                           </p>
                         </div>
                       </div>
@@ -2543,7 +2550,7 @@ export default function App() {
                             </h4>
                           </div>
                           <span className="text-[10px] font-semibold bg-[#ffffff] text-[#4a4036] px-2 py-0.5 rounded-md mt-1 inline-block border border-[#dcd2c4]">{st.role}</span>
-                          <p className="text-[11px] text-[#635950] mt-1">SĐT: {st.phone || 'Chưa có'}</p>
+                          {st.phone && <p className="text-[11px] text-[#635950] mt-1">SĐT: {st.phone}</p>}
                         </div>
 
                         <div className="flex items-center gap-1 shrink-0">
@@ -2585,7 +2592,7 @@ export default function App() {
                             </h4>
                           </div>
                           <span className="text-[10px] font-semibold bg-[#ffffff] text-[#4a4036] px-2 py-0.5 rounded-md mt-1 inline-block border border-[#dcd2c4]">{st.role}</span>
-                          <p className="text-[11px] text-[#635950] mt-1">SĐT: {st.phone || 'Chưa có'}</p>
+                          {st.phone && <p className="text-[11px] text-[#635950] mt-1">SĐT: {st.phone}</p>}
                         </div>
 
                         <div className="flex items-center gap-1 shrink-0">
@@ -2618,7 +2625,7 @@ export default function App() {
                       <div className="flex-1 pr-2">
                         <h4 onClick={() => setSelectedStaffForModal(st)} className="font-bold text-xs text-[#1c1815] cursor-pointer hover:underline">👤 {st.name}</h4>
                         <span className="text-[10px] font-semibold bg-[#ffffff] text-[#4a4036] px-2 py-0.5 rounded-md mt-1 inline-block border border-[#dcd2c4]">{st.role}</span>
-                        <p className="text-[11px] text-[#635950] mt-1">SĐT: {st.phone || 'Chưa có'}</p>
+                        {st.phone && <p className="text-[11px] text-[#635950] mt-1">SĐT: {st.phone}</p>}
                       </div>
                       <div className="flex items-center gap-1 shrink-0">
                         {st.phone && <a href={`tel:${sanitizeTelHref(st.phone)}`} className="p-1.5 text-[#137333]"><Icons.Phone className="w-4 h-4" /></a>}
@@ -2710,7 +2717,7 @@ export default function App() {
                     <span>
                       {leadFormData.expectedDate
                         ? `${new Date(`${leadFormData.expectedDate}T00:00:00`).toLocaleDateString('vi-VN')} ➔ ${new Date(`${leadFormData.expectedEndDate || leadFormData.expectedDate}T00:00:00`).toLocaleDateString('vi-VN')}`
-                        : 'Chưa chọn ngày dự định'}
+                        : ''}
                     </span>
                   </div>
                   <span className="text-[10px] text-[#137333] bg-[#ffffff] px-2 py-0.5 rounded border border-[#dcd2c4]">Chọn lịch ▾</span>
@@ -3066,7 +3073,7 @@ export default function App() {
                     </a>
                   )}
                 </div>
-                <p className="text-xs text-[#635950] font-medium mt-0.5">Chuyên môn: {selectedStaffForModal.role} | SĐT: {selectedStaffForModal.phone || 'Chưa có'}</p>
+                <p className="text-xs text-[#635950] font-medium mt-0.5">Chuyên môn: {selectedStaffForModal.role}{selectedStaffForModal.phone ? ` | SĐT: ${selectedStaffForModal.phone}` : ''}</p>
               </div>
               <button onClick={() => setSelectedStaffForModal(null)} className="text-[#635950] hover:text-[#1c1815] p-1"><Icons.X className="w-5 h-5" /></button>
             </div>
@@ -3162,7 +3169,7 @@ export default function App() {
 
                 <div className="space-y-1">
                   <label className="block text-[11px] font-bold text-[#4a4036]">
-                    {showFormData.packageType === 'Ngày nghỉ' ? 'Tiêu đề / Tên lịch nghỉ' : 'Tên Khách Hàng *'}
+                    {showFormData.packageType === 'Ngày nghỉ' ? 'Tiêu đề / Tên lịch nghỉ *' : 'Tên Khách Hàng *'}
                   </label>
                   <input type="text" required value={showFormData.clientName} onChange={(e) => setShowFormData({ ...showFormData, clientName: e.target.value })} style={{ fontSize: '16px' }} className="w-full px-2.5 py-1 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#1c1815] focus:outline-none" />
                 </div>
@@ -3423,6 +3430,7 @@ export default function App() {
                   const currentStatus = show.status || 'Chưa cọc';
                   const isPaidStatus = currentStatus === 'Đã thanh toán';
                   const isStatusMenuOpen = openStatusMenuShowId === show.id;
+                  const timeText = formatTimeRange(show.startTime, show.endTime);
 
                   return (
                     <div key={show.id} className="bg-[#f7f4ef]/50 p-3.5 rounded-xl border border-[#e6dfd5] space-y-3">
@@ -3479,9 +3487,9 @@ export default function App() {
                               </div>
                             )}
                           </div>
-                          {!isOff && (
+                          {!isOff && show.clientPhone && (
                             <div className="flex items-center gap-1.5 mt-1 flex-wrap">
-                              <p className="text-xs text-[#635950] font-medium">📞 SĐT: {show.clientPhone || 'Chưa có'}</p>
+                              <p className="text-xs text-[#635950] font-medium">📞 SĐT: {show.clientPhone}</p>
                               {clientTel && (
                                 <a
                                   href={`tel:${clientTel}`}
@@ -3502,12 +3510,16 @@ export default function App() {
                         </div>
                       </div>
 
-                      {!isOff && (
+                      {!isOff && (timeText || show.location) && (
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                          <div className="bg-[#ffffff] p-2 rounded-lg border border-[#e6dfd5] flex items-center gap-1.5 text-[#4a4036]">
-                            <Icons.Clock className="w-3.5 h-3.5 text-[#635950] shrink-0" /><span><strong>Giờ:</strong> {show.startTime || '08:00'} - {show.endTime || '12:00'}</span>
-                          </div>
-                          <div className="bg-[#ffffff] p-2 rounded-lg border border-[#e6dfd5] text-[#4a4036] truncate"><span>📍 <strong>Địa điểm:</strong> {show.location || 'Chưa cập nhật'}</span></div>
+                          {timeText && (
+                            <div className="bg-[#ffffff] p-2 rounded-lg border border-[#e6dfd5] flex items-center gap-1.5 text-[#4a4036]">
+                              <Icons.Clock className="w-3.5 h-3.5 text-[#635950] shrink-0" /><span><strong>Giờ:</strong> {timeText}</span>
+                            </div>
+                          )}
+                          {show.location && (
+                            <div className="bg-[#ffffff] p-2 rounded-lg border border-[#e6dfd5] text-[#4a4036] truncate"><span>📍 <strong>Địa điểm:</strong> {show.location}</span></div>
+                          )}
                         </div>
                       )}
 
@@ -3623,6 +3635,8 @@ export default function App() {
         const totalRevenueAmt = calculateShowTotalRevenue(confirmationModal.show);
         const depositAmt = Number(confirmationModal.show.depositAmount || 0);
         const remainingAmt = totalRevenueAmt - depositAmt;
+        const modalTimeText = formatTimeRange(confirmationModal.show.startTime, confirmationModal.show.endTime);
+        const modalLocationText = (confirmationModal.show.location || '').trim();
 
         return (
           <div className="fixed inset-0 z-[60] bg-[#1c1815]/75 backdrop-blur-md overscroll-none flex items-center justify-center p-3 overflow-hidden">
@@ -3646,7 +3660,9 @@ export default function App() {
                   <div className="space-y-3 text-xs">
                     <div className="bg-[#f7f4ef] p-3 rounded-xl border border-[#e6dfd5] space-y-1.5">
                       <div className="flex justify-between"><span className="text-[#635950]">Khách hàng:</span><strong className="text-[#1c1815]">{confirmationModal.show.clientName}</strong></div>
-                      <div className="flex justify-between"><span className="text-[#635950]">Số điện thoại:</span><strong className="text-[#4a4036]">{confirmationModal.show.clientPhone || 'Chưa cung cấp'}</strong></div>
+                      {confirmationModal.show.clientPhone && (
+                        <div className="flex justify-between"><span className="text-[#635950]">Số điện thoại:</span><strong className="text-[#4a4036]">{confirmationModal.show.clientPhone}</strong></div>
+                      )}
                       <div className="flex justify-between"><span className="text-[#635950]">Gói dịch vụ:</span><span className="font-bold bg-[#ffffff] text-[#1c1815] border border-[#dcd2c4] px-2 py-0.5 rounded text-[10px]">{confirmationModal.show.packageType}</span></div>
                     </div>
 
@@ -3659,8 +3675,12 @@ export default function App() {
                             : new Date(`${confirmationModal.show.date}T00:00:00`).toLocaleDateString('vi-VN')}
                         </strong>
                       </div>
-                      <div className="flex justify-between"><span className="text-[#635950]">⏰ Giờ:</span><strong className="text-[#1c1815]">{confirmationModal.show.startTime || '08:00'} - {confirmationModal.show.endTime || '12:00'}</strong></div>
-                      <div className="flex justify-between"><span className="text-[#635950]">📍 Địa điểm:</span><strong className="text-[#1c1815] text-right truncate max-w-[200px]">{confirmationModal.show.location || (confirmationModal.show.packageType === 'Makeup' ? 'Tại Do Anh Thi Makeup' : 'Tại Studio Our June')}</strong></div>
+                      {modalTimeText && (
+                        <div className="flex justify-between"><span className="text-[#635950]">⏰ Giờ:</span><strong className="text-[#1c1815]">{modalTimeText}</strong></div>
+                      )}
+                      {modalLocationText && (
+                        <div className="flex justify-between"><span className="text-[#635950]">📍 Địa điểm:</span><strong className="text-[#1c1815] text-right truncate max-w-[200px]">{modalLocationText}</strong></div>
+                      )}
                     </div>
 
                     {!isNonCommercialPackage(confirmationModal.show.packageType) && (
@@ -3690,10 +3710,12 @@ export default function App() {
                       </div>
                     )}
 
-                    <div className="bg-[#f7f4ef] p-3 rounded-xl border border-[#e6dfd5] space-y-1">
-                      <span className="font-bold text-[11px] text-[#635950] uppercase tracking-wider block">📝 Ghi chú:</span>
-                      <p className="text-[#1c1815] leading-relaxed whitespace-pre-wrap">{confirmationModal.show.notes || 'Không có ghi chú'}</p>
-                    </div>
+                    {confirmationModal.show.notes && (
+                      <div className="bg-[#f7f4ef] p-3 rounded-xl border border-[#e6dfd5] space-y-1">
+                        <span className="font-bold text-[11px] text-[#635950] uppercase tracking-wider block">📝 Ghi chú:</span>
+                        <p className="text-[#1c1815] leading-relaxed whitespace-pre-wrap">{confirmationModal.show.notes}</p>
+                      </div>
+                    )}
                   </div>
                 )}
 
@@ -3702,7 +3724,9 @@ export default function App() {
                     <div className="bg-[#f7f4ef] p-3 rounded-xl border border-[#e6dfd5] space-y-1.5">
                       <div className="flex justify-between"><span className="text-[#635950]">Tên Show / Gói:</span><span className="font-bold text-[#1c1815]">{confirmationModal.show.packageType}</span></div>
                       <div className="flex justify-between"><span className="text-[#635950]">Tên Khách Hàng:</span><strong className="text-[#1c1815]">{confirmationModal.show.clientName}</strong></div>
-                      <div className="flex justify-between"><span className="text-[#635950]">📞 SĐT Khách:</span><strong className="text-[#4a4036]">{confirmationModal.show.clientPhone || 'Chưa cung cấp'}</strong></div>
+                      {confirmationModal.show.clientPhone && (
+                        <div className="flex justify-between"><span className="text-[#635950]">📞 SĐT Khách:</span><strong className="text-[#4a4036]">{confirmationModal.show.clientPhone}</strong></div>
+                      )}
                     </div>
 
                     <div className="space-y-1.5 bg-[#f7f4ef] p-3 rounded-xl border border-[#e6dfd5]">
@@ -3714,8 +3738,12 @@ export default function App() {
                             : new Date(`${confirmationModal.show.date}T00:00:00`).toLocaleDateString('vi-VN')}
                         </strong>
                       </div>
-                      <div className="flex justify-between"><span className="text-[#635950]">⏰ Giờ làm việc:</span><strong className="text-[#1c1815]">{confirmationModal.show.startTime || '08:00'} - {confirmationModal.show.endTime || '12:00'}</strong></div>
-                      <div className="flex justify-between"><span className="text-[#635950]">📍 Địa điểm:</span><strong className="text-[#1c1815]">{confirmationModal.show.location || 'Tại Studio'}</strong></div>
+                      {modalTimeText && (
+                        <div className="flex justify-between"><span className="text-[#635950]">⏰ Giờ làm việc:</span><strong className="text-[#1c1815]">{modalTimeText}</strong></div>
+                      )}
+                      {modalLocationText && (
+                        <div className="flex justify-between"><span className="text-[#635950]">📍 Địa điểm:</span><strong className="text-[#1c1815]">{modalLocationText}</strong></div>
+                      )}
                     </div>
 
                     <div className="space-y-1.5 bg-[#f7f4ef] p-3 rounded-xl border border-[#e6dfd5]">
@@ -3733,10 +3761,12 @@ export default function App() {
                       ))}
                     </div>
 
-                    <div className="bg-[#f7f4ef] p-3 rounded-xl border border-[#e6dfd5] space-y-1">
-                      <span className="font-bold text-[11px] text-[#635950] uppercase tracking-wider block">📝 Ghi chú Ekip:</span>
-                      <p className="text-[#1c1815] leading-relaxed whitespace-pre-wrap">{confirmationModal.show.notes || 'Không có'}</p>
-                    </div>
+                    {confirmationModal.show.notes && (
+                      <div className="bg-[#f7f4ef] p-3 rounded-xl border border-[#e6dfd5] space-y-1">
+                        <span className="font-bold text-[11px] text-[#635950] uppercase tracking-wider block">📝 Ghi chú Ekip:</span>
+                        <p className="text-[#1c1815] leading-relaxed whitespace-pre-wrap">{confirmationModal.show.notes}</p>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -3747,7 +3777,10 @@ export default function App() {
                   const isMakeupShow = show.packageType === 'Makeup';
                   const msgBrandHeader = isMakeupShow ? 'DO ANH THI MAKEUP' : 'OUR JUNE STUDIO';
                   const msgBrandFooter = isMakeupShow ? 'Do Anh Thi Makeup' : 'Our June Studio';
-                  const defaultLocationText = isMakeupShow ? 'Tại Do Anh Thi Makeup' : 'Tại Studio Our June';
+                  const timeStrText = formatTimeRange(show.startTime, show.endTime);
+                  const locationStrText = (show.location || '').trim();
+                  const phoneStrText = (show.clientPhone || '').trim();
+                  const notesStrText = (show.notes || '').trim();
 
                   const dateStrText = show.endDate && show.endDate !== show.date
                     ? `${new Date(`${show.date}T00:00:00`).toLocaleDateString('vi-VN')} đến ${new Date(`${show.endDate}T00:00:00`).toLocaleDateString('vi-VN')}`
@@ -3758,11 +3791,11 @@ export default function App() {
                     text = `[${msgBrandHeader}] XÁC NHẬN LỊCH HẸN & DỊCH VỤ\n` +
                            `----------------------------------------\n` +
                            `- Khách hàng: ${show.clientName}\n` +
-                           `- SĐT: ${show.clientPhone || 'Chưa cung cấp'}\n` +
+                           (phoneStrText ? `- SĐT: ${phoneStrText}\n` : '') +
                            `- Gói dịch vụ: ${show.packageType}\n` +
                            `- Ngày: ${dateStrText}\n` +
-                           `- Khung giờ: ${show.startTime || '08:00'} - ${show.endTime || '12:00'}\n` +
-                           `- Địa điểm: ${show.location || defaultLocationText}\n`;
+                           (timeStrText ? `- Khung giờ: ${timeStrText}\n` : '') +
+                           (locationStrText ? `- Địa điểm: ${locationStrText}\n` : '');
 
                     if (!isNonCommercialPackage(show.packageType)) {
                       text += `- Giá hợp đồng: ${formatCurrency(contractAmt)}\n`;
@@ -3776,8 +3809,10 @@ export default function App() {
                               `- Còn lại cần thanh toán: ${formatCurrency(remainingAmt)}\n`;
                     }
 
-                    text += `- Ghi chú: ${show.notes || 'Không có'}\n` +
-                            `----------------------------------------\n` +
+                    if (notesStrText) {
+                      text += `- Ghi chú: ${notesStrText}\n`;
+                    }
+                    text += `----------------------------------------\n` +
                             `Cảm ơn bạn đã đồng hành cùng ${msgBrandFooter}!`;
                   } else {
                     const crewText = getNormalizeCrewList(show.assignedStaff)
@@ -3793,12 +3828,12 @@ export default function App() {
                     text = `[${msgBrandHeader}] LỊCH PHÂN CÔNG EKIP\n` +
                            `----------------------------------------\n` +
                            `- Gói / Show: ${show.packageType}\n` +
-                           `- Khách hàng: ${show.clientName} (SĐT: ${show.clientPhone || 'Chưa có'})\n` +
+                           `- Khách hàng: ${show.clientName}${phoneStrText ? ` (SĐT: ${phoneStrText})` : ''}\n` +
                            `- Ngày: ${dateStrText}\n` +
-                           `- Khung giờ: ${show.startTime || '08:00'} - ${show.endTime || '12:00'}\n` +
-                           `- Địa điểm: ${show.location || defaultLocationText}\n` +
-                           `- Ekip phụ trách:\n${crewText || 'Chưa phân công'}\n` +
-                           `- Ghi chú: ${show.notes || 'Không có'}\n` +
+                           (timeStrText ? `- Khung giờ: ${timeStrText}\n` : '') +
+                           (locationStrText ? `- Địa điểm: ${locationStrText}\n` : '') +
+                           (crewText ? `- Ekip phụ trách:\n${crewText}\n` : '') +
+                           (notesStrText ? `- Ghi chú: ${notesStrText}\n` : '') +
                            `----------------------------------------\n` +
                            `Mọi người chú ý thời gian chuẩn bị nhé!`;
                   }
