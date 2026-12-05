@@ -2502,7 +2502,7 @@ export default function App() {
                           <h3 className="font-bold text-sm sm:text-base text-[#1c1815]">{lead.clientName}</h3>
                           {lead.interestedPackage && (
                             <span className={`font-bold text-[11px] border px-2 py-0.5 rounded-md ${badgeClass}`}>
-                              Gói: {lead.interestedPackage}
+                              {lead.interestedPackage}
                             </span>
                           )}
                         </div>
@@ -2514,7 +2514,7 @@ export default function App() {
                             className="px-2.5 py-1.5 rounded-lg bg-[#137333] hover:bg-[#0f5c28] text-white text-xs font-semibold transition flex items-center gap-1"
                             title="Chuyển thông tin khách sang mẫu tạo Show mới"
                           >
-                            <span>✓ Chốt & Tạo Show</span>
+                            <span className="leading-none">✓</span>
                           </button>
                           <button
                             type="button"
