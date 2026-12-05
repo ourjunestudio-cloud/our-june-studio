@@ -247,7 +247,6 @@ export default function App() {
   const [lastSeenLogAt, setLastSeenLogAt] = useState(() => Number(localStorage.getItem('ojs_last_seen_log_at') || 0));
   const [restoringLogId, setRestoringLogId] = useState(null);
   const auditedPaidShowIdsRef = useRef(new Set());
-  const scrollContainerRef = useRef(null);
 
   const [isGoogleConnected, setIsGoogleConnected] = useState(false);
   const [tokenClient, setTokenClient] = useState(null);
@@ -261,9 +260,18 @@ export default function App() {
 
   useEffect(() => {
     localStorage.setItem('ojs_dark_mode', String(isDarkMode));
+    const bgHex = isDarkMode ? '#141210' : '#f7f4ef';
+    const fgHex = isDarkMode ? '#f4efe8' : '#2c2621';
+    document.documentElement.style.backgroundColor = bgHex;
+    document.body.style.backgroundColor = bgHex;
+    document.body.style.color = fgHex;
+    const rootEl = document.getElementById('root');
+    if (rootEl) {
+      rootEl.style.backgroundColor = bgHex;
+    }
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', isDarkMode ? '#141210' : '#f7f4ef');
+      metaTheme.setAttribute('content', bgHex);
     }
   }, [isDarkMode]);
 
@@ -369,55 +377,6 @@ export default function App() {
       unsubStaff();
       unsubLogs();
       window.removeEventListener('focus', checkTokenStatus);
-    };
-  }, []);
-
-  useEffect(() => {
-    const scroller = scrollContainerRef.current;
-    if (!scroller) return;
-
-    let startY = 0;
-
-    const handleTouchStart = (e) => {
-      if (e.touches && e.touches.length > 0) {
-        startY = e.touches[0].clientY;
-      }
-    };
-
-    const handleTouchMove = (e) => {
-      if (!e.touches || e.touches.length === 0) return;
-      const currentY = e.touches[0].clientY;
-      const deltaY = currentY - startY;
-
-      const scrollTop = scroller.scrollTop;
-      const maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
-
-      if (scrollTop <= 0 && deltaY > 0) {
-        scroller.scrollTop = 0;
-        if (e.cancelable) e.preventDefault();
-      } else if (scrollTop >= maxScroll - 1 && deltaY < 0) {
-        scroller.scrollTop = maxScroll;
-        if (e.cancelable) e.preventDefault();
-      }
-    };
-
-    const clampScroll = () => {
-      const maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
-      if (scroller.scrollTop < 0) {
-        scroller.scrollTop = 0;
-      } else if (scroller.scrollTop > maxScroll) {
-        scroller.scrollTop = maxScroll;
-      }
-    };
-
-    scroller.addEventListener('touchstart', handleTouchStart, { passive: true });
-    scroller.addEventListener('touchmove', handleTouchMove, { passive: false });
-    scroller.addEventListener('scroll', clampScroll, { passive: true });
-
-    return () => {
-      scroller.removeEventListener('touchstart', handleTouchStart);
-      scroller.removeEventListener('touchmove', handleTouchMove);
-      scroller.removeEventListener('scroll', clampScroll);
     };
   }, []);
 
@@ -1999,21 +1958,13 @@ export default function App() {
 
   return (
     <div
-      ref={scrollContainerRef}
-      style={{ overscrollBehavior: 'none', backgroundColor: isDarkMode ? '#141210' : '#f7f4ef' }}
-      className={`${isDarkMode ? 'ojs-dark' : ''} h-dvh w-full overflow-y-auto overscroll-none bg-[#f7f4ef] text-[#2c2621] font-sans pb-24 selection:bg-[#e0d6c8] transition-colors duration-200`}
+      style={{ backgroundColor: isDarkMode ? '#141210' : '#f7f4ef' }}
+      className={`${isDarkMode ? 'ojs-dark' : ''} min-h-dvh w-full bg-[#f7f4ef] text-[#2c2621] font-sans pb-24 selection:bg-[#e0d6c8] transition-colors duration-200`}
     >
       <style>{`
-        html, body, #root {
-          background-color: ${isDarkMode ? '#141210' : '#f7f4ef'} !important;
-          overscroll-behavior: none !important;
-          position: fixed;
-          inset: 0;
-          width: 100%;
-          height: 100%;
-          overflow: hidden;
-          margin: 0;
-          padding: 0;
+        .ojs-scroll {
+          -webkit-overflow-scrolling: touch;
+          overscroll-behavior-y: contain;
         }
         .ojs-dark,
         .ojs-dark .bg-\\[\\#f7f4ef\\] {
@@ -2405,7 +2356,7 @@ export default function App() {
               </div>
             </div>
 
-            <div className="w-full overflow-x-auto">
+            <div className="w-full overflow-x-auto ojs-scroll">
               <div className="grid grid-cols-7 border-b border-[#e6dfd5] text-center pb-2 min-w-[320px]">
                 {['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((dayName, idx) => (<div key={idx} className="text-xs font-semibold text-[#635950]">{dayName}</div>))}
               </div>
@@ -2896,8 +2847,8 @@ export default function App() {
       </button>
 
       {isLeadModalOpen && (
-        <div className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs overscroll-none flex items-center justify-center p-3 overflow-hidden">
-          <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
+        <div className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs flex items-center justify-center p-3">
+          <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90dvh]">
             <div className="p-3.5 border-b border-[#e6dfd5] flex justify-between items-center bg-[#ffffff] shrink-0">
               <div>
                 <h3 className="font-bold text-xs text-[#1c1815]">
@@ -2910,7 +2861,7 @@ export default function App() {
               <button onClick={() => setIsLeadModalOpen(false)} className="text-[#635950] hover:text-[#1c1815]"><Icons.X className="w-4 h-4" /></button>
             </div>
 
-            <form onSubmit={handleSaveLead} autoComplete="off" className="p-3.5 sm:p-4 space-y-2.5 overflow-y-auto overscroll-contain flex-1 text-[11px]">
+            <form onSubmit={handleSaveLead} autoComplete="off" className="ojs-scroll p-3.5 sm:p-4 space-y-2.5 overflow-y-auto flex-1 text-[11px]">
               <div className="space-y-1">
                 <label className="block text-[11px] font-bold text-[#4a4036]">Tên Khách Hàng *</label>
                 <input
@@ -3105,8 +3056,8 @@ export default function App() {
       )}
 
       {isNotificationOpen && (
-        <div className="fixed inset-0 z-[75] bg-[#1c1815]/55 backdrop-blur-xs overscroll-none flex items-center justify-center p-3 overflow-hidden">
-          <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[88vh]">
+        <div className="fixed inset-0 z-[75] bg-[#1c1815]/55 backdrop-blur-xs flex items-center justify-center p-3">
+          <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[88dvh]">
             <div className="p-4 border-b border-[#e6dfd5] flex justify-between items-center bg-[#ffffff] shrink-0">
               <div>
                 <h3 className="font-bold text-sm text-[#1c1815]">Thông Báo & Nhật Ký Thao Tác</h3>
@@ -3123,7 +3074,7 @@ export default function App() {
               </button>
             </div>
 
-            <div className="p-3.5 space-y-2.5 overflow-y-auto overscroll-contain flex-1 text-xs">
+            <div className="ojs-scroll p-3.5 space-y-2.5 overflow-y-auto flex-1 text-xs">
               {activityLogs.length === 0 ? (
                 <p className="text-center text-[#635950] italic py-8">Chưa có thông báo thao tác nào được ghi nhận.</p>
               ) : (
@@ -3179,8 +3130,8 @@ export default function App() {
       )}
 
       {syncDeletePrompt.isOpen && (
-        <div className="fixed inset-0 z-[70] bg-[#1c1815]/55 backdrop-blur-xs overscroll-none flex items-center justify-center p-3 overflow-hidden">
-          <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[88vh]">
+        <div className="fixed inset-0 z-[70] bg-[#1c1815]/55 backdrop-blur-xs flex items-center justify-center p-3">
+          <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[88dvh]">
             <div className="p-4 border-b border-[#e6dfd5] flex justify-between items-center bg-[#ffffff] shrink-0">
               <div>
                 <h3 className="font-bold text-sm text-[#1c1815]">Xác Nhận Xóa Lịch Trên Google Calendar</h3>
@@ -3207,7 +3158,7 @@ export default function App() {
               </div>
             </div>
 
-            <div className="p-3.5 space-y-2 overflow-y-auto overscroll-contain flex-1 text-xs">
+            <div className="ojs-scroll p-3.5 space-y-2 overflow-y-auto flex-1 text-xs">
               {syncDeletePrompt.candidates.map((item) => (
                 <label
                   key={item.id}
@@ -3261,14 +3212,14 @@ export default function App() {
       )}
 
       {isStaffModalOpen && (
-        <div className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs overscroll-none flex items-center justify-center p-3 overflow-hidden">
-          <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-xl w-full max-w-sm overflow-hidden flex flex-col max-h-[90vh]">
+        <div className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs flex items-center justify-center p-3">
+          <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-xl w-full max-w-sm overflow-hidden flex flex-col max-h-[90dvh]">
             <div className="p-4 border-b border-[#e6dfd5] flex justify-between items-center bg-[#ffffff] shrink-0">
               <h3 className="font-bold text-sm text-[#1c1815]">{editingStaff ? 'Chỉnh Sửa Thông Tin Nhân Sự' : 'Thêm Nhân Sự Mới'}</h3>
               <button onClick={() => setIsStaffModalOpen(false)} className="text-[#635950] hover:text-[#1c1815]"><Icons.X className="w-5 h-5" /></button>
             </div>
 
-            <form onSubmit={handleSaveStaff} autoComplete="off" className="p-4 space-y-3 overflow-y-auto overscroll-contain flex-1 text-xs">
+            <form onSubmit={handleSaveStaff} autoComplete="off" className="ojs-scroll p-4 space-y-3 overflow-y-auto flex-1 text-xs">
               <div>
                 <label className="block font-bold text-[#4a4036] mb-1">Tên Nhân Sự *</label>
                 <input type="text" required value={staffFormData.name} onChange={(e) => setStaffFormData({ ...staffFormData, name: e.target.value })} style={{ fontSize: '16px' }} className="w-full px-2.5 py-1.5 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#1c1815]" />
@@ -3298,8 +3249,8 @@ export default function App() {
       )}
 
       {selectedStaffForModal && (
-        <div className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs overscroll-none flex items-center justify-center p-3 overflow-hidden">
-          <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[85vh]">
+        <div className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs flex items-center justify-center p-3">
+          <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[85dvh]">
             <div className="p-4 sm:px-5 flex justify-between items-center border-b border-[#e6dfd5] bg-[#ffffff] shrink-0">
               <div>
                 <div className="flex items-center gap-2">
@@ -3318,7 +3269,7 @@ export default function App() {
               <button onClick={() => setSelectedStaffForModal(null)} className="text-[#635950] hover:text-[#1c1815] p-1"><Icons.X className="w-5 h-5" /></button>
             </div>
 
-            <div className="p-4 sm:p-5 space-y-3 overflow-y-auto overscroll-contain flex-1">
+            <div className="ojs-scroll p-4 sm:p-5 space-y-3 overflow-y-auto flex-1">
               {(() => {
                 const staffShows = getStaffYearlyShows(selectedStaffForModal.name);
                 if (staffShows.length === 0) {
@@ -3341,7 +3292,7 @@ export default function App() {
                       </div>
                     </div>
 
-                    <div className="space-y-2 max-h-[48vh] overflow-y-auto overscroll-contain pr-1">
+                    <div className="ojs-scroll space-y-2 max-h-[48dvh] overflow-y-auto pr-1">
                       {staffShows.map((item, idx) => {
                         const dateText = item.endDate && item.endDate !== item.date ? `${new Date(`${item.date}T00:00:00`).toLocaleDateString('vi-VN')} ➔ ${new Date(`${item.endDate}T00:00:00`).toLocaleDateString('vi-VN')}` : new Date(`${item.date}T00:00:00`).toLocaleDateString('vi-VN');
                         return (
@@ -3376,8 +3327,8 @@ export default function App() {
       )}
 
       {isShowModalOpen && (
-        <div className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs overscroll-none flex items-center justify-center p-3 overflow-hidden">
-          <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
+        <div className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs flex items-center justify-center p-3">
+          <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90dvh]">
             <div className="p-3.5 border-b border-[#e6dfd5] flex justify-between items-center bg-[#ffffff] shrink-0">
               <div>
                 <h3 className="font-bold text-xs text-[#1c1815]">
@@ -3396,7 +3347,7 @@ export default function App() {
               <button onClick={() => { setIsShowModalOpen(false); setConvertingLead(null); }} className="text-[#635950] hover:text-[#1c1815]"><Icons.X className="w-4 h-4" /></button>
             </div>
 
-            <form onSubmit={handleSaveShow} autoComplete="off" className="p-3.5 sm:p-4 space-y-2.5 overflow-y-auto overscroll-contain flex-1 text-[11px]">
+            <form onSubmit={handleSaveShow} autoComplete="off" className="ojs-scroll p-3.5 sm:p-4 space-y-2.5 overflow-y-auto flex-1 text-[11px]">
               <div className="space-y-2.5">
                 <div className="space-y-1">
                   <label className="block text-[11px] font-bold text-[#4a4036]">Gói Dịch Vụ *</label>
@@ -3625,9 +3576,9 @@ export default function App() {
       {selectedCalendarDay && !confirmationModal.isOpen && (
         <div
           onClick={() => setOpenStatusMenuShowId(null)}
-          className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs overscroll-none flex items-center justify-center p-3 overflow-hidden"
+          className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs flex items-center justify-center p-3"
         >
-          <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
+          <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90dvh]">
             <div className="p-4 sm:px-5 flex justify-between items-center border-b border-[#e6dfd5] bg-[#ffffff] shrink-0">
               <div>
                 <h3 className="font-bold text-[#1c1815]">
@@ -3642,7 +3593,7 @@ export default function App() {
               <button onClick={() => setSelectedCalendarDay(null)} className="text-[#635950] hover:text-[#1c1815]"><Icons.X className="w-5 h-5" /></button>
             </div>
 
-            <div className="p-4 sm:p-5 space-y-3.5 overflow-y-auto overscroll-contain flex-1">
+            <div className="ojs-scroll p-4 sm:p-5 space-y-3.5 overflow-y-auto flex-1">
               {visibleDetailShows.length === 0 ? (
                 <div className="text-center py-6 space-y-3">
                   <p className="text-xs text-[#635950] font-medium">Chưa có lịch hẹn hoặc show nào trong ngày này.</p>
@@ -3874,8 +3825,8 @@ export default function App() {
         const modalLocationText = (confirmationModal.show.location || '').trim();
 
         return (
-          <div className="fixed inset-0 z-[60] bg-[#1c1815]/75 backdrop-blur-md overscroll-none flex items-center justify-center p-3 overflow-hidden">
-            <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[90vh]">
+          <div className="fixed inset-0 z-[60] bg-[#1c1815]/75 backdrop-blur-md flex items-center justify-center p-3">
+            <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[90dvh]">
               <div className="p-3.5 border-b border-[#e6dfd5] flex justify-between items-center bg-[#ffffff] shrink-0">
                 <span className="font-bold text-xs uppercase tracking-wider text-[#635950]">
                   {confirmationModal.type === 'client' ? '📋 Phiếu Xác Nhận Dành Cho Khách Hàng' : '📌 Phiếu Xếp Lịch Cho Nhân Sự'}
@@ -3883,7 +3834,7 @@ export default function App() {
                 <button onClick={() => setConfirmationModal({ isOpen: false, type: 'client', show: null })} className="text-[#635950] hover:text-[#1c1815] p-1"><Icons.X className="w-5 h-5" /></button>
               </div>
 
-              <div className="p-5 bg-[#ffffff] space-y-4 overflow-y-auto overscroll-contain flex-1 text-[#1c1815]">
+              <div className="ojs-scroll p-5 bg-[#ffffff] space-y-4 overflow-y-auto flex-1 text-[#1c1815]">
                 <div className="text-center border-b border-[#e6dfd5] pb-3 space-y-1">
                   <span className="font-bold text-sm tracking-tight text-[#1c1815] uppercase">{brandTitle}</span>
                   <p className="text-[10px] text-[#635950] font-semibold uppercase tracking-widest">

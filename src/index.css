@@ -8,8 +8,6 @@
   #root {
     background-color: #f7f4ef;
     color: #2c2621;
-    overscroll-behavior: none;
     overscroll-behavior-y: none;
-    -webkit-overflow-scrolling: auto;
   }
 }
