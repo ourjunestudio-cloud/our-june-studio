@@ -61,24 +61,15 @@ const formatTimeRange = (startTime, endTime) => {
   return s || e || '';
 };
 
-const getLeadCardTheme = (interestedPackage) => {
+const getLeadPackageBadgeClass = (interestedPackage) => {
   const pkg = (interestedPackage || '').trim();
-  if (!pkg) {
-    return {
-      cardClass: 'bg-[#ffffff] border-[#e6dfd5] hover:border-[#dcd2c4]',
-      badgeClass: 'bg-[#f2ede6] border-[#dcd2c4] text-[#4a4036]'
-    };
-  }
   if (pkg === 'Makeup') {
-    return {
-      cardClass: 'bg-rose-50/70 border-rose-200 hover:border-rose-300',
-      badgeClass: 'bg-rose-100 border-rose-300 text-rose-900'
-    };
+    return 'bg-rose-100 border-rose-300 text-rose-900';
   }
-  return {
-    cardClass: 'bg-emerald-50/65 border-emerald-200 hover:border-emerald-300',
-    badgeClass: 'bg-emerald-100 border-emerald-300 text-emerald-900'
-  };
+  if (pkg === 'Psc') {
+    return 'bg-emerald-100 border-emerald-300 text-emerald-900';
+  }
+  return 'bg-[#f2ede6] border-[#dcd2c4] text-[#4a4036]';
 };
 
 const compareLeadsByExpectedShootTime = (a, b) => {
@@ -2318,7 +2309,7 @@ export default function App() {
               ) : (
                 filteredLeads.map((lead) => {
                   const clientTel = sanitizeTelHref(lead.clientPhone);
-                  const theme = getLeadCardTheme(lead.interestedPackage);
+                  const badgeClass = getLeadPackageBadgeClass(lead.interestedPackage);
                   const dateRangeText = lead.expectedDate
                     ? (lead.expectedEndDate && lead.expectedEndDate !== lead.expectedDate
                       ? `${new Date(`${lead.expectedDate}T00:00:00`).toLocaleDateString('vi-VN')} ➔ ${new Date(`${lead.expectedEndDate}T00:00:00`).toLocaleDateString('vi-VN')}`
@@ -2326,12 +2317,12 @@ export default function App() {
                     : '';
 
                   return (
-                    <div key={lead.id} className={`rounded-xl border p-4 shadow-2xs space-y-3 transition ${theme.cardClass}`}>
-                      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-black/10 pb-2.5">
+                    <div key={lead.id} className="bg-[#ffffff] rounded-xl border border-[#e6dfd5] p-4 shadow-2xs space-y-3 hover:border-[#dcd2c4] transition">
+                      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-[#e6dfd5] pb-2.5">
                         <div className="flex items-center gap-2 flex-wrap">
                           <h3 className="font-bold text-sm sm:text-base text-[#1c1815]">{lead.clientName}</h3>
                           {lead.interestedPackage && (
-                            <span className={`font-bold text-[11px] border px-2 py-0.5 rounded-md ${theme.badgeClass}`}>
+                            <span className={`font-bold text-[11px] border px-2 py-0.5 rounded-md ${badgeClass}`}>
                               Gói: {lead.interestedPackage}
                             </span>
                           )}
@@ -2349,14 +2340,14 @@ export default function App() {
                           <button
                             type="button"
                             onClick={() => handleOpenLeadModal(lead)}
-                            className="p-1.5 bg-[#ffffff] hover:bg-[#f2ede6] rounded-lg text-[#635950] text-xs font-medium flex items-center gap-1 border border-[#dcd2c4]"
+                            className="p-1.5 bg-[#f7f4ef] hover:bg-[#e8dfd2] rounded-lg text-[#635950] text-xs font-medium flex items-center gap-1 border border-[#dcd2c4]"
                           >
                             <Icons.Edit className="w-3.5 h-3.5" /> Sửa
                           </button>
                           <button
                             type="button"
                             onClick={() => handleDeleteLead(lead)}
-                            className="p-1.5 bg-[#ffffff] hover:bg-rose-50 rounded-lg text-rose-700 text-xs font-medium border border-rose-200"
+                            className="p-1.5 bg-[#f7f4ef] hover:bg-rose-50 rounded-lg text-rose-700 text-xs font-medium border border-rose-200"
                           >
                             <Icons.Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -2389,14 +2380,14 @@ export default function App() {
                           )}
                         </div>
 
-                        <div className="bg-[#ffffff]/80 p-2.5 rounded-lg border border-black/10 space-y-1">
+                        <div className="bg-[#f7f4ef]/70 p-2.5 rounded-lg border border-[#e6dfd5] space-y-1">
                           <span className="font-bold text-[11px] text-[#635950] uppercase tracking-wider block">Lưu Ý & Yêu Cầu Của Khách:</span>
                           <p className="text-[#1c1815] leading-relaxed whitespace-pre-wrap">
                             {lead.requirementsNote || ''}
                           </p>
                         </div>
 
-                        <div className="bg-[#ffffff]/80 p-2.5 rounded-lg border border-black/10 space-y-1">
+                        <div className="bg-[#f7f4ef]/70 p-2.5 rounded-lg border border-[#e6dfd5] space-y-1">
                           <span className="font-bold text-[11px] text-[#137333] uppercase tracking-wider block">Ưu Đãi / Khuyến Mãi:</span>
                           <p className="text-[#1c1815] leading-relaxed whitespace-pre-wrap">
                             {lead.promoOffer || ''}
