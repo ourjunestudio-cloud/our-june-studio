@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { initializeApp } from "firebase/app";
 import { getFirestore, collection, onSnapshot, doc, addDoc, updateDoc, deleteDoc, setDoc } from "firebase/firestore";
-
 const firebaseConfig = {
   apiKey: "AIzaSyDnFRaxtiIjchf8OSkLW566DeIlCmPoML0",
   authDomain: "ourjunestudio-95727.firebaseapp.com",
@@ -11,13 +10,10 @@ const firebaseConfig = {
   appId: "1:233758306433:web:ebd17a24e2dc87e8521d80",
   measurementId: "G-J3TW4NP7TG"
 };
-
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
-
 const GOOGLE_CLIENT_ID = "83206256640-mdhtk892f3vimvegdfm2jgm63ebp0a1r.apps.googleusercontent.com";
 const SCOPES = "https://www.googleapis.com/auth/calendar.events";
-
 const getVietnamTodayStr = () => {
   const formatter = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Ho_Chi_Minh',
@@ -27,7 +23,6 @@ const getVietnamTodayStr = () => {
   });
   return formatter.format(new Date());
 };
-
 const parseYearMonth = (dateStr) => {
   if (!dateStr || typeof dateStr !== 'string') return null;
   const parts = dateStr.split('-');
@@ -37,12 +32,10 @@ const parseYearMonth = (dateStr) => {
   if (!year || !month) return null;
   return { year, month };
 };
-
 const sanitizeTelHref = (phoneStr) => {
   if (!phoneStr) return '';
   return String(phoneStr).replace(/[^0-9+]/g, '');
 };
-
 const splitTimeRange = (timeRangeStr) => {
   if (!timeRangeStr || typeof timeRangeStr !== 'string') {
     return { startTime: '', endTime: '' };
@@ -53,14 +46,12 @@ const splitTimeRange = (timeRangeStr) => {
     endTime: parts[1] || ''
   };
 };
-
 const formatTimeRange = (startTime, endTime) => {
   const s = (startTime || '').trim();
   const e = (endTime || '').trim();
   if (s && e) return `${s} - ${e}`;
   return s || e || '';
 };
-
 const getLeadPackageBadgeClass = (interestedPackage) => {
   const normalized = (interestedPackage || '').trim().toLowerCase();
   if (!normalized) {
@@ -71,20 +62,16 @@ const getLeadPackageBadgeClass = (interestedPackage) => {
   }
   return 'bg-emerald-50 border-emerald-200 text-emerald-900';
 };
-
 const compareLeadsByExpectedShootTime = (a, b) => {
   const dateA = (a.expectedDate || '').trim();
   const dateB = (b.expectedDate || '').trim();
-
   if (dateA && !dateB) return -1;
   if (!dateA && dateB) return 1;
   if (!dateA && !dateB) {
     return Number(b.createdAt || 0) - Number(a.createdAt || 0);
   }
-
   const dateCmp = dateA.localeCompare(dateB);
   if (dateCmp !== 0) return dateCmp;
-
   const startA = splitTimeRange(a.expectedTime || '').startTime;
   const startB = splitTimeRange(b.expectedTime || '').startTime;
   if (startA && !startB) return -1;
@@ -93,15 +80,12 @@ const compareLeadsByExpectedShootTime = (a, b) => {
     const timeCmp = startA.localeCompare(startB);
     if (timeCmp !== 0) return timeCmp;
   }
-
   const endDateA = (a.expectedEndDate || dateA).trim();
   const endDateB = (b.expectedEndDate || dateB).trim();
   const endDateCmp = endDateA.localeCompare(endDateB);
   if (endDateCmp !== 0) return endDateCmp;
-
   return Number(b.createdAt || 0) - Number(a.createdAt || 0);
 };
-
 const Icons = {
   Sun: (props) => (
     <svg className={props.className || "w-4 h-4"} fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -189,7 +173,6 @@ const Icons = {
     </svg>
   )
 };
-
 const PACKAGES = [
   'Ngày nghỉ',
   'Đợi khách',
@@ -203,9 +186,7 @@ const PACKAGES = [
   'Makeup',
   'Freelance'
 ];
-
 const PAYMENT_STATUSES = ['Chưa cọc', 'Đã cọc', 'Đã thanh toán'];
-
 const normalizePackageName = (pkg) => {
   if (!pkg) return pkg;
   if (pkg === 'Có khách hỏi') return 'Đợi khách';
@@ -214,9 +195,7 @@ const normalizePackageName = (pkg) => {
   if (pkg === 'Thành hôn') return 'Psc';
   return pkg;
 };
-
 const isNonCommercialPackage = (pkgType) => pkgType === 'Gặp khách' || pkgType === 'Đợi khách' || pkgType === 'Ngày nghỉ';
-
 const computeTotalRevenueFromParts = (pkgType, baseAmount, revenuesArr) => {
   if (isNonCommercialPackage(pkgType)) return 0;
   const otherSum = (Array.isArray(revenuesArr) ? revenuesArr : []).reduce(
@@ -225,20 +204,16 @@ const computeTotalRevenueFromParts = (pkgType, baseAmount, revenuesArr) => {
   );
   return Number(baseAmount || 0) + otherSum;
 };
-
 const sanitizeForFirestore = (obj) => JSON.parse(JSON.stringify(obj));
-
 export default function App() {
   const currentVNDate = getVietnamTodayStr();
   const currentVNParts = parseYearMonth(currentVNDate) || { year: 2026, month: 12 };
-
   const [isDarkMode, setIsDarkMode] = useState(() => localStorage.getItem('ojs_dark_mode') === 'true');
   const [activeTab, setActiveTab] = useState('calendar');
   const [selectedMonth, setSelectedMonth] = useState(currentVNParts.month);
   const [selectedYear, setSelectedYear] = useState(currentVNParts.year);
   const [leadSearchTerm, setLeadSearchTerm] = useState('');
   const [isAuditingWaitingLeads, setIsAuditingWaitingLeads] = useState(false);
-
   const [shows, setShows] = useState([]);
   const [leads, setLeads] = useState([]);
   const [staffList, setStaffList] = useState([]);
@@ -247,17 +222,14 @@ export default function App() {
   const [lastSeenLogAt, setLastSeenLogAt] = useState(() => Number(localStorage.getItem('ojs_last_seen_log_at') || 0));
   const [restoringLogId, setRestoringLogId] = useState(null);
   const auditedPaidShowIdsRef = useRef(new Set());
-
   const [isGoogleConnected, setIsGoogleConnected] = useState(false);
   const [tokenClient, setTokenClient] = useState(null);
-
   const [syncDeletePrompt, setSyncDeletePrompt] = useState({
     isOpen: false,
     candidates: [],
     addedCount: 0,
     isExecuting: false
   });
-
   useEffect(() => {
     localStorage.setItem('ojs_dark_mode', String(isDarkMode));
     const bgHex = isDarkMode ? '#141210' : '#f7f4ef';
@@ -274,7 +246,6 @@ export default function App() {
       metaTheme.setAttribute('content', bgHex);
     }
   }, [isDarkMode]);
-
   const checkTokenStatus = () => {
     const savedToken = localStorage.getItem('google_access_token');
     const expiresAt = localStorage.getItem('google_token_expires_at');
@@ -284,7 +255,6 @@ export default function App() {
       setIsGoogleConnected(false);
     }
   };
-
   useEffect(() => {
     const unsubShows = onSnapshot(collection(db, "shows"), (snapshot) => {
       const items = snapshot.docs.map(doc => {
@@ -298,19 +268,16 @@ export default function App() {
         };
       });
       setShows(items);
-
       items.forEach((showItem) => {
         if (isNonCommercialPackage(showItem.packageType)) return;
         if (showItem.status !== 'Đã thanh toán') return;
         if (auditedPaidShowIdsRef.current.has(showItem.id)) return;
-
         const expectedTotal = computeTotalRevenueFromParts(
           showItem.packageType,
           showItem.totalAmount,
           showItem.revenues
         );
         const currentDeposit = Number(showItem.depositAmount || 0);
-
         if (currentDeposit < expectedTotal) {
           auditedPaidShowIdsRef.current.add(showItem.id);
           updateDoc(doc(db, "shows", showItem.id), { depositAmount: expectedTotal }).catch((err) => {
@@ -322,7 +289,6 @@ export default function App() {
         }
       });
     });
-
     const unsubLeads = onSnapshot(collection(db, "leads"), (snapshot) => {
       const items = snapshot.docs.map(doc => ({
         ...doc.data(),
@@ -332,19 +298,16 @@ export default function App() {
       items.sort(compareLeadsByExpectedShootTime);
       setLeads(items);
     });
-
     const unsubStaff = onSnapshot(collection(db, "staff"), (snapshot) => {
       const items = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }));
       setStaffList(items);
     });
-
     const unsubLogs = onSnapshot(collection(db, "activity_logs"), (snapshot) => {
       const items = snapshot.docs
         .map(doc => ({ ...doc.data(), id: doc.id }))
         .sort((a, b) => Number(b.timestamp || 0) - Number(a.timestamp || 0));
       setActivityLogs(items.slice(0, 100));
     });
-
     const script = document.createElement('script');
     script.src = "https://accounts.google.com/gsi/client";
     script.async = true;
@@ -368,9 +331,7 @@ export default function App() {
       }
     };
     document.body.appendChild(script);
-
     window.addEventListener('focus', checkTokenStatus);
-
     return () => {
       unsubShows();
       unsubLeads();
@@ -379,7 +340,6 @@ export default function App() {
       window.removeEventListener('focus', checkTokenStatus);
     };
   }, []);
-
   const staffPhoneMap = useMemo(() => {
     const map = new Map();
     staffList.forEach(st => {
@@ -389,12 +349,10 @@ export default function App() {
     });
     return map;
   }, [staffList]);
-
   const getStaffPhoneByName = (name) => {
     if (!name) return '';
     return staffPhoneMap.get(String(name).trim().toLowerCase()) || '';
   };
-
   const writeActivityLog = async ({ actionType, targetType, summary, detail = '', previousData = null, targetId = null }) => {
     try {
       const now = Date.now();
@@ -405,7 +363,6 @@ export default function App() {
         day: '2-digit',
         month: '2-digit'
       });
-
       await addDoc(collection(db, "activity_logs"), {
         actionType,
         targetType,
@@ -420,18 +377,15 @@ export default function App() {
       console.error("Lỗi ghi nhật ký thông báo:", err);
     }
   };
-
   const handleOpenNotifications = () => {
     const latestTs = activityLogs.length > 0 ? Number(activityLogs[0].timestamp || Date.now()) : Date.now();
     setLastSeenLogAt(latestTs);
     localStorage.setItem('ojs_last_seen_log_at', String(latestTs));
     setIsNotificationOpen(true);
   };
-
   const unreadLogsCount = useMemo(() => {
     return activityLogs.filter(log => Number(log.timestamp || 0) > lastSeenLogAt).length;
   }, [activityLogs, lastSeenLogAt]);
-
   const [isShowModalOpen, setIsShowModalOpen] = useState(false);
   const [isLeadModalOpen, setIsLeadModalOpen] = useState(false);
   const [isStaffModalOpen, setIsStaffModalOpen] = useState(false);
@@ -443,10 +397,8 @@ export default function App() {
   const [expandedAnalyticsMonth, setExpandedAnalyticsMonth] = useState(null);
   const [selectedStaffForModal, setSelectedStaffForModal] = useState(null);
   const [modalOriginTab, setModalOriginTab] = useState('calendar');
-
   const [editingStaff, setEditingStaff] = useState(null);
   const [staffFormData, setStaffFormData] = useState({ name: '', role: 'Photo', phone: '' });
-
   const [leadFormData, setLeadFormData] = useState({
     clientName: '',
     clientPhone: '',
@@ -461,15 +413,12 @@ export default function App() {
     status: 'Đang tư vấn',
     waitingShowId: null
   });
-
   const [confirmationModal, setConfirmationModal] = useState({ isOpen: false, type: 'client', show: null });
-
   useEffect(() => {
     if (!selectedCalendarDay) {
       setOpenStatusMenuShowId(null);
     }
   }, [selectedCalendarDay]);
-
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
@@ -498,13 +447,11 @@ export default function App() {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [openStatusMenuShowId, isNotificationOpen, syncDeletePrompt.isOpen, syncDeletePrompt.isExecuting, confirmationModal.isOpen, isShowModalOpen, isLeadModalOpen, isStaffModalOpen, selectedStaffForModal, selectedCalendarDay]);
-
   const handleConnectGoogle = () => {
     if (tokenClient) {
       tokenClient.requestAccessToken({ prompt: '' });
     }
   };
-
   const getVerifiedAccessToken = (allowInteractive = true) => {
     return new Promise((resolve) => {
       const savedToken = localStorage.getItem('google_access_token');
@@ -534,27 +481,22 @@ export default function App() {
       tokenClient.requestAccessToken({ prompt: '' });
     });
   };
-
   const syncShowToGoogleCalendar = async (showData, providedToken = null) => {
     const accessToken = providedToken || await getVerifiedAccessToken(false);
     if (!accessToken) {
       return false;
     }
-
     const startDate = showData.date;
     const endDateObj = showData.endDate ? new Date(`${showData.endDate}T00:00:00`) : new Date(`${showData.date}T00:00:00`);
     endDateObj.setDate(endDateObj.getDate() + 1);
     const endDateStr = endDateObj.toISOString().split('T')[0];
-
     let colorId = '2';
     if (showData.packageType === 'Ngày nghỉ') colorId = '3';
     else if (showData.packageType === 'Đợi khách') colorId = '5';
     else if (showData.packageType === 'Gặp khách') colorId = '9';
     else if (showData.packageType === 'Makeup') colorId = '4';
     else if (['Prewedding', 'Photoshoot', 'Tiệc cưới', 'Đính hôn', 'Psc', 'Tiệc thân mật'].includes(showData.packageType)) colorId = '10';
-
     const expectedSummary = `[${showData.packageType}] ${showData.clientName}`;
-
     try {
       const checkRes = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events?maxResults=2500', {
         headers: { 'Authorization': `Bearer ${accessToken}` },
@@ -566,7 +508,6 @@ export default function App() {
         event.summary === expectedSummary && event.start && event.start.date === startDate
       );
       if (alreadyExists) return true;
-
       const eventDetails = {
         summary: expectedSummary,
         description: showData.packageType === 'Ngày nghỉ'
@@ -577,7 +518,6 @@ export default function App() {
         end: { date: endDateStr },
         colorId: colorId,
       };
-
       const createRes = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events', {
         method: 'POST',
         headers: {
@@ -586,18 +526,15 @@ export default function App() {
         },
         body: JSON.stringify(eventDetails),
       });
-
       return createRes.ok;
     } catch (err) {
       console.error("Lỗi đồng bộ Google Calendar:", err);
       return false;
     }
   };
-
   const deleteShowFromGoogleCalendar = async (showData, providedToken = null) => {
     const accessToken = providedToken || await getVerifiedAccessToken(false);
     if (!accessToken) return;
-
     try {
       const response = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events?maxResults=2500', {
         headers: { 'Authorization': `Bearer ${accessToken}` },
@@ -621,30 +558,25 @@ export default function App() {
       console.error("Lỗi xóa sự kiện trên Google Calendar:", err);
     }
   };
-
   const handleSmartSyncWithGoogle = async () => {
     const accessToken = await getVerifiedAccessToken(true);
     if (!accessToken) {
       alert("Vui lòng kết nối Google trước!");
       return;
     }
-
     try {
       const res = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events?maxResults=2500', {
         headers: { 'Authorization': `Bearer ${accessToken}` },
       });
       const gData = await res.json();
       const googleEvents = gData.items || [];
-
       let addedCount = 0;
       const deleteCandidates = [];
       const seenKeys = new Set();
-
       for (const gEvent of googleEvents) {
         if (!gEvent.summary || !gEvent.start || gEvent.status === 'cancelled') continue;
         const startStr = gEvent.start.date || (gEvent.start.dateTime ? gEvent.start.dateTime.slice(0, 10) : '');
         const key = `${gEvent.summary}__${startStr}`;
-
         if (seenKeys.has(key)) {
           deleteCandidates.push({
             id: gEvent.id,
@@ -656,12 +588,10 @@ export default function App() {
           continue;
         }
         seenKeys.add(key);
-
         const matchFound = shows.some(show => {
           const expectedSummary = `[${show.packageType}] ${show.clientName}`;
           return gEvent.summary === expectedSummary && startStr === show.date;
         });
-
         if (!matchFound) {
           deleteCandidates.push({
             id: gEvent.id,
@@ -672,7 +602,6 @@ export default function App() {
           });
         }
       }
-
       for (const show of shows) {
         if (show.date) {
           const expectedSummary = `[${show.packageType}] ${show.clientName}`;
@@ -681,14 +610,12 @@ export default function App() {
             const gStart = gEvent.start.date || (gEvent.start.dateTime ? gEvent.start.dateTime.slice(0, 10) : '');
             return gEvent.summary === expectedSummary && gStart === show.date;
           });
-
           if (!alreadyExistsOnGoogle) {
             await syncShowToGoogleCalendar(show, accessToken);
             addedCount++;
           }
         }
       }
-
       if (deleteCandidates.length > 0) {
         setSyncDeletePrompt({
           isOpen: true,
@@ -704,26 +631,21 @@ export default function App() {
       alert("Có lỗi xảy ra khi đồng bộ với Google Calendar.");
     }
   };
-
   const handleConfirmDeleteSyncEvents = async () => {
     const selectedItems = syncDeletePrompt.candidates.filter(item => item.selected);
     const addedCount = syncDeletePrompt.addedCount;
-
     if (selectedItems.length === 0) {
       setSyncDeletePrompt({ isOpen: false, candidates: [], addedCount: 0, isExecuting: false });
       alert(`Đã thêm mới ${addedCount} lịch. Không có lịch nào bị xóa.`);
       return;
     }
-
     const accessToken = await getVerifiedAccessToken(true);
     if (!accessToken) {
       alert("Phiên kết nối Google đã hết hạn. Vui lòng kết nối lại!");
       return;
     }
-
     setSyncDeletePrompt(prev => ({ ...prev, isExecuting: true }));
     let deletedCount = 0;
-
     try {
       for (const item of selectedItems) {
         const delRes = await fetch(`https://www.googleapis.com/calendar/v3/calendars/primary/events/${item.id}`, {
@@ -742,29 +664,24 @@ export default function App() {
       alert("Có lỗi xảy ra khi xóa một số lịch trên Google Calendar.");
     }
   };
-
   const toggleSyncCandidate = (id) => {
     setSyncDeletePrompt(prev => ({
       ...prev,
       candidates: prev.candidates.map(c => c.id === id ? { ...c, selected: !c.selected } : c)
     }));
   };
-
   const toggleAllSyncCandidates = (nextSelected) => {
     setSyncDeletePrompt(prev => ({
       ...prev,
       candidates: prev.candidates.map(c => ({ ...c, selected: nextSelected }))
     }));
   };
-
   const [isDateRangePickerOpen, setIsDateRangePickerOpen] = useState(false);
   const [pickerMonth, setPickerMonth] = useState(selectedMonth);
   const [pickerYear, setPickerYear] = useState(selectedYear);
-
   const [isLeadDatePickerOpen, setIsLeadDatePickerOpen] = useState(false);
   const [leadPickerMonth, setLeadPickerMonth] = useState(selectedMonth);
   const [leadPickerYear, setLeadPickerYear] = useState(selectedYear);
-
   const [showFormData, setShowFormData] = useState({
     clientName: '',
     clientPhone: '',
@@ -782,17 +699,14 @@ export default function App() {
     expenses: [],
     notes: ''
   });
-
   const [newRevenueTitle, setNewRevenueTitle] = useState('');
   const [newRevenueAmount, setNewRevenueAmount] = useState('');
   const [newExpenseTitle, setNewExpenseTitle] = useState('');
   const [newExpenseAmount, setNewExpenseAmount] = useState('');
-
   const getBrandName = (pkgType) => {
     if (pkgType === 'Makeup') return 'DO ANH THI MAKEUP';
     return 'OUR JUNE STUDIO';
   };
-
   const getNormalizeCrewList = (assignedStaff) => {
     if (!assignedStaff) return [];
     if (assignedStaff.crewList && Array.isArray(assignedStaff.crewList)) {
@@ -803,38 +717,31 @@ export default function App() {
     }
     return [];
   };
-
   const calculateShowOtherRevenues = (show) => {
     if (isNonCommercialPackage(show.packageType)) return 0;
     return (show.revenues || []).reduce((sum, item) => sum + Number(item.amount || 0), 0);
   };
-
   const calculateShowTotalRevenue = (show) => {
     return computeTotalRevenueFromParts(show.packageType, show.totalAmount, show.revenues);
   };
-
   const calculateShowStaffPay = (show) => {
     if (isNonCommercialPackage(show.packageType)) return 0;
     const crewList = getNormalizeCrewList(show.assignedStaff);
     return crewList.reduce((sum, item) => sum + Number(item.pay || 0), 0);
   };
-
   const calculateShowOtherExpenses = (show) => {
     if (isNonCommercialPackage(show.packageType)) return 0;
     return (show.expenses || []).reduce((sum, item) => sum + Number(item.amount || 0), 0);
   };
-
   const calculateShowTotalExpenses = (show) => {
     if (isNonCommercialPackage(show.packageType)) return 0;
     return calculateShowStaffPay(show) + calculateShowOtherExpenses(show);
   };
-
   const formatCurrency = (val) => {
     return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' })
       .format(val || 0)
       .replace('₫', 'đ');
   };
-
   const formatCurrencyCompact = (val) => {
     if (!val) return '0 đ';
     if (val >= 1000000) {
@@ -843,14 +750,12 @@ export default function App() {
     }
     return formatCurrency(val);
   };
-
   const isShowOnDate = (show, dateStr) => {
     if (!show.date) return false;
     const start = show.date;
     const end = show.endDate || show.date;
     return dateStr >= start && dateStr <= end;
   };
-
   const isShowInSelectedYearMonth = (show, targetYear, targetMonth) => {
     const startYM = parseYearMonth(show.date);
     if (!startYM) return false;
@@ -859,13 +764,11 @@ export default function App() {
     const matchEnd = Boolean(endYM && endYM.year === targetYear && endYM.month === targetMonth);
     return matchStart || matchEnd;
   };
-
   const consultingLeads = useMemo(() => {
     return leads
       .filter((lead) => (lead.status || 'Đang tư vấn') === 'Đang tư vấn')
       .sort(compareLeadsByExpectedShootTime);
   }, [leads]);
-
   const filteredLeads = useMemo(() => {
     return consultingLeads
       .filter((lead) => {
@@ -882,14 +785,12 @@ export default function App() {
       })
       .sort(compareLeadsByExpectedShootTime);
   }, [consultingLeads, leadSearchTerm]);
-
   const leadSummaryStats = useMemo(() => {
     const consultingCount = consultingLeads.length;
     const scheduledCount = consultingLeads.filter(l => Boolean(l.expectedDate)).length;
     const promoCount = consultingLeads.filter(l => Boolean((l.promoOffer || '').trim())).length;
     return { consultingCount, scheduledCount, promoCount };
   }, [consultingLeads]);
-
   const handleAuditWaitingShowsToLeads = async () => {
     if (isAuditingWaitingLeads) return;
     setIsAuditingWaitingLeads(true);
@@ -899,11 +800,9 @@ export default function App() {
         alert("Hiện không có lịch Đợi khách nào trên tab Lịch.");
         return;
       }
-
       let addedCount = 0;
       let linkedCount = 0;
       const baseCreatedAt = Date.now();
-
       for (let i = 0; i < waitingShows.length; i++) {
         const wShow = waitingShows[i];
         const linkedById = leads.find(l => l.waitingShowId === wShow.id);
@@ -911,14 +810,11 @@ export default function App() {
           linkedCount++;
           continue;
         }
-
         const matchedLead = leads.find(l =>
           (l.clientName || '').trim().toLowerCase() === (wShow.clientName || '').trim().toLowerCase() &&
           (l.expectedDate || '') === (wShow.date || '')
         );
-
         const timeLabel = formatTimeRange(wShow.startTime, wShow.endTime);
-
         if (matchedLead) {
           await updateDoc(doc(db, "leads", matchedLead.id), {
             waitingShowId: wShow.id,
@@ -929,7 +825,6 @@ export default function App() {
           linkedCount++;
           continue;
         }
-
         const newLeadPayload = {
           clientName: (wShow.clientName || '').trim(),
           clientPhone: (wShow.clientPhone || '').trim(),
@@ -945,11 +840,9 @@ export default function App() {
           createdAt: baseCreatedAt - i * 1000,
           updatedAt: Date.now()
         };
-
         await addDoc(collection(db, "leads"), newLeadPayload);
         addedCount++;
       }
-
       if (addedCount > 0) {
         await writeActivityLog({
           actionType: 'create',
@@ -958,7 +851,6 @@ export default function App() {
           detail: `Tổng lịch Đợi khách quét được: ${waitingShows.length} · Đã khớp/liên kết: ${linkedCount}`
         });
       }
-
       setLeadSearchTerm('');
       alert(`Rà soát hoàn tất!\n- Tổng lịch Đợi khách: ${waitingShows.length}\n- Đã list thêm mới vào tab Khách Hàng: ${addedCount}\n- Đã có / liên kết sẵn: ${linkedCount}`);
     } catch (err) {
@@ -968,14 +860,12 @@ export default function App() {
       setIsAuditingWaitingLeads(false);
     }
   };
-
   const monthStats = useMemo(() => {
     let totalRevenue = 0;
     let totalDeposit = 0;
     let totalExpenses = 0;
     let completedShowsCount = 0;
     let commercialShowsCount = 0;
-
     shows.forEach((show) => {
       if (!show.date) return;
       if (isShowInSelectedYearMonth(show, selectedYear, selectedMonth)) {
@@ -992,13 +882,10 @@ export default function App() {
         }
       }
     });
-
     const netProfit = totalRevenue - totalExpenses;
     const remainingToCollect = totalRevenue - totalDeposit;
-
     return { totalRevenue, totalDeposit, remainingToCollect, totalExpenses, netProfit, count: commercialShowsCount, completedShowsCount };
   }, [shows, selectedMonth, selectedYear]);
-
   const yearlyStats = useMemo(() => {
     const monthlyBreakdown = Array.from({ length: 12 }, (_, i) => {
       const monthNum = i + 1;
@@ -1007,27 +894,22 @@ export default function App() {
       let photoRevenue = 0, photoExpenses = 0, photoCount = 0;
       const staffEarnings = {}, staffShowCounts = {};
       const monthShows = [];
-
       shows.forEach((s) => {
         if (!s.date) return;
         const ym = parseYearMonth(s.date);
         if (ym && ym.year === selectedYear && ym.month === monthNum) {
           if (isNonCommercialPackage(s.packageType)) return;
-
           const totalAmt = calculateShowTotalRevenue(s);
           const oRev = calculateShowOtherRevenues(s);
           revenue += totalAmt;
           otherRevenues += oRev;
-
           const sPay = calculateShowStaffPay(s);
           const oExp = calculateShowOtherExpenses(s);
           const sExp = sPay + oExp;
-
           staffPayExpenses += sPay;
           otherExpenses += oExp;
           expenses += sExp;
           count++;
-
           if (s.packageType === 'Makeup') {
             makeupRevenue += totalAmt;
             makeupExpenses += sExp;
@@ -1037,7 +919,6 @@ export default function App() {
             photoExpenses += sExp;
             photoCount++;
           }
-
           const profit = totalAmt - sExp;
           monthShows.push({
             ...s,
@@ -1049,7 +930,6 @@ export default function App() {
             totalExp: sExp,
             profit
           });
-
           const crewList = getNormalizeCrewList(s.assignedStaff);
           crewList.forEach((c) => {
             if (c.name && Number(c.pay) > 0) {
@@ -1059,7 +939,6 @@ export default function App() {
           });
         }
       });
-
       return {
         month: monthNum, revenue, otherRevenues, expenses, staffPayExpenses, otherExpenses,
         profit: revenue - expenses, count,
@@ -1069,7 +948,6 @@ export default function App() {
         monthShows: monthShows.sort((a, b) => a.date.localeCompare(b.date))
       };
     });
-
     const annualSummary = monthlyBreakdown.reduce(
       (acc, curr) => ({
         totalRevenue: acc.totalRevenue + curr.revenue,
@@ -1087,29 +965,23 @@ export default function App() {
         totalOtherExpenses: 0, totalProfit: 0, totalShows: 0, totalPhotoShows: 0, totalMakeupShows: 0
       }
     );
-
     return { monthlyBreakdown, annualSummary };
   }, [shows, selectedYear]);
-
   const handleExportYearlyExcel = () => {
     try {
       let csvContent = "\uFEFF";
       csvContent += `BÁO CÁO TỔNG KẾT TÀI CHÍNH NĂM ${selectedYear} - OUR JUNE STUDIO\n\n`;
       csvContent += `--- TỔNG HỢP CÁC THÁNG TRONG NĂM ---\n`;
       csvContent += `Tháng,Số lượng Show,Số Show Chụp,Số Show Makeup,Tổng Doanh Thu (VNĐ),Khoản Thu Khác (VNĐ),Chi Phí Lương Thợ (VNĐ),Chi Phí Khác (VNĐ),Tổng Chi Phí (VNĐ),Lợi Nhuận Ròng (VNĐ),Lợi Nhuận Chụp Ảnh,Lợi Nhuận Makeup\n`;
-
       yearlyStats.monthlyBreakdown.forEach((item) => {
         csvContent += `Tháng ${item.month},${item.count},${item.photoCount},${item.makeupCount},${item.revenue},${item.otherRevenues},${item.staffPayExpenses},${item.otherExpenses},${item.expenses},${item.profit},${item.photoProfit},${item.makeupProfit}\n`;
       });
-
       csvContent += `TỔNG CẢ NĂM,${yearlyStats.annualSummary.totalShows},${yearlyStats.annualSummary.totalPhotoShows},${yearlyStats.annualSummary.totalMakeupShows},${yearlyStats.annualSummary.totalRevenue},${yearlyStats.annualSummary.totalOtherRevenues},${yearlyStats.annualSummary.totalStaffPay},${yearlyStats.annualSummary.totalOtherExpenses},${yearlyStats.annualSummary.totalExpenses},${yearlyStats.annualSummary.totalProfit},,\n\n\n`;
       csvContent += `--- DANH SÁCH CHI TIẾT SHOW THEO TỪNG THÁNG TRONG NĂM ---\n\n`;
-
       yearlyStats.monthlyBreakdown.forEach((item) => {
         if (item.monthShows.length > 0) {
           csvContent += `THÁNG ${item.month} (${item.count} show)\n`;
           csvContent += `Ngày,Gói dịch vụ,Tên khách hàng,Trạng thái,Hợp đồng (VNĐ),Thu khác (VNĐ),Tổng doanh thu (VNĐ),Lương ekip (VNĐ),Chi phí phát sinh (VNĐ),Tổng chi phí (VNĐ),Lợi nhuận ròng (VNĐ)\n`;
-
           item.monthShows.forEach((show) => {
             const dateStr = show.endDate && show.endDate !== show.date ? `${show.date} -> ${show.endDate}` : show.date;
             const clientClean = (show.clientName || '').replace(/,/g, ' ');
@@ -1118,7 +990,6 @@ export default function App() {
           csvContent += `\n`;
         }
       });
-
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -1130,7 +1001,6 @@ export default function App() {
       console.error("Lỗi xuất Excel:", err);
     }
   };
-
   const getStaffYearlyShows = (staffName) => {
     if (!staffName) return [];
     const matchedShows = [];
@@ -1151,10 +1021,8 @@ export default function App() {
     });
     return matchedShows.sort((a, b) => a.date.localeCompare(b.date));
   };
-
   const handleToggleStaffPaid = async (showId, memberIdentifier, currentPaidStatus) => {
     const nextPaidStatus = !currentPaidStatus;
-
     if (selectedCalendarDay) {
       const updatedDayShows = selectedCalendarDay.shows.map(s => {
         if (s.id === showId) {
@@ -1170,7 +1038,6 @@ export default function App() {
       });
       setSelectedCalendarDay(prev => ({ ...prev, shows: updatedDayShows }));
     }
-
     try {
       const showObj = shows.find(s => s.id === showId);
       if (!showObj) return;
@@ -1185,33 +1052,26 @@ export default function App() {
       console.error("Lỗi cập nhật trạng thái thanh toán lương:", error);
     }
   };
-
   const handleChangeShowPaymentStatus = async (showObj, nextStatus) => {
     if (!showObj || !nextStatus) return;
     setOpenStatusMenuShowId(null);
-
     const prevStatus = showObj.status || 'Chưa cọc';
     if (prevStatus === nextStatus) return;
-
     const totalRevenueAmt = calculateShowTotalRevenue(showObj);
     const currentDeposit = Number(showObj.depositAmount || 0);
     let nextDeposit = currentDeposit;
-
     if (nextStatus === 'Đã thanh toán') {
       nextDeposit = Math.max(currentDeposit, totalRevenueAmt);
       auditedPaidShowIdsRef.current.add(showObj.id);
     } else if (prevStatus === 'Đã thanh toán' && currentDeposit >= totalRevenueAmt) {
       nextDeposit = 0;
     }
-
     const previousSnapshot = { ...showObj };
     delete previousSnapshot.id;
-
     const updatedFields = {
       status: nextStatus,
       depositAmount: nextDeposit
     };
-
     if (selectedCalendarDay) {
       setSelectedCalendarDay(prev => {
         if (!prev) return null;
@@ -1221,7 +1081,6 @@ export default function App() {
         };
       });
     }
-
     try {
       await updateDoc(doc(db, "shows", showObj.id), updatedFields);
       await writeActivityLog({
@@ -1236,17 +1095,13 @@ export default function App() {
       console.error("Lỗi cập nhật trạng thái thanh toán:", error);
     }
   };
-
   const calendarDays = useMemo(() => {
     const firstDayOfMonth = new Date(selectedYear, selectedMonth - 1, 1);
     const daysInMonth = new Date(selectedYear, selectedMonth, 0).getDate();
-
     let startDayOfWeek = firstDayOfMonth.getDay() - 1;
     if (startDayOfWeek === -1) startDayOfWeek = 6;
-
     const daysArr = [];
     const totalCells = Math.ceil((startDayOfWeek + daysInMonth) / 7) * 7;
-
     for (let i = 0; i < totalCells; i++) {
       if (i < startDayOfWeek) {
         const prevMonthLastDay = new Date(selectedYear, selectedMonth - 1, 0).getDate();
@@ -1272,20 +1127,16 @@ export default function App() {
     }
     return daysArr;
   }, [selectedMonth, selectedYear, shows]);
-
   const handlePrevMonth = () => {
     if (selectedMonth === 1) { setSelectedMonth(12); setSelectedYear(selectedYear - 1); }
     else { setSelectedMonth(selectedMonth - 1); }
   };
-
   const handleNextMonth = () => {
     if (selectedMonth === 12) { setSelectedMonth(1); setSelectedYear(selectedYear + 1); }
     else { setSelectedMonth(selectedMonth + 1); }
   };
-
   const handlePrevYear = () => setSelectedYear((y) => y - 1);
   const handleNextYear = () => setSelectedYear((y) => y + 1);
-
   const buildWaitingNotes = (leadObj) => {
     const parts = [];
     if (leadObj.interestedPackage) parts.push(`Gói quan tâm: ${leadObj.interestedPackage}`);
@@ -1293,7 +1144,6 @@ export default function App() {
     if ((leadObj.promoOffer || '').trim()) parts.push(`Ưu đãi: ${leadObj.promoOffer.trim()}`);
     return parts.join(' | ');
   };
-
   const removeWaitingShowById = async (waitingShowId, providedToken = null) => {
     if (!waitingShowId) return;
     const existingWaiting = shows.find(s => s.id === waitingShowId);
@@ -1306,23 +1156,19 @@ export default function App() {
       console.error("Lỗi xóa lịch đợi khách:", err);
     }
   };
-
   const upsertWaitingShowForLead = async (leadObj, existingWaitingId = null, providedToken = null) => {
     const startDate = (leadObj.expectedDate || '').trim();
     const endDate = (leadObj.expectedEndDate || startDate).trim();
     const shouldHaveWaiting = Boolean(startDate) && (leadObj.status || 'Đang tư vấn') === 'Đang tư vấn';
-
     if (!shouldHaveWaiting) {
       if (existingWaitingId) {
         await removeWaitingShowById(existingWaitingId, providedToken);
       }
       return { waitingShowId: null, gCalSynced: true };
     }
-
     const parsedTimes = splitTimeRange(leadObj.expectedTime || '');
     const startHour = parsedTimes.startTime || '';
     const endHour = parsedTimes.endTime || '';
-
     const waitingPayload = {
       clientName: leadObj.clientName.trim(),
       clientPhone: (leadObj.clientPhone || '').trim(),
@@ -1340,7 +1186,6 @@ export default function App() {
       expenses: [],
       notes: buildWaitingNotes(leadObj)
     };
-
     let savedWaitingId = existingWaitingId;
     if (existingWaitingId) {
       const oldShow = shows.find(s => s.id === existingWaitingId);
@@ -1353,11 +1198,9 @@ export default function App() {
       savedWaitingId = docRef.id;
       auditedPaidShowIdsRef.current.add(docRef.id);
     }
-
     const gCalSynced = await syncShowToGoogleCalendar(waitingPayload, providedToken);
     return { waitingShowId: savedWaitingId, gCalSynced };
   };
-
   const handleOpenLeadModal = (leadToEdit = null) => {
     if (leadToEdit) {
       const parsedTimes = splitTimeRange(leadToEdit.expectedTime || '');
@@ -1398,11 +1241,9 @@ export default function App() {
     setLeadPickerYear(selectedYear);
     setIsLeadModalOpen(true);
   };
-
   const handleSaveLead = async (e) => {
     e.preventDefault();
     if (!leadFormData.clientName.trim()) return;
-
     try {
       const formattedTimeRange = formatTimeRange(leadFormData.expectedStartTime, leadFormData.expectedEndTime);
       const normalizedLead = {
@@ -1420,7 +1261,6 @@ export default function App() {
         createdAt: editingLead?.createdAt || Date.now(),
         updatedAt: Date.now()
       };
-
       let savedLeadId = editingLead ? editingLead.id : null;
       if (editingLead) {
         await updateDoc(doc(db, "leads", editingLead.id), normalizedLead);
@@ -1428,18 +1268,15 @@ export default function App() {
         const docRef = await addDoc(collection(db, "leads"), normalizedLead);
         savedLeadId = docRef.id;
       }
-
       const googleToken = await getVerifiedAccessToken(false);
       const { waitingShowId: nextWaitingId, gCalSynced } = await upsertWaitingShowForLead(
         normalizedLead,
         normalizedLead.waitingShowId,
         googleToken
       );
-
       if (nextWaitingId !== normalizedLead.waitingShowId && savedLeadId) {
         await updateDoc(doc(db, "leads", savedLeadId), { waitingShowId: nextWaitingId });
       }
-
       await writeActivityLog({
         actionType: editingLead ? 'update' : 'create',
         targetType: 'lead',
@@ -1451,11 +1288,9 @@ export default function App() {
           ? `Dự kiến: ${normalizedLead.expectedDate} · Đã thêm lịch Đợi khách`
           : `Gói quan tâm: ${normalizedLead.interestedPackage || ''}`
       });
-
       if (normalizedLead.expectedDate && !gCalSynced) {
         alert("Đã lưu khách tư vấn vào danh sách và thêm lịch Đợi khách trên web. (Chưa đồng bộ Google Calendar do phiên Google chưa kết nối/hết hạn — bấm 'Kết nối Google' hoặc 'Đồng bộ Google' ở thanh trên nếu cần).");
       }
-
       setIsLeadModalOpen(false);
       setEditingLead(null);
       setLeadSearchTerm('');
@@ -1465,11 +1300,9 @@ export default function App() {
       alert(`Có lỗi xảy ra khi lưu thông tin khách hàng: ${err?.message || err}`);
     }
   };
-
   const handleDeleteLead = async (leadObj) => {
     if (!leadObj) return;
     if (!window.confirm(`Xóa khách hàng "${leadObj.clientName}" khỏi danh sách theo dõi?`)) return;
-
     try {
       const googleToken = leadObj.waitingShowId ? await getVerifiedAccessToken(false) : null;
       if (leadObj.waitingShowId) {
@@ -1487,15 +1320,12 @@ export default function App() {
       console.error("Lỗi xóa khách hàng theo dõi:", err);
     }
   };
-
   const handleConvertLeadToShow = (leadObj) => {
     setModalOriginTab('leads');
     setEditingShow(null);
     setConvertingLead(leadObj);
-
     const isDirectCommercialPkg = PACKAGES.includes(leadObj.interestedPackage) && !isNonCommercialPackage(leadObj.interestedPackage);
     const parsedTimes = splitTimeRange(leadObj.expectedTime || '');
-
     const noteLines = [];
     if ((leadObj.requirementsNote || '').trim()) {
       noteLines.push(`Yêu cầu khách: ${leadObj.requirementsNote.trim()}`);
@@ -1503,10 +1333,8 @@ export default function App() {
     if ((leadObj.promoOffer || '').trim()) {
       noteLines.push(`Ưu đãi đã báo: ${leadObj.promoOffer.trim()}`);
     }
-
     const startDatePrefill = leadObj.expectedDate || getVietnamTodayStr();
     const endDatePrefill = leadObj.expectedEndDate || startDatePrefill;
-
     setShowFormData({
       clientName: leadObj.clientName || '',
       clientPhone: leadObj.clientPhone || '',
@@ -1524,11 +1352,9 @@ export default function App() {
       expenses: [],
       notes: noteLines.join('\n')
     });
-
     const ym = parseYearMonth(startDatePrefill);
     setPickerMonth(ym ? ym.month : selectedMonth);
     setPickerYear(ym ? ym.year : selectedYear);
-
     setNewRevenueTitle('');
     setNewRevenueAmount('');
     setNewExpenseTitle('');
@@ -1536,11 +1362,9 @@ export default function App() {
     setIsDateRangePickerOpen(false);
     setIsShowModalOpen(true);
   };
-
   const handleOpenShowModal = (showToEdit = null, defaultDate = null) => {
     setModalOriginTab(activeTab);
     setConvertingLead(null);
-
     if (showToEdit) {
       setEditingShow(showToEdit);
       setShowFormData({
@@ -1574,22 +1398,18 @@ export default function App() {
     setPickerYear(selectedYear);
     setIsShowModalOpen(true);
   };
-
   const openSingleShowDetail = (targetShowId, fallbackDateStr = null, updatedShowsList = shows) => {
     const matchedShow = updatedShowsList.find(s => s.id === targetShowId);
     const effectiveDateStr = matchedShow?.date || fallbackDateStr;
     if (!effectiveDateStr) return;
-
     const ym = parseYearMonth(effectiveDateStr);
     if (ym) {
       setSelectedMonth(ym.month);
       setSelectedYear(ym.year);
     }
-
     const dayShows = updatedShowsList
       .filter((s) => isShowOnDate(s, effectiveDateStr))
       .sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
-
     setSelectedCalendarDay({
       dateStr: effectiveDateStr,
       shows: dayShows,
@@ -1597,12 +1417,10 @@ export default function App() {
     });
     setActiveTab('calendar');
   };
-
   const handleSaveShow = async (e) => {
     e.preventDefault();
     const targetDate = showFormData.date;
     const isNonComm = isNonCommercialPackage(showFormData.packageType);
-
     let finalRevenues = [...(showFormData.revenues || [])];
     const pendingRevTitle = (newRevenueTitle || '').trim();
     const pendingRevAmount = Number(newRevenueAmount || 0);
@@ -1613,7 +1431,6 @@ export default function App() {
         amount: pendingRevAmount
       });
     }
-
     let finalExpenses = [...(showFormData.expenses || [])];
     const pendingExpTitle = (newExpenseTitle || '').trim();
     const pendingExpAmount = Number(newExpenseAmount || 0);
@@ -1624,14 +1441,12 @@ export default function App() {
         amount: pendingExpAmount
       });
     }
-
     const cleanedCrewList = isNonComm
       ? []
       : getNormalizeCrewList(showFormData.assignedStaff).map(m => ({
           ...m,
           note: (m.note || '').trim()
         }));
-
     const baseContractAmt = isNonComm ? 0 : Number(showFormData.totalAmount || 0);
     const computedTotalRev = isNonComm
       ? 0
@@ -1640,7 +1455,6 @@ export default function App() {
     const finalDepositAmt = !isNonComm && showFormData.status === 'Đã thanh toán'
       ? Math.max(rawDepositAmt, computedTotalRev)
       : rawDepositAmt;
-
     const payload = {
       ...showFormData,
       clientName: (showFormData.clientName || '').trim(),
@@ -1655,31 +1469,25 @@ export default function App() {
       expenses: isNonComm ? [] : finalExpenses,
       assignedStaff: { crewList: cleanedCrewList }
     };
-
     try {
       const accessToken = await getVerifiedAccessToken(true);
       if (!accessToken) {
         alert("⚠️ Phiên kết nối Google đã hết hạn. Vui lòng bấm đồng ý đăng nhập Google để hoàn tất việc lưu và đồng bộ lịch!");
         return;
       }
-
       let updatedShows = [...shows];
       let savedShowId = editingShow ? editingShow.id : null;
-
       if (convertingLead?.waitingShowId) {
         await removeWaitingShowById(convertingLead.waitingShowId, accessToken);
         updatedShows = updatedShows.filter(s => s.id !== convertingLead.waitingShowId);
       }
-
       if (editingShow) {
         const previousSnapshot = { ...editingShow };
         delete previousSnapshot.id;
         auditedPaidShowIdsRef.current.add(editingShow.id);
-
         await deleteShowFromGoogleCalendar(editingShow, accessToken);
         await updateDoc(doc(db, "shows", editingShow.id), payload);
         updatedShows = updatedShows.map(s => s.id === editingShow.id ? { ...payload, id: editingShow.id } : s);
-
         await writeActivityLog({
           actionType: 'update',
           targetType: 'show',
@@ -1693,7 +1501,6 @@ export default function App() {
         savedShowId = docRef.id;
         auditedPaidShowIdsRef.current.add(docRef.id);
         updatedShows.push({ ...payload, id: docRef.id });
-
         await writeActivityLog({
           actionType: 'create',
           targetType: 'show',
@@ -1702,7 +1509,6 @@ export default function App() {
           detail: `Ngày ${payload.date}${payload.endDate && payload.endDate !== payload.date ? ` → ${payload.endDate}` : ''}${payload.location ? ` · ${payload.location}` : ''}`
         });
       }
-
       if (convertingLead) {
         await updateDoc(doc(db, "leads", convertingLead.id), {
           status: 'Đã chốt show',
@@ -1712,19 +1518,16 @@ export default function App() {
           waitingShowId: null
         });
       }
-
       const syncSuccess = await syncShowToGoogleCalendar(payload, accessToken);
       if (!syncSuccess) {
         alert("⚠️ Lịch đã được lưu vào web nhưng chưa thể đẩy lên Google Calendar. Vui lòng kiểm tra lại kết nối.");
       }
-
       setNewRevenueTitle('');
       setNewRevenueAmount('');
       setNewExpenseTitle('');
       setNewExpenseAmount('');
       setConvertingLead(null);
       setIsShowModalOpen(false);
-
       if (savedShowId) {
         openSingleShowDetail(savedShowId, targetDate, updatedShows);
       }
@@ -1733,7 +1536,6 @@ export default function App() {
       alert(`Có lỗi xảy ra khi lưu lịch: ${error?.message || error}`);
     }
   };
-
   const handleDeleteShow = async (id, targetDate = null) => {
     if (window.confirm("Bạn có chắc chắn muốn xóa lịch này?")) {
       try {
@@ -1741,10 +1543,8 @@ export default function App() {
         if (showToDelete) {
           const snapshot = { ...showToDelete };
           delete snapshot.id;
-
           await deleteShowFromGoogleCalendar(showToDelete);
           await deleteDoc(doc(db, "shows", id));
-
           await writeActivityLog({
             actionType: 'delete',
             targetType: 'show',
@@ -1756,7 +1556,6 @@ export default function App() {
         } else {
           await deleteDoc(doc(db, "shows", id));
         }
-
         if (selectedCalendarDay) {
           if (selectedCalendarDay.focusedShowId === id) {
             setSelectedCalendarDay(null);
@@ -1773,7 +1572,6 @@ export default function App() {
       }
     }
   };
-
   const handleRestoreShowFromLog = async (logItem) => {
     if (!logItem || !logItem.previousData || logItem.targetType !== 'show') return;
     setRestoringLogId(logItem.id);
@@ -1802,7 +1600,6 @@ export default function App() {
       setRestoringLogId(null);
     }
   };
-
   const handleAddRevenue = () => {
     const trimmedTitle = (newRevenueTitle || '').trim();
     const parsedAmount = Number(newRevenueAmount || 0);
@@ -1816,11 +1613,9 @@ export default function App() {
     setNewRevenueTitle('');
     setNewRevenueAmount('');
   };
-
   const handleRemoveRevenue = (id) => {
     setShowFormData(prev => ({ ...prev, revenues: (prev.revenues || []).filter((item) => item.id !== id) }));
   };
-
   const handleAddExpense = () => {
     const trimmedTitle = (newExpenseTitle || '').trim();
     const parsedAmount = Number(newExpenseAmount || 0);
@@ -1834,11 +1629,9 @@ export default function App() {
     setNewExpenseTitle('');
     setNewExpenseAmount('');
   };
-
   const handleRemoveExpense = (id) => {
     setShowFormData(prev => ({ ...prev, expenses: (prev.expenses || []).filter((item) => item.id !== id) }));
   };
-
   const handleOpenStaffModal = (staffToEdit = null) => {
     if (staffToEdit) {
       setEditingStaff(staffToEdit);
@@ -1849,7 +1642,6 @@ export default function App() {
     }
     setIsStaffModalOpen(true);
   };
-
   const handleSaveStaff = async (e) => {
     e.preventDefault();
     if (!staffFormData.name) return;
@@ -1880,7 +1672,6 @@ export default function App() {
       console.error("Lỗi lưu nhân sự:", error);
     }
   };
-
   const handleDeleteStaff = async (id) => {
     if (window.confirm("Bạn có chắc muốn xóa nhân sự này?")) {
       try {
@@ -1898,7 +1689,6 @@ export default function App() {
       } catch (error) { console.error("Lỗi xóa nhân sự:", error); }
     }
   };
-
   const getStatusBadgeClasses = (status) => {
     switch (status) {
       case 'Chưa cọc':
@@ -1911,7 +1701,6 @@ export default function App() {
         return 'bg-[#f0eae1] text-[#7a6e62] border-[#dcd2c4]';
     }
   };
-
   const renderCalendarStatusIndicator = (status) => {
     switch (status) {
       case 'Chưa cọc': return <span className="text-[8px] px-1.5 py-0.2 bg-[#f0eae1] text-[#7a6e62] rounded font-semibold border border-[#dcd2c4]">Chưa cọc</span>;
@@ -1920,32 +1709,27 @@ export default function App() {
       default: return null;
     }
   };
-
   const mediaStaffList = useMemo(() => {
     return staffList.filter(st => {
       const r = (st.role || '').toLowerCase();
       return r.includes('photo') || r.includes('quay') || r.includes('film') || r.includes('media');
     });
   }, [staffList]);
-
   const makeupStaffList = useMemo(() => {
     return staffList.filter(st => {
       const r = (st.role || '').toLowerCase();
       return r.includes('makeup') || r.includes('tóc') || r.includes('hair') || r.includes('trang điểm');
     });
   }, [staffList]);
-
   const otherStaffList = useMemo(() => {
     const mediaIds = new Set(mediaStaffList.map(s => s.id));
     const makeupIds = new Set(makeupStaffList.map(s => s.id));
     return staffList.filter(st => !mediaIds.has(st.id) && !makeupIds.has(st.id));
   }, [staffList, mediaStaffList, makeupStaffList]);
-
   const selectedSyncDeleteCount = useMemo(
     () => syncDeletePrompt.candidates.filter(c => c.selected).length,
     [syncDeletePrompt.candidates]
   );
-
   const visibleDetailShows = useMemo(() => {
     if (!selectedCalendarDay) return [];
     if (selectedCalendarDay.focusedShowId) {
@@ -1955,7 +1739,6 @@ export default function App() {
     }
     return selectedCalendarDay.shows || [];
   }, [selectedCalendarDay, shows]);
-
   return (
     <div
       style={{ backgroundColor: isDarkMode ? '#141210' : '#f7f4ef' }}
@@ -2142,21 +1925,23 @@ export default function App() {
      .ojs-dark .bg-\[\#2c2621\] span {
        color: #181512 !important;
      }
+             .ojs-dark .ojs-crew-name,
+     .ojs-dark .ojs-crew-name * {
+       color: #f4efe8 !important;
+     }
      .ojs-dark input,
         .ojs-dark select,
         .ojs-dark textarea {
           color-scheme: dark;
-        }
-      `}</style>
+      `}
+   </style>
       <header className="bg-[#ffffff] border-b border-[#e6dfd5] sticky top-0 z-40 shadow-xs">
         <div className="max-w-7xl mx-auto px-2.5 sm:px-3 py-2 flex flex-col gap-1.5">
-
           <div className="flex items-center justify-between gap-1.5">
             <div className="flex items-center gap-1.5 min-w-0">
               <span className="font-sans font-bold text-sm sm:text-base tracking-tight text-[#1c1815] truncate">OUR JUNE</span>
               <span className="hidden xs:inline-block text-[9px] sm:text-[10px] bg-[#f0eae1] text-[#635950] font-semibold px-1.5 sm:px-2 py-0.5 rounded-md uppercase tracking-wider border border-[#dcd2c4] shrink-0">STUDIO</span>
             </div>
-
             <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
               <button
                 type="button"
@@ -2171,7 +1956,6 @@ export default function App() {
                   <Icons.Moon className="w-3.5 h-3.5 text-[#4a4036]" />
                 )}
               </button>
-
               <button
                 type="button"
                 onClick={handleOpenNotifications}
@@ -2186,7 +1970,6 @@ export default function App() {
                   </span>
                 )}
               </button>
-
               {isGoogleConnected ? (
                 <button
                   type="button"
@@ -2208,7 +1991,6 @@ export default function App() {
               )}
             </div>
           </div>
-
           <div className="flex flex-col gap-1.5 bg-[#f2ede6] p-1.5 rounded-xl border border-[#e6dfd5]">
             <div className="flex items-center gap-1 overflow-x-auto scrollbar-none">
               <button onClick={() => setActiveTab('calendar')} className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg transition-all flex items-center justify-center gap-1.5 whitespace-nowrap text-xs font-medium ${activeTab === 'calendar' ? 'bg-[#ffffff] text-[#1c1815] font-semibold border border-[#dcd2c4] shadow-2xs' : 'text-[#635950] hover:text-[#1c1815]'}`}>
@@ -2228,7 +2010,6 @@ export default function App() {
                 <span>Ekip</span>
               </button>
             </div>
-
             <div className="grid grid-cols-4 gap-1 pt-1 border-t border-[#e6dfd5]">
               <a
                 href="https://beacons.ai/ourjune.studio"
@@ -2267,7 +2048,6 @@ export default function App() {
                 <span>🎞️ Film</span>
               </a>
             </div>
-
             {activeTab !== 'leads' && (
               <div className="pt-1 border-t border-[#e6dfd5] flex items-center justify-between gap-2">
                 {activeTab === 'calendar' ? (
@@ -2318,10 +2098,8 @@ export default function App() {
               </div>
             )}
           </div>
-
         </div>
       </header>
-
       <main className="max-w-7xl mx-auto px-2.5 sm:px-6 pt-3 space-y-3">
         {activeTab === 'calendar' && (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -2332,7 +2110,6 @@ export default function App() {
                 <span className="text-[10px] font-semibold bg-[#e6f4ea] text-[#137333] px-1.5 py-0.5 rounded border border-[#ceead6]">{monthStats.completedShowsCount} xong</span>
               </div>
             </div>
-
             <div className="bg-[#ffffff] p-3 rounded-xl border border-[#e6dfd5] shadow-2xs flex flex-col justify-between space-y-1">
               <span className="text-[11px] font-semibold text-[#635950] uppercase tracking-wider">Doanh Thu Tổng</span>
               <div>
@@ -2340,7 +2117,6 @@ export default function App() {
                 <p className="text-[10px] text-[#635950] font-medium truncate">Còn lại: {formatCurrencyCompact(monthStats.remainingToCollect)}</p>
               </div>
             </div>
-
             <div className="bg-[#ffffff] p-3 rounded-xl border border-[#e6dfd5] shadow-2xs flex flex-col justify-between space-y-1">
               <span className="text-[11px] font-semibold text-[#a51d24] uppercase tracking-wider">Chi Phí Show</span>
               <div>
@@ -2348,7 +2124,6 @@ export default function App() {
                 <p className="text-[10px] text-[#635950] font-medium truncate">Lương ekip & phát sinh</p>
               </div>
             </div>
-
             <div className="bg-[#ffffff] p-3 rounded-xl border border-[#e6dfd5] shadow-2xs flex flex-col justify-between space-y-1">
               <span className="text-[11px] font-semibold text-[#137333] uppercase tracking-wider">Lợi Nhuận Ròng</span>
               <div>
@@ -2358,12 +2133,10 @@ export default function App() {
             </div>
           </div>
         )}
-
         {activeTab === 'calendar' && (
           <div className="bg-[#ffffff] rounded-xl border border-[#e6dfd5] p-3 sm:p-4 shadow-2xs space-y-3">
             <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-2">
               <h2 className="text-sm font-bold text-[#1c1815]">Tháng {selectedMonth} / {selectedYear}</h2>
-
               <div className="hidden sm:flex items-center gap-3 text-xs font-normal text-[#635950] flex-wrap">
                 <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-purple-600"></span> Ngày nghỉ</span>
                 <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Đợi khách</span>
@@ -2372,17 +2145,14 @@ export default function App() {
                 <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#166534]"></span> Show Chụp Hình</span>
               </div>
             </div>
-
             <div className="w-full overflow-x-auto ojs-scroll">
               <div className="grid grid-cols-7 border-b border-[#e6dfd5] text-center pb-2 min-w-[320px]">
                 {['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((dayName, idx) => (<div key={idx} className="text-xs font-semibold text-[#635950]">{dayName}</div>))}
               </div>
-
               <div className="grid grid-cols-7 border-l border-t border-[#e6dfd5] min-w-[320px]">
                 {calendarDays.map((cell, idx) => {
                   const todayStr = getVietnamTodayStr();
                   const isToday = cell.dateStr === todayStr;
-
                   return (
                     <div
                       key={idx}
@@ -2406,7 +2176,6 @@ export default function App() {
                           const hasMultiDays = show.endDate && show.endDate !== show.date;
                           const isStartDate = show.date === cell.dateStr;
                           const isEndDate = show.endDate === cell.dateStr;
-
                           return (
                             <div
                               key={show.id}
@@ -2447,7 +2216,6 @@ export default function App() {
             </div>
           </div>
         )}
-
         {activeTab === 'leads' && (
           <div className="space-y-3">
             <div className="bg-[#ffffff] p-3 rounded-xl border border-[#e6dfd5] shadow-2xs flex flex-col gap-2.5">
@@ -2455,7 +2223,6 @@ export default function App() {
                 <span className="font-semibold text-[#635950] uppercase tracking-wider">Đang tư vấn:</span>
                 <span className="text-sm font-bold text-[#1c1815]">{leadSummaryStats.consultingCount}</span>
               </div>
-
               <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-2">
                 <div className="relative flex-1 max-w-md">
                   <Icons.Search className="w-4 h-4 absolute left-3 top-2.5 text-[#635950]" />
@@ -2468,7 +2235,6 @@ export default function App() {
                     className="w-full pl-9 pr-3 py-1.5 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg text-xs font-medium focus:outline-none text-[#1c1815]"
                   />
                 </div>
-
                 <div className="flex items-center gap-2 shrink-0">
                   <button
                     type="button"
@@ -2489,7 +2255,6 @@ export default function App() {
                 </div>
               </div>
             </div>
-
             <div className="space-y-3">
               {filteredLeads.length === 0 ? (
                 <div className="bg-[#ffffff] p-8 rounded-xl border border-[#e6dfd5] text-center space-y-2">
@@ -2511,7 +2276,6 @@ export default function App() {
                       ? `${new Date(`${lead.expectedDate}T00:00:00`).toLocaleDateString('vi-VN')} ➔ ${new Date(`${lead.expectedEndDate}T00:00:00`).toLocaleDateString('vi-VN')}`
                       : new Date(`${lead.expectedDate}T00:00:00`).toLocaleDateString('vi-VN'))
                     : '';
-
                   return (
                     <div key={lead.id} className="bg-[#ffffff] rounded-xl border border-[#e6dfd5] p-4 shadow-2xs space-y-3 hover:border-[#dcd2c4] transition">
               <div className="flex items-center justify-between gap-2 border-b border-[#e6dfd5] pb-2.5">
@@ -2523,7 +2287,6 @@ export default function App() {
                             </span>
                           )}
                         </div>
-
                 <div className="flex items-center gap-1 shrink-0">
                           <button
                             type="button"
@@ -2549,7 +2312,6 @@ export default function App() {
                           </button>
                         </div>
                       </div>
-
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
                         <div className="space-y-1">
                           <div className="flex items-center gap-1.5 text-[#635950] font-medium">
@@ -2575,14 +2337,12 @@ export default function App() {
                             </p>
                           )}
                         </div>
-
                         <div className="bg-[#f7f4ef]/70 p-2.5 rounded-lg border border-[#e6dfd5] space-y-1">
                           <span className="font-bold text-[11px] text-[#635950] uppercase tracking-wider block">Lưu Ý & Yêu Cầu Của Khách:</span>
                           <p className="text-[#1c1815] leading-relaxed whitespace-pre-wrap">
                             {lead.requirementsNote || ''}
                           </p>
                         </div>
-
                         <div className="bg-[#f7f4ef]/70 p-2.5 rounded-lg border border-[#e6dfd5] space-y-1">
                           <span className="font-bold text-[11px] text-[#137333] uppercase tracking-wider block">Ưu Đãi / Khuyến Mãi:</span>
                           <p className="text-[#1c1815] leading-relaxed whitespace-pre-wrap">
@@ -2597,7 +2357,6 @@ export default function App() {
             </div>
           </div>
         )}
-
         {activeTab === 'analytics' && (
           <div className="space-y-4">
             <div className="bg-[#ffffff] rounded-xl border border-[#e6dfd5] p-4 sm:p-5 shadow-lg space-y-3">
@@ -2615,7 +2374,6 @@ export default function App() {
                   </button>
                 </div>
               </div>
-
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="bg-[#f7f4ef]/60 p-3.5 rounded-xl border border-[#e6dfd5] space-y-1">
                   <span className="text-xs text-[#635950] font-medium uppercase tracking-wider">Tổng Doanh Thu Năm</span>
@@ -2634,20 +2392,17 @@ export default function App() {
                 </div>
               </div>
             </div>
-
             <div className="bg-[#ffffff] rounded-xl border border-[#e6dfd5] p-4 sm:p-6 shadow-2xs space-y-4">
               <div>
                 <h3 className="text-sm font-bold text-[#1c1815]">Chi Tiết Theo Từng Tháng</h3>
                 <p className="text-xs text-[#635950] font-medium">Bấm vào từng tháng để xem chi tiết lợi nhuận dịch vụ</p>
               </div>
-
               <div className="space-y-3">
                 {yearlyStats.monthlyBreakdown.map((item) => {
                   const maxRevenue = Math.max(...yearlyStats.monthlyBreakdown.map((m) => m.revenue), 1);
                   const revPercent = Math.min((item.revenue / maxRevenue) * 100, 100);
                   const isExpanded = expandedAnalyticsMonth === item.month;
                   const staffListEntries = Object.entries(item.staffEarnings || {});
-
                   return (
                     <div key={item.month} className={`bg-[#ffffff] rounded-xl border transition-all ${isExpanded ? 'border-[#dcd2c4] shadow-xs' : 'border-[#e6dfd5] hover:border-[#dcd2c4]'}`}>
                       <div onClick={() => setExpandedAnalyticsMonth(isExpanded ? null : item.month)} className="p-3 sm:p-4 space-y-2 cursor-pointer">
@@ -2666,7 +2421,6 @@ export default function App() {
                           <div style={{ width: `${revPercent}%` }} className="h-full bg-[#85786c] rounded-full transition-all duration-300" />
                         </div>
                       </div>
-
                       {isExpanded && (
                         <div className="border-t border-[#e6dfd5] p-4 space-y-4 bg-[#f7f4ef]/40 text-xs">
                           <div className="space-y-2">
@@ -2694,7 +2448,6 @@ export default function App() {
                               </div>
                             </div>
                           </div>
-
                           <div className="space-y-2">
                             <span className="font-bold text-[11px] text-[#635950] uppercase tracking-wider block">Thống Kê Show & Lương Ekip Trong Tháng</span>
                             {staffListEntries.length === 0 ? (<p className="text-[#a89f91] italic">Không có dữ liệu nhân sự.</p>) : (
@@ -2720,7 +2473,6 @@ export default function App() {
             </div>
           </div>
         )}
-
         {activeTab === 'staff' && (
           <div className="space-y-4">
             <div className="bg-[#ffffff] rounded-xl border border-[#e6dfd5] p-4 sm:p-5 shadow-2xs flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
@@ -2732,7 +2484,6 @@ export default function App() {
                 <Icons.Plus className="w-4 h-4 text-[#dcd2c4]" /> Thêm Nhân Sự Mới
               </button>
             </div>
-
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div className="bg-[#ffffff] rounded-xl border border-[#e6dfd5] p-4 sm:p-5 shadow-2xs space-y-3">
                 <div className="flex justify-between items-center border-b border-[#e6dfd5] pb-2.5">
@@ -2742,7 +2493,6 @@ export default function App() {
                   </div>
                   <span className="text-[10px] font-semibold bg-[#f2ede6] text-[#4a4036] px-2.5 py-0.5 rounded-full border border-[#dcd2c4]">{mediaStaffList.length} nhân sự</span>
                 </div>
-
                 {mediaStaffList.length === 0 ? (
                   <p className="text-xs text-[#a89f91] italic py-4 text-center">Chưa có nhân sự nào trong bộ phận này.</p>
                 ) : (
@@ -2758,7 +2508,6 @@ export default function App() {
                           <span className="text-[10px] font-semibold bg-[#ffffff] text-[#4a4036] px-2 py-0.5 rounded-md mt-1 inline-block border border-[#dcd2c4]">{st.role}</span>
                           {st.phone && <p className="text-[11px] text-[#635950] mt-1">SĐT: {st.phone}</p>}
                         </div>
-
                         <div className="flex items-center gap-1 shrink-0">
                           {st.phone ? (
                             <a href={`tel:${sanitizeTelHref(st.phone)}`} className="p-1.5 hover:bg-[#e6f4ea] rounded-lg text-[#137333] border border-[#ceead6] transition" title={`Gọi cho ${st.name}`}>
@@ -2775,7 +2524,6 @@ export default function App() {
                   </div>
                 )}
               </div>
-
               <div className="bg-[#ffffff] rounded-xl border border-[#e6dfd5] p-4 sm:p-5 shadow-2xs space-y-3">
                 <div className="flex justify-between items-center border-b border-[#e6dfd5] pb-2.5">
                   <div className="flex items-center gap-2">
@@ -2784,7 +2532,6 @@ export default function App() {
                   </div>
                   <span className="text-[10px] font-semibold bg-[#f2ede6] text-[#4a4036] px-2.5 py-0.5 rounded-full border border-[#dcd2c4]">{makeupStaffList.length} nhân sự</span>
                 </div>
-
                 {makeupStaffList.length === 0 ? (
                   <p className="text-xs text-[#a89f91] italic py-4 text-center">Chưa có nhân sự nào trong bộ phận này.</p>
                 ) : (
@@ -2800,7 +2547,6 @@ export default function App() {
                           <span className="text-[10px] font-semibold bg-[#ffffff] text-[#4a4036] px-2 py-0.5 rounded-md mt-1 inline-block border border-[#dcd2c4]">{st.role}</span>
                           {st.phone && <p className="text-[11px] text-[#635950] mt-1">SĐT: {st.phone}</p>}
                         </div>
-
                         <div className="flex items-center gap-1 shrink-0">
                           {st.phone ? (
                             <a href={`tel:${sanitizeTelHref(st.phone)}`} className="p-1.5 hover:bg-[#e6f4ea] rounded-lg text-[#137333] border border-[#ceead6] transition" title={`Gọi cho ${st.name}`}>
@@ -2818,7 +2564,6 @@ export default function App() {
                 )}
               </div>
             </div>
-
             {otherStaffList.length > 0 && (
               <div className="bg-[#ffffff] rounded-xl border border-[#e6dfd5] p-4 sm:p-5 shadow-2xs space-y-3">
                 <div className="flex justify-between items-center border-b border-[#e6dfd5] pb-2.5">
@@ -2846,7 +2591,6 @@ export default function App() {
           </div>
         )}
       </main>
-
       <button
         onClick={() => (activeTab === 'leads' ? handleOpenLeadModal(null) : handleOpenShowModal())}
         className="fixed bottom-6 right-6 z-40 bg-[#2c2621] hover:bg-[#4a4036] text-[#f9f6f0] p-3.5 rounded-2xl shadow-lg flex items-center justify-center transition-transform active:scale-95"
@@ -2854,7 +2598,6 @@ export default function App() {
       >
         <Icons.Plus className="w-5 h-5 stroke-[2.5]" />
       </button>
-
       {isLeadModalOpen && (
         <div className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs flex items-center justify-center p-3">
           <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90dvh]">
@@ -2869,7 +2612,6 @@ export default function App() {
               </div>
               <button onClick={() => setIsLeadModalOpen(false)} className="text-[#635950] hover:text-[#1c1815]"><Icons.X className="w-4 h-4" /></button>
             </div>
-
             <form onSubmit={handleSaveLead} autoComplete="off" className="ojs-scroll p-3.5 sm:p-4 space-y-2.5 overflow-y-auto flex-1 text-[11px]">
               <div className="space-y-1">
                 <label className="block text-[11px] font-bold text-[#4a4036]">Tên Khách Hàng *</label>
@@ -2882,7 +2624,6 @@ export default function App() {
                   className="w-full px-2.5 py-1.5 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#1c1815] focus:outline-none"
                 />
               </div>
-
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div className="space-y-1">
                   <label className="block text-[11px] font-bold text-[#4a4036]">Số Điện Thoại</label>
@@ -2909,7 +2650,6 @@ export default function App() {
                   </select>
                 </div>
               </div>
-
               <div className="space-y-1 relative">
                 <label className="block text-[11px] font-bold text-[#4a4036]">Ngày Dự Định Đặt Lịch (Tự thêm lịch Đợi khách)</label>
                 <div
@@ -2926,7 +2666,6 @@ export default function App() {
                   </div>
                   <span className="text-[10px] text-[#137333] bg-[#ffffff] px-2 py-0.5 rounded border border-[#dcd2c4]">Chọn lịch ▾</span>
                 </div>
-
                 {leadFormData.expectedDate && (
                   <button
                     type="button"
@@ -2936,7 +2675,6 @@ export default function App() {
                     ✕ Xóa ngày dự định
                   </button>
                 )}
-
                 {isLeadDatePickerOpen && (
                   <div className="absolute left-0 top-full mt-1.5 z-50 bg-[#ffffff] border border-[#dcd2c4] rounded-2xl shadow-2xl p-4 w-full sm:w-[340px] space-y-3">
                     <div className="flex justify-between items-center border-b border-[#e6dfd5] pb-2">
@@ -2947,31 +2685,25 @@ export default function App() {
                       </div>
                       <button type="button" onClick={() => setIsLeadDatePickerOpen(false)} className="text-xs text-[#635950] hover:text-[#1c1815]">✕ Đóng</button>
                     </div>
-
                     <div className="grid grid-cols-7 text-center text-[10px] font-semibold text-[#635950] mb-1">
                       {['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((d, i) => <span key={i}>{d}</span>)}
                     </div>
-
                     <div className="grid grid-cols-7 gap-1 text-center text-xs">
                       {(() => {
                         const firstDay = new Date(leadPickerYear, leadPickerMonth - 1, 1);
                         const numDays = new Date(leadPickerYear, leadPickerMonth, 0).getDate();
                         let startDow = firstDay.getDay() - 1;
                         if (startDow === -1) startDow = 6;
-
                         const cells = [];
                         for (let i = 0; i < startDow; i++) { cells.push(<div key={'lead-empty-' + i} />); }
-
                         for (let d = 1; d <= numDays; d++) {
                           const dateStr = `${leadPickerYear}-${String(leadPickerMonth).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
                           const isStart = leadFormData.expectedDate === dateStr;
                           const isEnd = leadFormData.expectedEndDate === dateStr;
                           const isInRange = leadFormData.expectedDate && leadFormData.expectedEndDate && dateStr > leadFormData.expectedDate && dateStr < leadFormData.expectedEndDate;
-
                           let btnStyle = "bg-[#f7f4ef] text-[#1c1815] hover:bg-[#e8dfd2]";
                           if (isStart || isEnd) btnStyle = "bg-[#2c2621] text-[#f9f6f0] font-bold shadow-xs";
                           else if (isInRange) btnStyle = "bg-[#e2dbd0] text-[#1c1815]";
-
                           cells.push(
                             <button
                               key={dateStr}
@@ -2998,7 +2730,6 @@ export default function App() {
                   </div>
                 )}
               </div>
-
               <div className="grid grid-cols-2 gap-2">
                 <div className="space-y-1">
                   <label className="block text-[11px] font-bold text-[#4a4036]">Giờ Bắt Đầu</label>
@@ -3021,7 +2752,6 @@ export default function App() {
                   />
                 </div>
               </div>
-
               <div className="space-y-1">
                 <label className="block text-[11px] font-bold text-[#4a4036]">Địa Điểm Dự Kiến</label>
                 <input
@@ -3032,7 +2762,6 @@ export default function App() {
                   className="w-full px-2.5 py-1.5 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#1c1815] focus:outline-none"
                 />
               </div>
-
               <div className="space-y-1">
                 <label className="block text-[11px] font-bold text-[#4a4036]">Lưu Ý Yêu Cầu Của Khách Hàng</label>
                 <textarea
@@ -3043,7 +2772,6 @@ export default function App() {
                   className="w-full px-2.5 py-1.5 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#1c1815] focus:outline-none"
                 />
               </div>
-
               <div className="space-y-1">
                 <label className="block text-[11px] font-bold text-[#4a4036]">Ưu Đãi / Khuyến Mãi (Nếu Có)</label>
                 <input
@@ -3054,7 +2782,6 @@ export default function App() {
                   className="w-full px-2.5 py-1.5 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#137333] focus:outline-none"
                 />
               </div>
-
               <div className="flex justify-end gap-2 pt-2.5 border-t border-[#e6dfd5]">
                 <button type="button" onClick={() => setIsLeadModalOpen(false)} className="px-3 py-1.5 border border-[#dcd2c4] rounded-lg text-[#635950]">Hủy</button>
                 <button type="submit" className="px-3.5 py-1.5 bg-[#2c2621] text-[#f9f6f0] rounded-lg font-semibold">Lưu Khách Hàng</button>
@@ -3063,7 +2790,6 @@ export default function App() {
           </div>
         </div>
       )}
-
       {isNotificationOpen && (
         <div className="fixed inset-0 z-[75] bg-[#1c1815]/55 backdrop-blur-xs flex items-center justify-center p-3">
           <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[88dvh]">
@@ -3082,7 +2808,6 @@ export default function App() {
                 <Icons.X className="w-5 h-5" />
               </button>
             </div>
-
             <div className="ojs-scroll p-3.5 space-y-2.5 overflow-y-auto flex-1 text-xs">
               {activityLogs.length === 0 ? (
                 <p className="text-center text-[#635950] italic py-8">Chưa có thông báo thao tác nào được ghi nhận.</p>
@@ -3096,7 +2821,6 @@ export default function App() {
                   };
                   const badge = badgeMap[log.actionType] || { text: log.actionType, cls: 'bg-[#f2ede6] text-[#4a4036] border-[#dcd2c4]' };
                   const canRestore = log.targetType === 'show' && log.previousData && (log.actionType === 'update' || log.actionType === 'delete');
-
                   return (
                     <div key={log.id} className="p-3 rounded-xl border border-[#e6dfd5] bg-[#f7f4ef]/50 flex items-start justify-between gap-2.5">
                       <div className="space-y-1 min-w-0 flex-1">
@@ -3107,7 +2831,6 @@ export default function App() {
                         <div className="font-bold text-[#1c1815] break-words">{log.summary}</div>
                         {log.detail && <div className="text-[11px] text-[#4a4036] break-words">{log.detail}</div>}
                       </div>
-
                       {canRestore && (
                         <button
                           type="button"
@@ -3124,7 +2847,6 @@ export default function App() {
                 })
               )}
             </div>
-
             <div className="p-3 bg-[#ffffff] border-t border-[#e6dfd5] flex justify-end shrink-0">
               <button
                 type="button"
@@ -3137,7 +2859,6 @@ export default function App() {
           </div>
         </div>
       )}
-
       {syncDeletePrompt.isOpen && (
         <div className="fixed inset-0 z-[70] bg-[#1c1815]/55 backdrop-blur-xs flex items-center justify-center p-3">
           <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[88dvh]">
@@ -3156,7 +2877,6 @@ export default function App() {
                 <Icons.X className="w-5 h-5" />
               </button>
             </div>
-
             <div className="px-4 py-2 bg-[#f7f4ef] border-b border-[#e6dfd5] flex items-center justify-between text-xs shrink-0">
               <span className="font-semibold text-[#4a4036]">
                 Đang chọn xóa: <strong className="text-rose-700">{selectedSyncDeleteCount}</strong> / {syncDeletePrompt.candidates.length} lịch
@@ -3166,7 +2886,6 @@ export default function App() {
                 <button type="button" onClick={() => toggleAllSyncCandidates(false)} className="font-semibold text-[#635950] hover:underline">Bỏ chọn tất cả</button>
               </div>
             </div>
-
             <div className="ojs-scroll p-3.5 space-y-2 overflow-y-auto flex-1 text-xs">
               {syncDeletePrompt.candidates.map((item) => (
                 <label
@@ -3195,7 +2914,6 @@ export default function App() {
                 </label>
               ))}
             </div>
-
             <div className="p-3.5 bg-[#ffffff] border-t border-[#e6dfd5] flex justify-end gap-2 shrink-0">
               <button
                 type="button"
@@ -3219,7 +2937,6 @@ export default function App() {
           </div>
         </div>
       )}
-
       {isStaffModalOpen && (
         <div className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs flex items-center justify-center p-3">
           <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-xl w-full max-w-sm overflow-hidden flex flex-col max-h-[90dvh]">
@@ -3227,7 +2944,6 @@ export default function App() {
               <h3 className="font-bold text-sm text-[#1c1815]">{editingStaff ? 'Chỉnh Sửa Thông Tin Nhân Sự' : 'Thêm Nhân Sự Mới'}</h3>
               <button onClick={() => setIsStaffModalOpen(false)} className="text-[#635950] hover:text-[#1c1815]"><Icons.X className="w-5 h-5" /></button>
             </div>
-
             <form onSubmit={handleSaveStaff} autoComplete="off" className="ojs-scroll p-4 space-y-3 overflow-y-auto flex-1 text-xs">
               <div>
                 <label className="block font-bold text-[#4a4036] mb-1">Tên Nhân Sự *</label>
@@ -3247,7 +2963,6 @@ export default function App() {
                 <label className="block font-bold text-[#4a4036] mb-1">Số Điện Thoại</label>
                 <input type="text" value={staffFormData.phone} onChange={(e) => setStaffFormData({ ...staffFormData, phone: e.target.value })} style={{ fontSize: '16px' }} className="w-full px-2.5 py-1.5 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#1c1815]" />
               </div>
-
               <div className="flex justify-end gap-2 pt-2 border-t border-[#e6dfd5]">
                 <button type="button" onClick={() => setIsStaffModalOpen(false)} className="px-3.5 py-1.5 border border-[#dcd2c4] rounded-lg text-[#635950]">Hủy</button>
                 <button type="submit" className="px-4 py-1.5 bg-[#2c2621] text-[#f9f6f0] rounded-lg font-semibold">{editingStaff ? 'Lưu Thay Đổi' : 'Thêm Nhân Sự'}</button>
@@ -3256,7 +2971,6 @@ export default function App() {
           </div>
         </div>
       )}
-
       {selectedStaffForModal && (
         <div className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs flex items-center justify-center p-3">
           <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[85dvh]">
@@ -3277,17 +2991,14 @@ export default function App() {
               </div>
               <button onClick={() => setSelectedStaffForModal(null)} className="text-[#635950] hover:text-[#1c1815] p-1"><Icons.X className="w-5 h-5" /></button>
             </div>
-
             <div className="ojs-scroll p-4 sm:p-5 space-y-3 overflow-y-auto flex-1">
               {(() => {
                 const staffShows = getStaffYearlyShows(selectedStaffForModal.name);
                 if (staffShows.length === 0) {
                   return (<div className="text-center py-8 space-y-2"><p className="text-xs text-[#635950] italic">Nhân sự này chưa có lịch chụp nào trong năm {selectedYear}.</p></div>);
                 }
-
                 const totalYearPay = staffShows.reduce((acc, curr) => acc + Number(curr.pay || 0), 0);
                 const totalPaidAmount = staffShows.filter(s => s.paid).reduce((acc, curr) => acc + Number(curr.pay || 0), 0);
-
                 return (
                   <div className="space-y-3 text-xs">
                     <div className="bg-[#f7f4ef] p-3 rounded-xl border border-[#e6dfd5] flex justify-between items-center">
@@ -3300,7 +3011,6 @@ export default function App() {
                         <span className="font-bold text-sm text-[#137333]">{formatCurrency(totalPaidAmount)}</span>
                       </div>
                     </div>
-
                     <div className="ojs-scroll space-y-2 max-h-[48dvh] overflow-y-auto pr-1">
                       {staffShows.map((item, idx) => {
                         const dateText = item.endDate && item.endDate !== item.date ? `${new Date(`${item.date}T00:00:00`).toLocaleDateString('vi-VN')} ➔ ${new Date(`${item.endDate}T00:00:00`).toLocaleDateString('vi-VN')}` : new Date(`${item.date}T00:00:00`).toLocaleDateString('vi-VN');
@@ -3314,7 +3024,6 @@ export default function App() {
                               <p className="text-[#635950] font-medium">Khách: {item.clientName}</p>
                               <p className="text-rose-700 font-bold">Lương show: {formatCurrency(item.pay)}</p>
                             </div>
-
                             <div className="flex items-center gap-2 self-end sm:self-auto bg-[#ffffff] px-3 py-1.5 rounded-lg border border-[#dcd2c4]">
                               <input type="checkbox" id={`paid-chk-${item.id}-${item.memberId}`} checked={!!item.paid} onChange={() => handleToggleStaffPaid(item.id, item.memberId, item.paid)} className="w-4 h-4 rounded accent-[#137333] cursor-pointer" />
                               <label htmlFor={`paid-chk-${item.id}-${item.memberId}`} className="cursor-pointer font-semibold text-[11px] select-none text-[#1c1815]">{item.paid ? <span className="text-[#137333]">Đã trả lương</span> : <span className="text-[#635950]">Chưa trả lương</span>}</label>
@@ -3327,14 +3036,12 @@ export default function App() {
                 );
               })()}
             </div>
-
             <div className="p-3 sm:px-5 border-t border-[#e6dfd5] bg-[#ffffff] flex justify-end shrink-0">
               <button onClick={() => setSelectedStaffForModal(null)} className="px-4 py-1.5 bg-[#2c2621] text-[#f9f6f0] rounded-xl text-xs font-semibold hover:bg-[#4a4036]">Đóng</button>
             </div>
           </div>
         </div>
       )}
-
       {isShowModalOpen && (
         <div className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs flex items-center justify-center p-3">
           <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90dvh]">
@@ -3355,7 +3062,6 @@ export default function App() {
               </div>
               <button onClick={() => { setIsShowModalOpen(false); setConvertingLead(null); }} className="text-[#635950] hover:text-[#1c1815]"><Icons.X className="w-4 h-4" /></button>
             </div>
-
             <form onSubmit={handleSaveShow} autoComplete="off" className="ojs-scroll p-3.5 sm:p-4 space-y-2.5 overflow-y-auto flex-1 text-[11px]">
               <div className="space-y-2.5">
                 <div className="space-y-1">
@@ -3365,21 +3071,18 @@ export default function App() {
                     {PACKAGES.map((pkg) => (<option key={pkg} value={pkg} className="bg-[#ffffff] text-[#1c1815]">{pkg}</option>))}
                   </select>
                 </div>
-
                 <div className="space-y-1">
                   <label className="block text-[11px] font-bold text-[#4a4036]">
                     {showFormData.packageType === 'Ngày nghỉ' ? 'Tiêu đề / Tên lịch nghỉ *' : 'Tên Khách Hàng *'}
                   </label>
                   <input type="text" required value={showFormData.clientName} onChange={(e) => setShowFormData({ ...showFormData, clientName: e.target.value })} style={{ fontSize: '16px' }} className="w-full px-2.5 py-1 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#1c1815] focus:outline-none" />
                 </div>
-
                 {showFormData.packageType !== 'Ngày nghỉ' && (
                   <div className="space-y-1">
                     <label className="block text-[11px] font-bold text-[#4a4036]">Số Điện Thoại</label>
                     <input type="text" value={showFormData.clientPhone} onChange={(e) => setShowFormData({ ...showFormData, clientPhone: e.target.value })} style={{ fontSize: '16px' }} className="w-full px-2.5 py-1 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#1c1815] focus:outline-none" />
                   </div>
                 )}
-
                 <div className="space-y-1 relative">
                   <label className="block text-[11px] font-bold text-[#4a4036]">Khoảng Ngày Lịch (Từ ngày ➔ Đến ngày) *</label>
                   <div onClick={() => setIsDateRangePickerOpen(!isDateRangePickerOpen)} className="w-full px-3 py-2 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#1c1815] flex items-center justify-between cursor-pointer hover:border-[#137333] transition">
@@ -3393,7 +3096,6 @@ export default function App() {
                     </div>
                     <span className="text-[10px] text-[#137333] bg-[#ffffff] px-2 py-0.5 rounded border border-[#dcd2c4]">Chọn lịch ▾</span>
                   </div>
-
                   {isDateRangePickerOpen && (
                     <div className="absolute left-0 top-full mt-1.5 z-50 bg-[#ffffff] border border-[#dcd2c4] rounded-2xl shadow-2xl p-4 w-full sm:w-[340px] space-y-3">
                       <div className="flex justify-between items-center border-b border-[#e6dfd5] pb-2">
@@ -3404,31 +3106,25 @@ export default function App() {
                         </div>
                         <button type="button" onClick={() => setIsDateRangePickerOpen(false)} className="text-xs text-[#635950] hover:text-[#1c1815]">✕ Đóng</button>
                       </div>
-
                       <div className="grid grid-cols-7 text-center text-[10px] font-semibold text-[#635950] mb-1">
                         {['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((d, i) => <span key={i}>{d}</span>)}
                       </div>
-
                       <div className="grid grid-cols-7 gap-1 text-center text-xs">
                         {(() => {
                           const firstDay = new Date(pickerYear, pickerMonth - 1, 1);
                           const numDays = new Date(pickerYear, pickerMonth, 0).getDate();
                           let startDow = firstDay.getDay() - 1;
                           if (startDow === -1) startDow = 6;
-
                           const cells = [];
                           for (let i = 0; i < startDow; i++) { cells.push(<div key={'empty-' + i} />); }
-
                           for (let d = 1; d <= numDays; d++) {
                             const dateStr = `${pickerYear}-${String(pickerMonth).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
                             const isStart = showFormData.date === dateStr;
                             const isEnd = showFormData.endDate === dateStr;
                             const isInRange = showFormData.date && showFormData.endDate && dateStr > showFormData.date && dateStr < showFormData.endDate;
-
                             let btnStyle = "bg-[#f7f4ef] text-[#1c1815] hover:bg-[#e8dfd2]";
                             if (isStart || isEnd) btnStyle = "bg-[#2c2621] text-[#f9f6f0] font-bold shadow-xs";
                             else if (isInRange) btnStyle = "bg-[#e2dbd0] text-[#1c1815]";
-
                             cells.push(
                               <button key={dateStr} type="button" onClick={() => {
                                 if (!showFormData.date || (showFormData.date && showFormData.endDate && showFormData.endDate !== showFormData.date)) {
@@ -3448,7 +3144,6 @@ export default function App() {
                     </div>
                   )}
                 </div>
-
                 {showFormData.packageType !== 'Ngày nghỉ' && (
                   <div className="grid grid-cols-2 gap-2">
                     <div className="space-y-1">
@@ -3462,19 +3157,16 @@ export default function App() {
                   </div>
                 )}
               </div>
-
               {showFormData.packageType !== 'Ngày nghỉ' && (
                 <div className="space-y-1">
                   <label className="block text-[11px] font-bold text-[#4a4036]">Địa Điểm</label>
                   <input type="text" value={showFormData.location} onChange={(e) => setShowFormData({ ...showFormData, location: e.target.value })} style={{ fontSize: '16px' }} className="w-full px-2.5 py-1 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#1c1815] focus:outline-none" />
                 </div>
               )}
-
               <div className="space-y-1">
                 <label className="block text-[11px] font-bold text-[#4a4036]">Ghi Chú</label>
                 <textarea rows={2} value={showFormData.notes} onChange={(e) => setShowFormData({ ...showFormData, notes: e.target.value })} style={{ fontSize: '16px' }} className="w-full px-2.5 py-1 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#1c1815] focus:outline-none" />
               </div>
-
               {!isNonCommercialPackage(showFormData.packageType) && (
                 <>
                   <div className="space-y-2 border-t border-[#e6dfd5] pt-2.5">
@@ -3482,7 +3174,6 @@ export default function App() {
                       <span className="font-bold text-[10px] text-[#635950] uppercase tracking-wider">Phân công Ekip & Tiền công</span>
                       <button type="button" onClick={() => { const currentCrew = showFormData.assignedStaff.crewList || []; setShowFormData({ ...showFormData, assignedStaff: { crewList: [...currentCrew, { id: 'c-' + Date.now(), name: '', role: showFormData.packageType === 'Makeup' ? 'Makeup' : 'Photo', pay: 0, paid: false, note: '' }] } }); }} className="text-[10px] font-bold text-[#1c1815] bg-[#f2ede6] border border-[#dcd2c4] px-2 py-0.5 rounded">+ Thêm Nhân Sự</button>
                     </div>
-
                     <div className="space-y-1.5">
                       {(showFormData.assignedStaff.crewList || []).map((member, idx) => (
                         <div key={member.id || idx} className="bg-[#f7f4ef]/60 p-2 rounded-lg border border-[#e6dfd5] flex flex-col gap-1.5">
@@ -3490,17 +3181,15 @@ export default function App() {
                             <select value={member.role} onChange={(e) => { const updated = [...showFormData.assignedStaff.crewList]; updated[idx].role = e.target.value; setShowFormData({ ...showFormData, assignedStaff: { crewList: updated } }); }} style={{ fontSize: '16px' }} className="w-full px-2 py-1 bg-[#ffffff] border border-[#dcd2c4] rounded font-semibold text-[#1c1815]">
                               <option value="Photo">Photo</option><option value="Video">Video</option><option value="Makeup">Makeup</option><option value="Làm tóc">Làm tóc</option><option value="Freelance">Freelance</option>
                             </select>
-                            <select value={member.name} onChange={(e) => { const updated = [...showFormData.assignedStaff.crewList]; updated[idx].name = e.target.value; setShowFormData({ ...showFormData, assignedStaff: { crewList: updated } }); }} style={{ fontSize: '16px' }} className="w-full px-2 py-1 bg-[#ffffff] border border-[#dcd2c4] rounded font-semibold text-[#1c1815]">
+                            <select value=<span className="ojs-crew-name">{member.name}</span> onChange={(e) => { const updated = [...showFormData.assignedStaff.crewList]; updated[idx].name = e.target.value; setShowFormData({ ...showFormData, assignedStaff: { crewList: updated } }); }} style={{ fontSize: '16px' }} className="w-full px-2 py-1 bg-[#ffffff] border border-[#dcd2c4] rounded font-semibold text-[#1c1815]">
                               <option value="">-- Chọn Nhân Sự --</option>
                               {staffList.map((st) => (<option key={st.id} value={st.name}>{st.name} ({st.role})</option>))}
                             </select>
                           </div>
-
                           <div className="flex items-center gap-1.5">
                             <input type="number" value={member.pay || ''} onChange={(e) => { const updated = [...showFormData.assignedStaff.crewList]; updated[idx].pay = Number(e.target.value); setShowFormData({ ...showFormData, assignedStaff: { crewList: updated } }); }} style={{ fontSize: '16px' }} className="flex-1 px-2.5 py-1 bg-[#ffffff] border border-[#dcd2c4] rounded font-bold text-rose-700" />
                             <button type="button" onClick={() => { const updated = showFormData.assignedStaff.crewList.filter((_, i) => i !== idx); setShowFormData({ ...showFormData, assignedStaff: { crewList: updated } }); }} className="text-[#635950] hover:text-rose-700 p-1 bg-[#ffffff] border border-[#dcd2c4] rounded"><Icons.X className="w-3.5 h-3.5" /></button>
                           </div>
-
                           <input
                             type="text"
                             value={member.note || ''}
@@ -3516,7 +3205,6 @@ export default function App() {
                       ))}
                     </div>
                   </div>
-
                   <div className="space-y-1.5 border-t border-[#e6dfd5] pt-2.5">
                     <span className="font-bold text-[10px] text-[#137333] uppercase tracking-wider block">Khoản Thu Khác</span>
                     <div className="space-y-1">
@@ -3536,7 +3224,6 @@ export default function App() {
                       <button type="button" onClick={handleAddRevenue} className="shrink-0 px-2.5 py-1 bg-[#137333] text-white font-semibold rounded">+ Thêm</button>
                     </div>
                   </div>
-
                   <div className="space-y-1.5 border-t border-[#e6dfd5] pt-2.5">
                     <span className="font-bold text-[10px] text-[#635950] uppercase tracking-wider block">Chi Phí Khác</span>
                     <div className="space-y-1">
@@ -3553,7 +3240,6 @@ export default function App() {
                       <button type="button" onClick={handleAddExpense} className="shrink-0 px-2.5 py-1 bg-[#2c2621] text-[#f9f6f0] font-semibold rounded">+ Thêm</button>
                     </div>
                   </div>
-
                   <div className="space-y-2 border-t border-[#e6dfd5] pt-2.5">
                     <div className="space-y-1">
                       <label className="block text-[11px] font-bold text-[#4a4036]">Giá Hợp Đồng (VNĐ)</label>
@@ -3572,7 +3258,6 @@ export default function App() {
                   </div>
                 </>
               )}
-
               <div className="flex justify-end gap-2 pt-2.5 border-t border-[#e6dfd5]">
                 <button type="button" onClick={() => { setIsShowModalOpen(false); setConvertingLead(null); setActiveTab(modalOriginTab); }} className="px-3 py-1 border border-[#dcd2c4] rounded text-[#635950]">Hủy</button>
                 <button type="submit" className="px-3 py-1 bg-[#2c2621] text-[#f9f6f0] rounded font-semibold">Lưu Lịch</button>
@@ -3581,7 +3266,6 @@ export default function App() {
           </div>
         </div>
       )}
-
       {selectedCalendarDay && !confirmationModal.isOpen && (
         <div
           onClick={() => setOpenStatusMenuShowId(null)}
@@ -3601,7 +3285,6 @@ export default function App() {
               </div>
               <button onClick={() => setSelectedCalendarDay(null)} className="text-[#635950] hover:text-[#1c1815]"><Icons.X className="w-5 h-5" /></button>
             </div>
-
             <div className="ojs-scroll p-4 sm:p-5 space-y-3.5 overflow-y-auto flex-1">
               {visibleDetailShows.length === 0 ? (
                 <div className="text-center py-6 space-y-3">
@@ -3627,7 +3310,6 @@ export default function App() {
                   const isPaidStatus = currentStatus === 'Đã thanh toán';
                   const isStatusMenuOpen = openStatusMenuShowId === show.id;
                   const timeText = formatTimeRange(show.startTime, show.endTime);
-
                   return (
                     <div key={show.id} className="bg-[#f7f4ef]/50 p-3.5 rounded-xl border border-[#e6dfd5] space-y-3">
                       <div className="flex justify-between items-start gap-2 border-b border-[#e6dfd5] pb-2">
@@ -3646,7 +3328,6 @@ export default function App() {
                                   <span>{currentStatus}</span>
                                   <span className="text-[9px] opacity-80">▾</span>
                                 </button>
-
                                 {isStatusMenuOpen && (
                                   <div className="absolute left-0 top-full mt-1.5 z-30 w-44 bg-[#ffffff] rounded-xl border border-[#dcd2c4] shadow-xl p-1 space-y-1">
                                     {PAYMENT_STATUSES.map((stOption) => {
@@ -3705,7 +3386,6 @@ export default function App() {
                           <button onClick={() => handleDeleteShow(show.id, selectedCalendarDay.dateStr)} className="text-rose-700 hover:text-rose-800 p-1 bg-[#ffffff] border border-rose-200 rounded-md"><Icons.Trash2 className="w-3.5 h-3.5" /></button>
                         </div>
                       </div>
-
                       {!isOff && (timeText || show.location) && (
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                           {timeText && (
@@ -3718,7 +3398,6 @@ export default function App() {
                           )}
                         </div>
                       )}
-
                       {!isNonComm && (
                         <div className="space-y-2 text-xs">
                           <div className="bg-[#ffffff] p-2.5 rounded-lg border border-[#e6dfd5] space-y-1.5">
@@ -3768,7 +3447,6 @@ export default function App() {
                               {getNormalizeCrewList(show.assignedStaff).length === 0 && (<span className="text-[#a89f91] italic">Chưa phân công ekip</span>)}
                             </div>
                           </div>
-
                           <div className="bg-[#ffffff] p-2.5 rounded-lg border border-[#e6dfd5] space-y-1.5">
                             <div className="flex justify-between items-center"><span className="text-[#635950] font-medium">Giá hợp đồng:</span><span className="font-semibold text-[#1c1815]">{formatCurrency(contractAmt)}</span></div>
                             {otherRevenuesSum > 0 && (
@@ -3786,14 +3464,12 @@ export default function App() {
                           </div>
                         </div>
                       )}
-
                       {show.notes && (
                         <div className="bg-[#ffffff] p-2.5 rounded-lg text-xs text-[#4a4036] space-y-0.5 border border-[#e6dfd5]">
                           <span className="font-bold block text-[11px] text-[#635950]">📝 Ghi chú:</span>
                           <p className="leading-relaxed whitespace-pre-wrap">{show.notes}</p>
                         </div>
                       )}
-
                       {!isOff && (
                         <div className="flex flex-col sm:flex-row gap-2 pt-1 border-t border-[#e6dfd5]">
                           <button onClick={() => setConfirmationModal({ isOpen: true, type: 'client', show })} className="flex-1 bg-[#2c2621] text-[#f9f6f0] hover:bg-[#4a4036] px-3 py-1.5 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 transition">
@@ -3811,7 +3487,6 @@ export default function App() {
                 })
               )}
             </div>
-
             <div className="p-3 sm:px-5 flex justify-between items-center border-t border-[#e6dfd5] bg-[#ffffff] shrink-0">
               <button onClick={() => { const dateStr = selectedCalendarDay.dateStr; setSelectedCalendarDay(null); handleOpenShowModal(null, dateStr); }} className="bg-[#2c2621] text-[#f9f6f0] px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5">
                 <Icons.Plus className="w-4 h-4 text-[#dcd2c4]" /> Thêm Lịch Mới
@@ -3821,7 +3496,6 @@ export default function App() {
           </div>
         </div>
       )}
-
       {confirmationModal.isOpen && confirmationModal.show && (() => {
         const brandTitle = getBrandName(confirmationModal.show.packageType);
         const contractAmt = Number(confirmationModal.show.totalAmount || 0);
@@ -3832,7 +3506,6 @@ export default function App() {
         const remainingAmt = totalRevenueAmt - depositAmt;
         const modalTimeText = formatTimeRange(confirmationModal.show.startTime, confirmationModal.show.endTime);
         const modalLocationText = (confirmationModal.show.location || '').trim();
-
         return (
           <div className="fixed inset-0 z-[60] bg-[#1c1815]/75 backdrop-blur-md flex items-center justify-center p-3">
             <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[90dvh]">
@@ -3842,7 +3515,6 @@ export default function App() {
                 </span>
                 <button onClick={() => setConfirmationModal({ isOpen: false, type: 'client', show: null })} className="text-[#635950] hover:text-[#1c1815] p-1"><Icons.X className="w-5 h-5" /></button>
               </div>
-
               <div className="ojs-scroll p-5 bg-[#ffffff] space-y-4 overflow-y-auto flex-1 text-[#1c1815]">
                 <div className="text-center border-b border-[#e6dfd5] pb-3 space-y-1">
                   <span className="font-bold text-sm tracking-tight text-[#1c1815] uppercase">{brandTitle}</span>
@@ -3850,7 +3522,6 @@ export default function App() {
                     {confirmationModal.type === 'client' ? 'XÁC NHẬN THÔNG TIN LỊCH HẸN & DỊCH VỤ' : 'THÔNG TIN PHÂN CÔNG LỊCH EKIP'}
                   </p>
                 </div>
-
                 {confirmationModal.type === 'client' && (
                   <div className="space-y-3 text-xs">
                     <div className="bg-[#f7f4ef] p-3 rounded-xl border border-[#e6dfd5] space-y-1.5">
@@ -3860,7 +3531,6 @@ export default function App() {
                       )}
                       <div className="flex justify-between"><span className="text-[#635950]">Gói dịch vụ:</span><span className="font-bold bg-[#ffffff] text-[#1c1815] border border-[#dcd2c4] px-2 py-0.5 rounded text-[10px]">{confirmationModal.show.packageType}</span></div>
                     </div>
-
                     <div className="space-y-1.5 bg-[#f7f4ef] p-3 rounded-xl border border-[#e6dfd5]">
                       <div className="flex justify-between">
                         <span className="text-[#635950]">📅 Thời gian:</span>
@@ -3877,7 +3547,6 @@ export default function App() {
                         <div className="flex justify-between"><span className="text-[#635950]">📍 Địa điểm:</span><strong className="text-[#1c1815] text-right truncate max-w-[200px]">{modalLocationText}</strong></div>
                       )}
                     </div>
-
                     {!isNonCommercialPackage(confirmationModal.show.packageType) && (
                       <div className="bg-[#f7f4ef] p-3.5 rounded-xl border border-[#e6dfd5] space-y-1.5">
                         <div className="flex justify-between text-[#4a4036]"><span>Giá hợp đồng:</span><strong className="text-[#1c1815]">{formatCurrency(contractAmt)}</strong></div>
@@ -3904,7 +3573,6 @@ export default function App() {
                         </div>
                       </div>
                     )}
-
                     {confirmationModal.show.notes && (
                       <div className="bg-[#f7f4ef] p-3 rounded-xl border border-[#e6dfd5] space-y-1">
                         <span className="font-bold text-[11px] text-[#635950] uppercase tracking-wider block">📝 Ghi chú:</span>
@@ -3913,7 +3581,6 @@ export default function App() {
                     )}
                   </div>
                 )}
-
                 {confirmationModal.type === 'staff' && (
                   <div className="space-y-3 text-xs">
                     <div className="bg-[#f7f4ef] p-3 rounded-xl border border-[#e6dfd5] space-y-1.5">
@@ -3923,7 +3590,6 @@ export default function App() {
                         <div className="flex justify-between"><span className="text-[#635950]">📞 SĐT Khách:</span><strong className="text-[#4a4036]">{confirmationModal.show.clientPhone}</strong></div>
                       )}
                     </div>
-
                     <div className="space-y-1.5 bg-[#f7f4ef] p-3 rounded-xl border border-[#e6dfd5]">
                       <div className="flex justify-between">
                         <span className="text-[#635950]">📅 Thời gian:</span>
@@ -3940,7 +3606,6 @@ export default function App() {
                         <div className="flex justify-between"><span className="text-[#635950]">📍 Địa điểm:</span><strong className="text-[#1c1815]">{modalLocationText}</strong></div>
                       )}
                     </div>
-
                     <div className="space-y-1.5 bg-[#f7f4ef] p-3 rounded-xl border border-[#e6dfd5]">
                       <span className="font-bold text-[11px] text-[#635950] uppercase tracking-wider block">Phân công Nhân sự Ekip:</span>
                       {getNormalizeCrewList(confirmationModal.show.assignedStaff).map((c, i) => (
@@ -3955,7 +3620,6 @@ export default function App() {
                         </div>
                       ))}
                     </div>
-
                     {confirmationModal.show.notes && (
                       <div className="bg-[#f7f4ef] p-3 rounded-xl border border-[#e6dfd5] space-y-1">
                         <span className="font-bold text-[11px] text-[#635950] uppercase tracking-wider block">📝 Ghi chú Ekip:</span>
@@ -3965,7 +3629,6 @@ export default function App() {
                   </div>
                 )}
               </div>
-
               <div className="p-3 bg-[#ffffff] border-t border-[#e6dfd5] flex justify-between gap-2 shrink-0">
                 <button onClick={() => {
                   const show = confirmationModal.show;
@@ -3976,11 +3639,9 @@ export default function App() {
                   const locationStrText = (show.location || '').trim();
                   const phoneStrText = (show.clientPhone || '').trim();
                   const notesStrText = (show.notes || '').trim();
-
                   const dateStrText = show.endDate && show.endDate !== show.date
                     ? `${new Date(`${show.date}T00:00:00`).toLocaleDateString('vi-VN')} đến ${new Date(`${show.endDate}T00:00:00`).toLocaleDateString('vi-VN')}`
                     : new Date(`${show.date}T00:00:00`).toLocaleDateString('vi-VN');
-
                   let text = '';
                   if (confirmationModal.type === 'client') {
                     text = `[${msgBrandHeader}] XÁC NHẬN LỊCH HẸN & DỊCH VỤ\n` +
@@ -3991,7 +3652,6 @@ export default function App() {
                            `- Ngày: ${dateStrText}\n` +
                            (timeStrText ? `- Khung giờ: ${timeStrText}\n` : '') +
                            (locationStrText ? `- Địa điểm: ${locationStrText}\n` : '');
-
                     if (!isNonCommercialPackage(show.packageType)) {
                       text += `- Giá hợp đồng: ${formatCurrency(contractAmt)}\n`;
                       if (otherRevenuesList.length > 0) {
@@ -4003,7 +3663,6 @@ export default function App() {
                       text += `- Đã đặt cọc: ${formatCurrency(depositAmt)}\n` +
                               `- Còn lại cần thanh toán: ${formatCurrency(remainingAmt)}\n`;
                     }
-
                     if (notesStrText) {
                       text += `- Ghi chú: ${notesStrText}\n`;
                     }
@@ -4019,7 +3678,6 @@ export default function App() {
                         return baseLine;
                       })
                       .join('\n');
-
                     text = `[${msgBrandHeader}] LỊCH PHÂN CÔNG EKIP\n` +
                            `----------------------------------------\n` +
                            `- Gói / Show: ${show.packageType}\n` +
@@ -4032,7 +3690,6 @@ export default function App() {
                            `----------------------------------------\n` +
                            `Mọi người chú ý thời gian chuẩn bị nhé!`;
                   }
-
                   if (navigator.clipboard && navigator.clipboard.writeText) {
                     navigator.clipboard.writeText(text).then(() => alert('Đã sao chép đầy đủ nội dung tin nhắn vào bộ nhớ tạm!'));
                   }
