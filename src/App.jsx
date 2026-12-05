@@ -2132,6 +2132,16 @@ export default function App() {
      .ojs-dark button svg {
        color: currentColor;
      }
+             .ojs-dark .truncate,
+     .ojs-dark .truncate span,
+     .ojs-dark .font-bold.text-\[\#1c1815\],
+     .ojs-dark .font-bold.text-\[\#1c1815\] * {
+       color: #f4efe8 !important;
+     }
+     .ojs-dark .bg-\[\#2c2621\] svg,
+     .ojs-dark .bg-\[\#2c2621\] span {
+       color: #181512 !important;
+     }
      .ojs-dark input,
         .ojs-dark select,
         .ojs-dark textarea {
