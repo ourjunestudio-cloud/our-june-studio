@@ -2433,41 +2433,43 @@ export default function App() {
 
         {activeTab === 'leads' && (
           <div className="space-y-3">
-            <div className="bg-[#ffffff] p-3 rounded-xl border border-[#e6dfd5] shadow-2xs flex items-center justify-between">
-              <span className="text-[11px] font-semibold text-[#635950] uppercase tracking-wider">Đang Tư Vấn</span>
-              <span className="text-xl sm:text-2xl font-bold text-[#1c1815]">{leadSummaryStats.consultingCount}</span>
-            </div>
-
-            <div className="bg-[#ffffff] p-3 rounded-xl border border-[#e6dfd5] flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-2">
-              <div className="relative flex-1 max-w-md">
-                <Icons.Search className="w-4 h-4 absolute left-3 top-2.5 text-[#635950]" />
-                <input
-                  type="text"
-                  placeholder="Tìm tên khách, SĐT, gói quan tâm, lưu ý, ưu đãi..."
-                  value={leadSearchTerm}
-                  onChange={(e) => setLeadSearchTerm(e.target.value)}
-                  style={{ fontSize: '16px' }}
-                  className="w-full pl-9 pr-3 py-1.5 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg text-xs font-medium focus:outline-none text-[#1c1815]"
-                />
+            <div className="bg-[#ffffff] p-3 rounded-xl border border-[#e6dfd5] shadow-2xs flex flex-col gap-2.5">
+              <div className="flex items-center gap-2 text-xs">
+                <span className="font-semibold text-[#635950] uppercase tracking-wider">Đang tư vấn:</span>
+                <span className="text-sm font-bold text-[#1c1815]">{leadSummaryStats.consultingCount}</span>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  disabled={isAuditingWaitingLeads}
-                  onClick={handleAuditWaitingShowsToLeads}
-                  className="bg-[#f7f4ef] hover:bg-[#e8dfd2] text-[#1c1815] border border-[#dcd2c4] px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition disabled:opacity-50"
-                  title="Quét toàn bộ lịch Đợi khách trên tab Lịch và nhập vào tab Khách Hàng"
-                >
-                  <span>{isAuditingWaitingLeads ? 'Đang rà soát...' : '↻ Rà soát & Nhập Đợi khách'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleOpenLeadModal(null)}
-                  className="bg-[#2c2621] hover:bg-[#4a4036] text-[#f9f6f0] px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition"
-                >
-                  <Icons.Plus className="w-4 h-4 text-[#dcd2c4]" /> Thêm Khách Tư Vấn
-                </button>
+              <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-2">
+                <div className="relative flex-1 max-w-md">
+                  <Icons.Search className="w-4 h-4 absolute left-3 top-2.5 text-[#635950]" />
+                  <input
+                    type="text"
+                    placeholder="Tìm tên khách, SĐT, gói quan tâm, lưu ý, ưu đãi..."
+                    value={leadSearchTerm}
+                    onChange={(e) => setLeadSearchTerm(e.target.value)}
+                    style={{ fontSize: '16px' }}
+                    className="w-full pl-9 pr-3 py-1.5 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg text-xs font-medium focus:outline-none text-[#1c1815]"
+                  />
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    disabled={isAuditingWaitingLeads}
+                    onClick={handleAuditWaitingShowsToLeads}
+                    className="bg-[#f7f4ef] hover:bg-[#e8dfd2] text-[#1c1815] border border-[#dcd2c4] px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition disabled:opacity-50"
+                    title="Quét toàn bộ lịch Đợi khách trên tab Lịch và nhập vào tab Khách Hàng"
+                  >
+                    <span>{isAuditingWaitingLeads ? 'Đang rà soát...' : '↻ Rà soát & Nhập Đợi khách'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenLeadModal(null)}
+                    className="bg-[#2c2621] hover:bg-[#4a4036] text-[#f9f6f0] px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition"
+                  >
+                    <Icons.Plus className="w-4 h-4 text-[#dcd2c4]" /> Thêm Khách Tư Vấn
+                  </button>
+                </div>
               </div>
             </div>
 
