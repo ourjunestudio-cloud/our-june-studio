@@ -1268,59 +1268,76 @@ return () => {
   const handleSaveLead = async (e) => {
     e.preventDefault();
     if (!leadFormData.clientName.trim()) return;
+    const formattedTimeRange = formatTimeRange(leadFormData.expectedStartTime, leadFormData.expectedEndTime);
+    const normalizedLead = {
+      clientName: leadFormData.clientName.trim(),
+      clientPhone: (leadFormData.clientPhone || "").trim(),
+      interestedPackage: leadFormData.interestedPackage || "",
+      expectedDate: (leadFormData.expectedDate || "").trim(),
+      expectedEndDate: (leadFormData.expectedEndDate || leadFormData.expectedDate || "").trim(),
+      expectedTime: formattedTimeRange,
+      expectedLocation: (leadFormData.expectedLocation || "").trim(),
+      requirementsNote: (leadFormData.requirementsNote || "").trim(),
+      promoOffer: (leadFormData.promoOffer || "").trim(),
+      status: leadFormData.status || "Đang tư vấn",
+      waitingShowId: editingLead?.waitingShowId || leadFormData.waitingShowId || null,
+      createdAt: editingLead?.createdAt || Date.now(),
+      updatedAt: Date.now()
+    };
+    const prevLeads = leads;
+    const prevEditingLead = editingLead;
+    const optimisticId = editingLead ? editingLead.id : ("temp-lead-" + Date.now());
+    setLeads((prev) => {
+      const next = editingLead
+        ? prev.map((item) => item.id === editingLead.id ? { ...item, ...normalizedLead, id: editingLead.id } : item)
+        : [{ ...normalizedLead, id: optimisticId }, ...prev];
+      return [...next].sort(compareLeadsByExpectedShootTime);
+    });
+    setIsLeadModalOpen(false);
+    setEditingLead(null);
+    setLeadSearchTerm("");
+    setActiveTab("leads");
+
     try {
-      const formattedTimeRange = formatTimeRange(leadFormData.expectedStartTime, leadFormData.expectedEndTime);
-      const normalizedLead = {
-        clientName: leadFormData.clientName.trim(),
-        clientPhone: (leadFormData.clientPhone || '').trim(),
-        interestedPackage: leadFormData.interestedPackage || '',
-        expectedDate: (leadFormData.expectedDate || '').trim(),
-        expectedEndDate: (leadFormData.expectedEndDate || leadFormData.expectedDate || '').trim(),
-        expectedTime: formattedTimeRange,
-        expectedLocation: (leadFormData.expectedLocation || '').trim(),
-        requirementsNote: (leadFormData.requirementsNote || '').trim(),
-        promoOffer: (leadFormData.promoOffer || '').trim(),
-        status: leadFormData.status || 'Đang tư vấn',
-        waitingShowId: editingLead?.waitingShowId || leadFormData.waitingShowId || null,
-        createdAt: editingLead?.createdAt || Date.now(),
-        updatedAt: Date.now()
-      };
-      let savedLeadId = editingLead ? editingLead.id : null;
-      if (editingLead) {
-        await updateDoc(doc(db, "leads", editingLead.id), normalizedLead);
+      let savedLeadId = prevEditingLead ? prevEditingLead.id : null;
+      if (prevEditingLead) {
+        await updateDoc(doc(db, "leads", prevEditingLead.id), normalizedLead);
       } else {
         const docRef = await addDoc(collection(db, "leads"), normalizedLead);
         savedLeadId = docRef.id;
       }
-      const googleToken = await getVerifiedAccessToken(false);
-      const { waitingShowId: nextWaitingId, gCalSynced } = await upsertWaitingShowForLead(
-        normalizedLead,
-        normalizedLead.waitingShowId,
-        googleToken
-      );
-      if (nextWaitingId !== normalizedLead.waitingShowId && savedLeadId) {
-        await updateDoc(doc(db, "leads", savedLeadId), { waitingShowId: nextWaitingId });
-      }
-      await writeActivityLog({
-        actionType: editingLead ? 'update' : 'create',
-        targetType: 'lead',
-        targetId: savedLeadId,
-        summary: editingLead
-          ? `Cập nhật khách tư vấn: ${normalizedLead.clientName}`
-          : `Thêm khách tư vấn: ${normalizedLead.clientName}`,
-        detail: normalizedLead.expectedDate
-          ? `Dự kiến: ${normalizedLead.expectedDate} · Đã thêm lịch Đợi khách`
-          : `Gói quan tâm: ${normalizedLead.interestedPackage || ''}`
+      Promise.resolve().then(async () => {
+        try {
+          const googleToken = await getVerifiedAccessToken(false);
+          const { waitingShowId: nextWaitingId, gCalSynced } = await upsertWaitingShowForLead(
+            normalizedLead,
+            normalizedLead.waitingShowId,
+            googleToken
+          );
+          if (nextWaitingId !== normalizedLead.waitingShowId && savedLeadId) {
+            await updateDoc(doc(db, "leads", savedLeadId), { waitingShowId: nextWaitingId });
+          }
+          await writeActivityLog({
+            actionType: prevEditingLead ? "update" : "create",
+            targetType: "lead",
+            targetId: savedLeadId,
+            summary: prevEditingLead
+              ? `Cập nhật khách tư vấn: ${normalizedLead.clientName}`
+              : `Thêm khách tư vấn: ${normalizedLead.clientName}`,
+            detail: normalizedLead.expectedDate
+              ? `Dự kiến: ${normalizedLead.expectedDate} · Đã thêm lịch Đợi khách`
+              : `Gói quan tâm: ${normalizedLead.interestedPackage || ""}`
+          });
+          if (normalizedLead.expectedDate && !gCalSynced) {
+            console.warn("Chưa đồng bộ Google Calendar cho lịch Đợi khách.");
+          }
+        } catch (bgErr) {
+          console.error("Lỗi đồng bộ nền khách tư vấn:", bgErr);
+        }
       });
-      if (normalizedLead.expectedDate && !gCalSynced) {
-        alert("Đã lưu khách tư vấn vào danh sách và thêm lịch Đợi khách trên web. (Chưa đồng bộ Google Calendar do phiên Google chưa kết nối/hết hạn — bấm 'Kết nối Google' hoặc 'Đồng bộ Google' ở thanh trên nếu cần).");
-      }
-      setIsLeadModalOpen(false);
-      setEditingLead(null);
-      setLeadSearchTerm('');
-      setActiveTab('leads');
     } catch (err) {
       console.error("Lỗi lưu khách hàng theo dõi:", err);
+      setLeads(prevLeads);
       alert(`Có lỗi xảy ra khi lưu thông tin khách hàng: ${err?.message || err}`);
     }
   };
@@ -1446,47 +1463,47 @@ return () => {
     const targetDate = showFormData.date;
     const isNonComm = isNonCommercialPackage(showFormData.packageType);
     let finalRevenues = [...(showFormData.revenues || [])];
-    const pendingRevTitle = (newRevenueTitle || '').trim();
+    const pendingRevTitle = (newRevenueTitle || "").trim();
     const pendingRevAmount = Number(newRevenueAmount || 0);
-    if (!isNonComm && (pendingRevTitle !== '' || pendingRevAmount > 0)) {
+    if (!isNonComm && (pendingRevTitle !== "" || pendingRevAmount > 0)) {
       finalRevenues.push({
-        id: 'rev-' + Date.now(),
-        title: pendingRevTitle || 'Khoản thu khác',
+        id: "rev-" + Date.now(),
+        title: pendingRevTitle || "Khoản thu khác",
         amount: pendingRevAmount
       });
     }
     let finalExpenses = [...(showFormData.expenses || [])];
-    const pendingExpTitle = (newExpenseTitle || '').trim();
+    const pendingExpTitle = (newExpenseTitle || "").trim();
     const pendingExpAmount = Number(newExpenseAmount || 0);
-    if (!isNonComm && (pendingExpTitle !== '' || pendingExpAmount > 0)) {
+    if (!isNonComm && (pendingExpTitle !== "" || pendingExpAmount > 0)) {
       finalExpenses.push({
-        id: 'exp-' + Date.now(),
-        title: pendingExpTitle || 'Chi phí phát sinh',
+        id: "exp-" + Date.now(),
+        title: pendingExpTitle || "Chi phí phát sinh",
         amount: pendingExpAmount
       });
     }
     const cleanedCrewList = isNonComm
       ? []
-      : getNormalizeCrewList(showFormData.assignedStaff).map(m => ({
+      : getNormalizeCrewList(showFormData.assignedStaff).map((m) => ({
           ...m,
-          note: (m.note || '').trim()
+          note: (m.note || "").trim()
         }));
     const baseContractAmt = isNonComm ? 0 : Number(showFormData.totalAmount || 0);
     const computedTotalRev = isNonComm
       ? 0
       : computeTotalRevenueFromParts(showFormData.packageType, baseContractAmt, finalRevenues);
     const rawDepositAmt = isNonComm ? 0 : Number(showFormData.depositAmount || 0);
-    const finalDepositAmt = !isNonComm && showFormData.status === 'Đã thanh toán'
+    const finalDepositAmt = !isNonComm && showFormData.status === "Đã thanh toán"
       ? Math.max(rawDepositAmt, computedTotalRev)
       : rawDepositAmt;
     const payload = {
       ...showFormData,
-      clientName: (showFormData.clientName || '').trim(),
-      clientPhone: (showFormData.clientPhone || '').trim(),
-      startTime: (showFormData.startTime || '').trim(),
-      endTime: (showFormData.endTime || '').trim(),
-      location: (showFormData.location || '').trim(),
-      notes: (showFormData.notes || '').trim(),
+      clientName: (showFormData.clientName || "").trim(),
+      clientPhone: (showFormData.clientPhone || "").trim(),
+      startTime: (showFormData.startTime || "").trim(),
+      endTime: (showFormData.endTime || "").trim(),
+      location: (showFormData.location || "").trim(),
+      notes: (showFormData.notes || "").trim(),
       totalAmount: baseContractAmt,
       depositAmount: finalDepositAmt,
       revenues: isNonComm ? [] : finalRevenues,
@@ -1499,129 +1516,133 @@ return () => {
         alert("⚠️ Phiên kết nối Google đã hết hạn. Vui lòng bấm đồng ý đăng nhập Google để hoàn tất việc lưu và đồng bộ lịch!");
         return;
       }
+      const prevShows = shows;
+      const prevEditingShow = editingShow;
+      const prevConvertingLead = convertingLead;
+      const optimisticId = prevEditingShow ? prevEditingShow.id : ("temp-show-" + Date.now());
       let updatedShows = [...shows];
-      let savedShowId = editingShow ? editingShow.id : null;
-      if (convertingLead?.waitingShowId) {
-        await removeWaitingShowById(convertingLead.waitingShowId, accessToken);
-        updatedShows = updatedShows.filter(s => s.id !== convertingLead.waitingShowId);
+      if (prevConvertingLead?.waitingShowId) {
+        updatedShows = updatedShows.filter((s) => s.id !== prevConvertingLead.waitingShowId);
       }
-      if (editingShow) {
-        const previousSnapshot = { ...editingShow };
-        delete previousSnapshot.id;
-        auditedPaidShowIdsRef.current.add(editingShow.id);
-        await deleteShowFromGoogleCalendar(editingShow, accessToken);
-        await updateDoc(doc(db, "shows", editingShow.id), payload);
-        updatedShows = updatedShows.map(s => s.id === editingShow.id ? { ...payload, id: editingShow.id } : s);
-        await writeActivityLog({
-          actionType: 'update',
-          targetType: 'show',
-          targetId: editingShow.id,
-          summary: `Sửa lịch [${payload.packageType}] - ${payload.clientName}`,
-          detail: `Ngày ${payload.date}${payload.endDate && payload.endDate !== payload.date ? ` → ${payload.endDate}` : ''} · Trạng thái: ${payload.status}`,
-          previousData: previousSnapshot
-        });
+      if (prevEditingShow) {
+        auditedPaidShowIdsRef.current.add(prevEditingShow.id);
+        updatedShows = updatedShows.map((s) => s.id === prevEditingShow.id ? { ...payload, id: prevEditingShow.id } : s);
+      } else {
+        updatedShows = [...updatedShows, { ...payload, id: optimisticId }];
+      }
+      setShows(updatedShows);
+      setNewRevenueTitle("");
+      setNewRevenueAmount("");
+      setNewExpenseTitle("");
+      setNewExpenseAmount("");
+      setConvertingLead(null);
+      setIsShowModalOpen(false);
+      if (prevEditingShow) {
+        openSingleShowDetail(prevEditingShow.id, targetDate, updatedShows);
+      }
+
+      let savedShowId = prevEditingShow ? prevEditingShow.id : null;
+      const previousSnapshot = prevEditingShow ? { ...prevEditingShow } : null;
+      if (previousSnapshot) delete previousSnapshot.id;
+
+      if (prevEditingShow) {
+        await updateDoc(doc(db, "shows", prevEditingShow.id), payload);
       } else {
         const docRef = await addDoc(collection(db, "shows"), payload);
         savedShowId = docRef.id;
         auditedPaidShowIdsRef.current.add(docRef.id);
-        updatedShows.push({ ...payload, id: docRef.id });
-        await writeActivityLog({
-          actionType: 'create',
-          targetType: 'show',
-          targetId: docRef.id,
-          summary: `Thêm lịch [${payload.packageType}] - ${payload.clientName}`,
-          detail: `Ngày ${payload.date}${payload.endDate && payload.endDate !== payload.date ? ` → ${payload.endDate}` : ''}${payload.location ? ` · ${payload.location}` : ''}`
-        });
+        setShows((curr) => curr.map((s) => s.id === optimisticId ? { ...s, id: docRef.id } : s));
+        openSingleShowDetail(docRef.id, targetDate, updatedShows.map((s) => s.id === optimisticId ? { ...s, id: docRef.id } : s));
       }
-      if (convertingLead) {
-        await updateDoc(doc(db, "leads", convertingLead.id), {
-          status: 'Đã chốt show',
-          interestedPackage: payload.packageType || convertingLead.interestedPackage || '',
-          expectedDate: payload.date || convertingLead.expectedDate || '',
-          expectedEndDate: payload.endDate || payload.date || convertingLead.expectedEndDate || '',
-          waitingShowId: null
-        });
-      }
-      const syncSuccess = await syncShowToGoogleCalendar(payload, accessToken);
-      if (!syncSuccess) {
-        alert("⚠️ Lịch đã được lưu vào web nhưng chưa thể đẩy lên Google Calendar. Vui lòng kiểm tra lại kết nối.");
-      }
-      setNewRevenueTitle('');
-      setNewRevenueAmount('');
-      setNewExpenseTitle('');
-      setNewExpenseAmount('');
-      setConvertingLead(null);
-      setIsShowModalOpen(false);
-      if (savedShowId) {
-        openSingleShowDetail(savedShowId, targetDate, updatedShows);
-      }
+
+      Promise.resolve().then(async () => {
+        try {
+          if (prevConvertingLead?.waitingShowId) {
+            await removeWaitingShowById(prevConvertingLead.waitingShowId, accessToken);
+          }
+          if (prevEditingShow) {
+            await deleteShowFromGoogleCalendar(prevEditingShow, accessToken);
+          }
+          if (prevConvertingLead) {
+            await updateDoc(doc(db, "leads", prevConvertingLead.id), {
+              status: "Đã chốt show",
+              interestedPackage: payload.packageType || prevConvertingLead.interestedPackage || "",
+              expectedDate: payload.date || prevConvertingLead.expectedDate || "",
+              expectedEndDate: payload.endDate || payload.date || prevConvertingLead.expectedEndDate || "",
+              waitingShowId: null
+            });
+          }
+          const syncSuccess = await syncShowToGoogleCalendar(payload, accessToken);
+          if (!syncSuccess) {
+            console.warn("Chưa thể đẩy lịch lên Google Calendar.");
+          }
+          await writeActivityLog({
+            actionType: prevEditingShow ? "update" : "create",
+            targetType: "show",
+            targetId: savedShowId,
+            summary: prevEditingShow
+              ? `Sửa lịch [${payload.packageType}] - ${payload.clientName}`
+              : `Thêm lịch [${payload.packageType}] - ${payload.clientName}`,
+            detail: prevEditingShow
+              ? `Ngày ${payload.date}${payload.endDate && payload.endDate !== payload.date ? ` → ${payload.endDate}` : ""} · Trạng thái: ${payload.status}`
+              : `Ngày ${payload.date}${payload.endDate && payload.endDate !== payload.date ? ` → ${payload.endDate}` : ""}${payload.location ? ` · ${payload.location}` : ""}`,
+            ...(previousSnapshot ? { previousData: previousSnapshot } : {})
+          });
+        } catch (bgErr) {
+          console.error("Lỗi đồng bộ nền show:", bgErr);
+        }
+      });
+      return prevShows;
     } catch (error) {
       console.error("Lỗi lưu show:", error);
       alert(`Có lỗi xảy ra khi lưu lịch: ${error?.message || error}`);
     }
   };
   const handleDeleteShow = async (id, targetDate = null) => {
-    if (window.confirm("Bạn có chắc chắn muốn xóa lịch này?")) {
-      try {
-        const showToDelete = shows.find(s => s.id === id);
-        if (showToDelete) {
-          const snapshot = { ...showToDelete };
-          delete snapshot.id;
-          await deleteShowFromGoogleCalendar(showToDelete);
-          await deleteDoc(doc(db, "shows", id));
-          await writeActivityLog({
-            actionType: 'delete',
-            targetType: 'show',
-            targetId: id,
-            summary: `Xóa lịch [${showToDelete.packageType}] - ${showToDelete.clientName}`,
-            detail: `Ngày ${showToDelete.date}${showToDelete.endDate && showToDelete.endDate !== showToDelete.date ? ` → ${showToDelete.endDate}` : ''} · HĐ: ${formatCurrency(calculateShowTotalRevenue(showToDelete))}`,
-            previousData: snapshot
-          });
-        } else {
-          await deleteDoc(doc(db, "shows", id));
-        }
-        if (selectedCalendarDay) {
-          if (selectedCalendarDay.focusedShowId === id) {
-            setSelectedCalendarDay(null);
-          } else if (targetDate) {
-            const updatedShows = shows.filter(s => s.id !== id);
-            const remainingDayShows = updatedShows
-              .filter((s) => isShowOnDate(s, targetDate))
-              .sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
-            setSelectedCalendarDay(prev => prev ? { ...prev, shows: remainingDayShows } : null);
-          }
-        }
-      } catch (error) {
-        console.error("Lỗi xóa show:", error);
+    if (!window.confirm("Bạn có chắc chắn muốn xóa lịch này?")) return;
+    const prevShows = shows;
+    const prevSelectedDay = selectedCalendarDay;
+    const showToDelete = shows.find((s) => s.id === id);
+    const snapshot = showToDelete ? { ...showToDelete } : null;
+    if (snapshot) delete snapshot.id;
+
+    const remainingShows = shows.filter((s) => s.id !== id);
+    setShows(remainingShows);
+    if (selectedCalendarDay) {
+      if (selectedCalendarDay.focusedShowId === id) {
+        setSelectedCalendarDay(null);
+      } else if (targetDate) {
+        const remainingDayShows = remainingShows
+          .filter((s) => isShowOnDate(s, targetDate))
+          .sort((a, b) => (a.startTime || "").localeCompare(b.startTime || ""));
+        setSelectedCalendarDay((prev) => prev ? { ...prev, shows: remainingDayShows } : null);
       }
     }
-  };
-  const handleRestoreShowFromLog = async (logItem) => {
-    if (!logItem || !logItem.previousData || logItem.targetType !== 'show') return;
-    setRestoringLogId(logItem.id);
+
     try {
-      const restoredPayload = sanitizeForFirestore(logItem.previousData);
-      if (logItem.targetId) {
-        await setDoc(doc(db, "shows", logItem.targetId), restoredPayload);
-      } else {
-        await addDoc(collection(db, "shows"), restoredPayload);
-      }
-      if (restoredPayload.date) {
-        await syncShowToGoogleCalendar(restoredPayload);
-      }
-      await writeActivityLog({
-        actionType: 'restore',
-        targetType: 'show',
-        targetId: logItem.targetId || null,
-        summary: `Khôi phục lịch [${restoredPayload.packageType}] - ${restoredPayload.clientName}`,
-        detail: `Khôi phục về bản ngày ${restoredPayload.date} (${logItem.timeLabel})`
+      await deleteDoc(doc(db, "shows", id));
+      Promise.resolve().then(async () => {
+        try {
+          if (showToDelete) {
+            await deleteShowFromGoogleCalendar(showToDelete);
+            await writeActivityLog({
+              actionType: "delete",
+              targetType: "show",
+              targetId: id,
+              summary: `Xóa lịch [${showToDelete.packageType}] - ${showToDelete.clientName}`,
+              detail: `Ngày ${showToDelete.date}${showToDelete.endDate && showToDelete.endDate !== showToDelete.date ? ` → ${showToDelete.endDate}` : ""} · HĐ: ${formatCurrency(calculateShowTotalRevenue(showToDelete))}`,
+              previousData: snapshot
+            });
+          }
+        } catch (bgErr) {
+          console.error("Lỗi đồng bộ nền khi xóa show:", bgErr);
+        }
       });
-      alert(`Đã khôi phục lịch "${restoredPayload.clientName}" (${restoredPayload.date}) thành công!`);
-    } catch (err) {
-      console.error("Lỗi khôi phục lịch:", err);
-      alert("Không thể khôi phục lịch này. Vui lòng thử lại.");
-    } finally {
-      setRestoringLogId(null);
+    } catch (error) {
+      console.error("Lỗi xóa show:", error);
+      setShows(prevShows);
+      setSelectedCalendarDay(prevSelectedDay);
+      alert(`Có lỗi xảy ra khi xóa lịch: ${error?.message || error}`);
     }
   };
   const handleAddRevenue = () => {
@@ -1668,49 +1689,64 @@ return () => {
   };
   const handleSaveStaff = async (e) => {
     e.preventDefault();
-    if (!staffFormData.name) return;
+    if (!staffFormData.name.trim()) return;
+    const prevStaff = staffList;
+    const prevEditingStaff = editingStaff;
+    const staffPayload = {
+      name: staffFormData.name.trim(),
+      role: staffFormData.role || "Photo",
+      phone: (staffFormData.phone || "").trim()
+    };
+    const optimisticId = prevEditingStaff ? prevEditingStaff.id : ("temp-staff-" + Date.now());
+    setStaffList((prev) => prevEditingStaff
+      ? prev.map((st) => st.id === prevEditingStaff.id ? { ...st, ...staffPayload, id: prevEditingStaff.id } : st)
+      : [...prev, { ...staffPayload, id: optimisticId }]
+    );
+    setStaffFormData({ name: "", role: "Photo", phone: "" });
+    setEditingStaff(null);
+    setIsStaffModalOpen(false);
+
     try {
-      if (editingStaff) {
-        await updateDoc(doc(db, "staff", editingStaff.id), staffFormData);
-        await writeActivityLog({
-          actionType: 'update',
-          targetType: 'staff',
-          targetId: editingStaff.id,
-          summary: `Sửa nhân sự: ${staffFormData.name}`,
-          detail: `Vị trí: ${staffFormData.role} · SĐT: ${staffFormData.phone || ''}`
-        });
+      let savedId = prevEditingStaff ? prevEditingStaff.id : null;
+      if (prevEditingStaff) {
+        await updateDoc(doc(db, "staff", prevEditingStaff.id), staffPayload);
       } else {
-        const docRef = await addDoc(collection(db, "staff"), staffFormData);
-        await writeActivityLog({
-          actionType: 'create',
-          targetType: 'staff',
-          targetId: docRef.id,
-          summary: `Thêm nhân sự: ${staffFormData.name}`,
-          detail: `Vị trí: ${staffFormData.role} · SĐT: ${staffFormData.phone || ''}`
-        });
+        const docRef = await addDoc(collection(db, "staff"), staffPayload);
+        savedId = docRef.id;
       }
-      setStaffFormData({ name: '', role: 'Photo', phone: '' });
-      setEditingStaff(null);
-      setIsStaffModalOpen(false);
+      writeActivityLog({
+        actionType: prevEditingStaff ? "update" : "create",
+        targetType: "staff",
+        targetId: savedId,
+        summary: prevEditingStaff ? `Sửa nhân sự: ${staffPayload.name}` : `Thêm nhân sự: ${staffPayload.name}`,
+        detail: `Vị trí: ${staffPayload.role} · SĐT: ${staffPayload.phone || ""}`
+      }).catch((err) => console.error("Lỗi ghi log nhân sự:", err));
     } catch (error) {
       console.error("Lỗi lưu nhân sự:", error);
+      setStaffList(prevStaff);
+      alert(`Có lỗi xảy ra khi lưu nhân sự: ${error?.message || error}`);
     }
   };
   const handleDeleteStaff = async (id) => {
-    if (window.confirm("Bạn có chắc muốn xóa nhân sự này?")) {
-      try {
-        const targetStaff = staffList.find(s => s.id === id);
-        await deleteDoc(doc(db, "staff", id));
-        if (targetStaff) {
-          await writeActivityLog({
-            actionType: 'delete',
-            targetType: 'staff',
-            targetId: id,
-            summary: `Xóa nhân sự: ${targetStaff.name}`,
-            detail: `Vị trí: ${targetStaff.role}`
-          });
-        }
-      } catch (error) { console.error("Lỗi xóa nhân sự:", error); }
+    if (!window.confirm("Bạn có chắc muốn xóa nhân sự này?")) return;
+    const prevStaff = staffList;
+    const targetStaff = staffList.find((s) => s.id === id);
+    setStaffList((prev) => prev.filter((s) => s.id !== id));
+    try {
+      await deleteDoc(doc(db, "staff", id));
+      if (targetStaff) {
+        writeActivityLog({
+          actionType: "delete",
+          targetType: "staff",
+          targetId: id,
+          summary: `Xóa nhân sự: ${targetStaff.name}`,
+          detail: `Vị trí: ${targetStaff.role}`
+        }).catch((err) => console.error("Lỗi ghi log xóa nhân sự:", err));
+      }
+    } catch (error) {
+      console.error("Lỗi xóa nhân sự:", error);
+      setStaffList(prevStaff);
+      alert(`Có lỗi xảy ra khi xóa nhân sự: ${error?.message || error}`);
     }
   };
   const getStatusBadgeClasses = (status) => {
