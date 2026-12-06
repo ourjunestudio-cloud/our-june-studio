@@ -327,6 +327,13 @@ export default function App() {
           },
         });
         setTokenClient(client);
+        const savedTok = localStorage.getItem("google_access_token");
+        const expAt = Number(localStorage.getItem("google_token_expires_at") || 0);
+        if (savedTok && expAt && Date.now() < expAt) {
+          setIsGoogleConnected(true);
+        } else {
+          try { client.requestAccessToken({ prompt: "none" }); } catch (e) {}
+        }
         checkTokenStatus();
       }
     };
