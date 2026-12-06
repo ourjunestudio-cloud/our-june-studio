@@ -2610,7 +2610,7 @@ return () => {
         <Icons.Plus className="w-5 h-5 stroke-[2.5]" />
       </button>
       {isLeadModalOpen && (
-        <div className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs flex items-center justify-center p-3">
+        <div className="fixed inset-0 z-50 bg-[#1c1815]/60 backdrop-blur-md flex items-center justify-center p-3">
           <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90dvh]">
             <div className="p-2.5 border-b border-[#e6dfd5] flex justify-between items-center bg-[#ffffff] shrink-0">
               <div>
@@ -2802,7 +2802,7 @@ return () => {
         </div>
       )}
       {isNotificationOpen && (
-        <div className="fixed inset-0 z-[75] bg-[#1c1815]/55 backdrop-blur-xs flex items-center justify-center p-3">
+        <div className="fixed inset-0 z-[75] bg-[#1c1815]/55 backdrop-blur-md flex items-center justify-center p-3">
           <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[88dvh]">
             <div className="p-2.5 border-b border-[#e6dfd5] flex justify-between items-center bg-[#ffffff] shrink-0">
               <div>
@@ -2871,7 +2871,7 @@ return () => {
         </div>
       )}
       {syncDeletePrompt.isOpen && (
-        <div className="fixed inset-0 z-[70] bg-[#1c1815]/55 backdrop-blur-xs flex items-center justify-center p-3">
+        <div className="fixed inset-0 z-[70] bg-[#1c1815]/55 backdrop-blur-md flex items-center justify-center p-3">
           <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[88dvh]">
             <div className="p-2.5 border-b border-[#e6dfd5] flex justify-between items-center bg-[#ffffff] shrink-0">
               <div>
@@ -2949,7 +2949,7 @@ return () => {
         </div>
       )}
       {isStaffModalOpen && (
-        <div className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs flex items-center justify-center p-3">
+        <div className="fixed inset-0 z-50 bg-[#1c1815]/60 backdrop-blur-md flex items-center justify-center p-3">
           <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-xl w-full max-w-sm overflow-hidden flex flex-col max-h-[90dvh]">
             <div className="p-2.5 border-b border-[#e6dfd5] flex justify-between items-center bg-[#ffffff] shrink-0">
               <h3 className="font-bold text-sm text-[#1c1815]">{editingStaff ? 'Chỉnh Sửa Thông Tin Nhân Sự' : 'Thêm Nhân Sự Mới'}</h3>
@@ -2983,7 +2983,7 @@ return () => {
         </div>
       )}
       {selectedStaffForModal && (
-        <div className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs flex items-center justify-center p-3">
+        <div className="fixed inset-0 z-50 bg-[#1c1815]/60 backdrop-blur-md flex items-center justify-center p-3">
           <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[85dvh]">
             <div className="p-2.5 sm:px-5 flex justify-between items-center border-b border-[#e6dfd5] bg-[#ffffff] shrink-0">
               <div>
@@ -3054,7 +3054,7 @@ return () => {
         </div>
       )}
       {isShowModalOpen && (
-        <div className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs flex items-center justify-center p-3">
+        <div className="fixed inset-0 z-50 bg-[#1c1815]/60 backdrop-blur-md flex items-center justify-center p-3">
           <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90dvh]">
             <div className="p-2.5 border-b border-[#e6dfd5] flex justify-between items-center bg-[#ffffff] shrink-0">
               <div>
@@ -3280,7 +3280,7 @@ return () => {
       {selectedCalendarDay && !confirmationModal.isOpen && (
         <div
           onClick={() => setOpenStatusMenuShowId(null)}
-          className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs flex items-center justify-center p-3"
+          className="fixed inset-0 z-50 bg-[#1c1815]/60 backdrop-blur-md flex items-center justify-center p-3"
         >
           <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90dvh]">
             <div className="p-2.5 sm:px-5 flex justify-between items-center border-b border-[#e6dfd5] bg-[#ffffff] shrink-0">
