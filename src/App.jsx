@@ -2497,12 +2497,7 @@ return () => {
         )}
         {activeTab === 'staff' && (
           <div className="space-y-4">
-            <div className="bg-[#ffffff] rounded-xl border border-[#e6dfd5] p-2.5 sm:p-5 shadow-2xs flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
-              <div>
-                
-              </div>
               
-        </div>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div className="bg-[#ffffff] rounded-xl border border-[#e6dfd5] p-2.5 sm:p-5 shadow-2xs space-y-3">
                 <div className="flex justify-between items-center border-b border-[#e6dfd5] pb-2.5">
