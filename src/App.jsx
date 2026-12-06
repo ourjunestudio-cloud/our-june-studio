@@ -2396,17 +2396,17 @@ return () => {
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="bg-[#f7f4ef]/60 p-2.5 rounded-xl border border-[#e6dfd5] space-y-1">
+                <div className="bg-[#f7f4ef]/60 p-2.5 rounded-xl border border-[#e6dfd5] flex items-center justify-between gap-3">
                   <span className="text-xs text-[#635950] font-medium uppercase tracking-wider">Tổng Doanh Thu Năm</span>
-                  <div className="text-lg sm:text-xl font-bold text-[#1c1815]">{formatCurrency(yearlyStats.annualSummary.totalRevenue)}</div>
+                  <div className="text-sm sm:text-base font-bold text-[#1c1815] shrink-0 whitespace-nowrap">{formatCurrency(yearlyStats.annualSummary.totalRevenue)}</div>
                 </div>
-                <div className="bg-[#f7f4ef]/60 p-2.5 rounded-xl border border-[#e6dfd5] space-y-1">
+                <div className="bg-[#f7f4ef]/60 p-2.5 rounded-xl border border-[#e6dfd5] flex items-center justify-between gap-3">
                   <span className="text-xs text-[#a51d24] font-medium uppercase tracking-wider">Tổng Chi Phí Năm</span>
-                  <div className="text-lg sm:text-xl font-bold text-[#a51d24]">{formatCurrency(yearlyStats.annualSummary.totalExpenses)}</div>
+                  <div className="text-sm sm:text-base font-bold text-[#a51d24] shrink-0 whitespace-nowrap">{formatCurrency(yearlyStats.annualSummary.totalExpenses)}</div>
                 </div>
-                <div className="bg-[#f7f4ef]/60 p-2.5 rounded-xl border border-[#e6dfd5] space-y-1">
+                <div className="bg-[#f7f4ef]/60 p-2.5 rounded-xl border border-[#e6dfd5] flex items-center justify-between gap-3">
                   <span className="text-xs text-[#137333] font-medium uppercase tracking-wider">Tổng Lợi Nhuận Ròng Năm</span>
-                  <div className="text-lg sm:text-xl font-bold text-[#137333]">{formatCurrency(yearlyStats.annualSummary.totalProfit)}</div>
+                  <div className="text-sm sm:text-base font-bold text-[#137333] shrink-0 whitespace-nowrap">{formatCurrency(yearlyStats.annualSummary.totalProfit)}</div>
                 </div>
               </div>
             </div>
