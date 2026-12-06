@@ -267,53 +267,142 @@ function QuickQuoteModal({ open, onClose }) {
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4"
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 9999,
+        backgroundColor: "rgba(0, 0, 0, 0.65)",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "16px",
+      }}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-xl bg-[#f7f4ef] border border-[#e2d9cb] p-4 text-[#2c2621] shadow-xl"
+        style={{
+          width: "100%",
+          maxWidth: "430px",
+          backgroundColor: "#f7f4ef",
+          color: "#1c1815",
+          border: "1px solid #d6cbb9",
+          borderRadius: "16px",
+          padding: "16px",
+          boxShadow: "0 20px 50px rgba(0, 0, 0, 0.45)",
+        }}
       >
-        <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-[#e5ddd0]">
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            paddingBottom: "12px",
+            marginBottom: "12px",
+            borderBottom: "1px solid #e3dbd0",
+          }}
+        >
           <div>
-            <div className="text-sm font-bold">Báo giá nhanh (7 gói)</div>
-            <div className="text-[11px] text-[#756b62]">Bấm tên gói để copy lời dẫn + link PDF</div>
+            <div style={{ fontSize: "16px", fontWeight: 700, color: "#1c1815" }}>
+              Báo giá nhanh (7 gói)
+            </div>
+            <div style={{ fontSize: "12px", color: "#5e544b", marginTop: "2px" }}>
+              Bấm tên gói để copy lời dẫn + link
+            </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-7 h-7 rounded-md bg-white border border-[#ddd3c4] text-xs font-semibold cursor-pointer"
+            aria-label="Đóng"
+            style={{
+              width: "34px",
+              height: "34px",
+              borderRadius: "8px",
+              border: "1px solid #d4c8b6",
+              backgroundColor: "#ffffff",
+              color: "#1c1815",
+              fontSize: "16px",
+              fontWeight: 700,
+              lineHeight: 1,
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
           >
             ✕
           </button>
         </div>
-        <div className="flex flex-col gap-1.5">
+
+        <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
           {QUICK_QUOTES.map((item) => {
             const msgOk = copiedKey === item.id + "-msg";
             const linkOk = copiedKey === item.id + "-link";
             return (
               <div
                 key={item.id}
-                className="flex items-center justify-between gap-1.5 bg-white border border-[#e6dec8] rounded-lg p-1.5"
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: "6px",
+                  backgroundColor: "#ffffff",
+                  border: "1px solid #e2d8c8",
+                  borderRadius: "10px",
+                  padding: "6px 8px",
+                }}
               >
                 <button
                   type="button"
                   onClick={() => copyItem(item, false)}
-                  className={`flex-1 text-left px-2 py-1 rounded-md text-xs font-semibold cursor-pointer ${msgOk ? "bg-[#2f5d3a] text-white" : "text-[#2c2621] hover:bg-[#faf7f2]"}`}
+                  style={{
+                    flex: 1,
+                    textAlign: "left",
+                    padding: "7px 8px",
+                    borderRadius: "7px",
+                    border: "none",
+                    backgroundColor: msgOk ? "#2f5d3a" : "transparent",
+                    color: msgOk ? "#ffffff" : "#1c1815",
+                    fontSize: "14px",
+                    fontWeight: 600,
+                    cursor: "pointer",
+                  }}
                 >
                   {msgOk ? "✓ Đã copy " + item.label : item.label}
                 </button>
+
                 <button
                   type="button"
                   onClick={() => copyItem(item, true)}
-                  className={`px-2 py-1 rounded-md text-[11px] border border-[#dfd5c5] cursor-pointer ${linkOk ? "bg-[#2f5d3a] text-white" : "bg-[#f2ece2] text-[#5c5249]"}`}
+                  style={{
+                    padding: "6px 10px",
+                    borderRadius: "7px",
+                    border: "1px solid #d8cebe",
+                    backgroundColor: linkOk ? "#2f5d3a" : "#f2ece2",
+                    color: linkOk ? "#ffffff" : "#2c2621",
+                    fontSize: "12px",
+                    fontWeight: 600,
+                    cursor: "pointer",
+                    whiteSpace: "nowrap",
+                  }}
                 >
                   {linkOk ? "✓ Link" : "Link"}
                 </button>
+
                 <a
                   href={item.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-2 py-1 rounded-md text-[11px] border border-[#dfd5c5] bg-[#faf7f2] text-[#5c5249] hover:text-[#1c1815]"
+                  style={{
+                    padding: "6px 10px",
+                    borderRadius: "7px",
+                    border: "1px solid #d8cebe",
+                    backgroundColor: "#faf7f2",
+                    color: "#2c2621",
+                    fontSize: "12px",
+                    fontWeight: 600,
+                    textDecoration: "none",
+                    whiteSpace: "nowrap",
+                  }}
                 >
                   Xem
                 </a>
