@@ -1988,7 +1988,7 @@ return () => {
               >
                 <Icons.Bell className="w-3.5 h-3.5 text-[#635950] stroke-[1.75] shrink-0" />
                 {unreadLogsCount > 0 && (
-                  <span className="relative inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#f7f4ef] text-[#635950] border border-[#dcd2c4] hover:bg-[#e8dfd2] hover:text-[#1c1815] transition shrink-0">
+                  <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 inline-flex items-center justify-center rounded-full bg-rose-600 text-white text-[9px] font-bold leading-none">
                     {unreadLogsCount > 99 ? '99+' : unreadLogsCount}
                   </span>
                 )}
