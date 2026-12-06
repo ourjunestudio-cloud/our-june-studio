@@ -287,7 +287,9 @@ function PdfPagesViewer({ pdfUrl, title, onBack, onClose }) {
         if (!host) return;
         host.innerHTML = "";
 
-        const hostWidth = Math.max(host.clientWidth - 24, 280);
+        const isDesktop = window.innerWidth >= 768;
+        const maxReadableWidth = isDesktop ? 540 : host.clientWidth - 24;
+        const hostWidth = Math.max(Math.min(host.clientWidth - 24, maxReadableWidth), 280);
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
         for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
@@ -304,7 +306,8 @@ function PdfPagesViewer({ pdfUrl, title, onBack, onClose }) {
           canvas.style.width = hostWidth + "px";
           canvas.style.height = "auto";
           canvas.style.display = "block";
-          canvas.style.margin = "0 auto 14px auto";
+          canvas.style.margin = "0 auto 18px auto";
+          canvas.style.maxWidth = "100%";
           canvas.style.borderRadius = "10px";
           canvas.style.backgroundColor = "#ffffff";
           canvas.style.boxShadow = "0 8px 24px rgba(0,0,0,0.25)";
