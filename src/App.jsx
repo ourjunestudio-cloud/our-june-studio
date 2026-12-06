@@ -1962,11 +1962,11 @@ return () => {
       <header className="bg-[#ffffff] border-b border-[#e6dfd5] sticky top-0 z-40 shadow-xs">
         <div className="max-w-7xl mx-auto px-2.5 sm:px-3 py-2 flex flex-col gap-1.5">
           <div className="flex items-center justify-between gap-1.5">
-            <div className="flex items-center gap-1.5 min-w-0">
-              <span className="font-sans font-bold text-sm sm:text-base tracking-tight text-[#1c1815] truncate">OUR JUNE</span>
+            <div className="flex items-center gap-1.5 shrink-0">
+ <span className="shrink-0 whitespace-nowrap font-sans font-bold text-sm sm:text-base tracking-tight text-[#1c1815] ">OUR JUNE</span>
               <span className="hidden xs:inline-block text-[9px] sm:text-[10px] bg-[#f0eae1] text-[#635950] font-semibold px-1.5 sm:px-2 py-0.5 rounded-md uppercase tracking-wider border border-[#dcd2c4] shrink-0">STUDIO</span>
             </div>
-            <div className="flex items-center justify-end gap-2 w-full py-0.5">
+ <div className="flex items-center justify-end gap-2 shrink-0 py-0.5">
           <button
                 type="button"
                 onClick={() => setIsDarkMode(prev => !prev)}
