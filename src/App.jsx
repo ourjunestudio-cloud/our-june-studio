@@ -2126,29 +2126,29 @@ return () => {
       </header>
       <main className="max-w-7xl mx-auto px-2.5 sm:px-6 pt-3 space-y-3">
         {activeTab === 'calendar' && (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div className="bg-[#ffffff] p-3 rounded-xl border border-[#e6dfd5] shadow-2xs flex flex-col justify-between space-y-1">
-              <span className="text-[11px] font-semibold text-[#635950] uppercase tracking-wider">Tổng Show T{selectedMonth}</span>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+            <div className="bg-[#ffffff] p-2 rounded-lg border border-[#e6dfd5] shadow-2xs flex flex-col justify-between space-y-0.5">
+              <span className="text-[11px] font-semibold text-[#635950] uppercase tracking-wider">Show T{selectedMonth}</span>
               <div className="flex items-baseline justify-between">
                 <span className="text-xl sm:text-2xl font-bold text-[#1c1815]">{monthStats.count}</span>
                 <span className="text-[10px] font-semibold bg-[#e6f4ea] text-[#137333] px-1.5 py-0.5 rounded border border-[#ceead6]">{monthStats.completedShowsCount} xong</span>
               </div>
             </div>
-            <div className="bg-[#ffffff] p-3 rounded-xl border border-[#e6dfd5] shadow-2xs flex flex-col justify-between space-y-1">
-              <span className="text-[11px] font-semibold text-[#635950] uppercase tracking-wider">Doanh Thu Tổng</span>
+            <div className="bg-[#ffffff] p-2 rounded-lg border border-[#e6dfd5] shadow-2xs flex flex-col justify-between space-y-0.5">
+              <span className="text-[11px] font-semibold text-[#635950] uppercase tracking-wider">Doanh thu</span>
               <div>
                 <span className="text-base sm:text-xl font-bold text-[#1c1815] block truncate">{formatCurrencyCompact(monthStats.totalRevenue)}</span>
                 
               </div>
             </div>
-            <div className="bg-[#ffffff] p-3 rounded-xl border border-[#e6dfd5] shadow-2xs flex flex-col justify-between space-y-1">
-              <span className="text-[11px] font-semibold text-[#a51d24] uppercase tracking-wider">Chi Phí Show</span>
+            <div className="bg-[#ffffff] p-2 rounded-lg border border-[#e6dfd5] shadow-2xs flex flex-col justify-between space-y-0.5">
+              <span className="text-[11px] font-semibold text-[#a51d24] uppercase tracking-wider">Chi phí</span>
               <div>
                 <span className="text-base sm:text-xl font-bold text-[#a51d24] block truncate">{formatCurrencyCompact(monthStats.totalExpenses)}</span>
               </div>
             </div>
-            <div className="bg-[#ffffff] p-3 rounded-xl border border-[#e6dfd5] shadow-2xs flex flex-col justify-between space-y-1">
-              <span className="text-[11px] font-semibold text-[#137333] uppercase tracking-wider">Lợi Nhuận Ròng</span>
+            <div className="bg-[#ffffff] p-2 rounded-lg border border-[#e6dfd5] shadow-2xs flex flex-col justify-between space-y-0.5">
+              <span className="text-[11px] font-semibold text-[#137333] uppercase tracking-wider">Lợi nhuận</span>
               <div>
                 <span className="text-base sm:text-xl font-bold text-[#137333] block truncate">{formatCurrencyCompact(monthStats.netProfit)}</span>
               </div>
