@@ -251,9 +251,71 @@ const QUICK_QUOTES = [
   }
 ];
 
-function QuickQuoteModal({ open, onClose }) {
+function QuickQuoteModal({ open, onClose, darkMode }) {
   const [copiedKey, setCopiedKey] = React.useState(null);
+  const [isDark, setIsDark] = React.useState(Boolean(darkMode));
+
+  React.useEffect(() => {
+    if (typeof darkMode === "boolean") {
+      setIsDark(darkMode);
+      return;
+    }
+    if (typeof window === "undefined") return;
+    const htmlDark =
+      document.documentElement.classList.contains("dark") ||
+      document.body.classList.contains("dark") ||
+      document.documentElement.getAttribute("data-theme") === "dark" ||
+      document.body.getAttribute("data-theme") === "dark";
+    const bg = window.getComputedStyle(document.body).backgroundColor || "";
+    const rgb = bg.match(/\d+/g);
+    const lowLuminance =
+      rgb && rgb.length >= 3 && (Number(rgb[0]) + Number(rgb[1]) + Number(rgb[2])) / 3 < 90;
+    setIsDark(Boolean(htmlDark || lowLuminance));
+  }, [open, darkMode]);
+
   if (!open) return null;
+
+  const palette = isDark
+    ? {
+        backdrop: "rgba(0, 0, 0, 0.72)",
+        panelBg: "#141312",
+        panelBorder: "#2d2925",
+        titleColor: "#f5f2ec",
+        subColor: "#a89f94",
+        divider: "#262320",
+        rowBg: "#1c1a18",
+        rowBorder: "#2e2a26",
+        itemText: "#f3efe8",
+        closeBg: "#1f1d1b",
+        closeBorder: "#342f2b",
+        closeText: "#f5f2ec",
+        linkBg: "#25221f",
+        linkBorder: "#35302b",
+        linkText: "#e6dfd5",
+        viewBg: "#181614",
+        viewBorder: "#302b27",
+        viewText: "#d8cfc3",
+      }
+    : {
+        backdrop: "rgba(28, 23, 19, 0.45)",
+        panelBg: "#f7f4ef",
+        panelBorder: "#e2d9cb",
+        titleColor: "#1c1815",
+        subColor: "#5e544b",
+        divider: "#e3dbd0",
+        rowBg: "#ffffff",
+        rowBorder: "#e2d8c8",
+        itemText: "#1c1815",
+        closeBg: "#ffffff",
+        closeBorder: "#d4c8b6",
+        closeText: "#1c1815",
+        linkBg: "#f2ece2",
+        linkBorder: "#d8cebe",
+        linkText: "#2c2621",
+        viewBg: "#faf7f2",
+        viewBorder: "#d8cebe",
+        viewText: "#2c2621",
+      };
 
   const copyItem = async (item, linkOnly = false) => {
     const origin = typeof window !== "undefined" ? window.location.origin : "";
@@ -271,7 +333,7 @@ function QuickQuoteModal({ open, onClose }) {
         position: "fixed",
         inset: 0,
         zIndex: 9999,
-        backgroundColor: "rgba(0, 0, 0, 0.65)",
+        backgroundColor: palette.backdrop,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -283,12 +345,12 @@ function QuickQuoteModal({ open, onClose }) {
         style={{
           width: "100%",
           maxWidth: "430px",
-          backgroundColor: "#f7f4ef",
-          color: "#1c1815",
-          border: "1px solid #d6cbb9",
+          backgroundColor: palette.panelBg,
+          color: palette.titleColor,
+          border: "1px solid " + palette.panelBorder,
           borderRadius: "16px",
           padding: "16px",
-          boxShadow: "0 20px 50px rgba(0, 0, 0, 0.45)",
+          boxShadow: "0 20px 50px rgba(0, 0, 0, 0.5)",
         }}
       >
         <div
@@ -298,14 +360,14 @@ function QuickQuoteModal({ open, onClose }) {
             justifyContent: "space-between",
             paddingBottom: "12px",
             marginBottom: "12px",
-            borderBottom: "1px solid #e3dbd0",
+            borderBottom: "1px solid " + palette.divider,
           }}
         >
           <div>
-            <div style={{ fontSize: "16px", fontWeight: 700, color: "#1c1815" }}>
+            <div style={{ fontSize: "16px", fontWeight: 700, color: palette.titleColor }}>
               Báo giá nhanh (7 gói)
             </div>
-            <div style={{ fontSize: "12px", color: "#5e544b", marginTop: "2px" }}>
+            <div style={{ fontSize: "12px", color: palette.subColor, marginTop: "2px" }}>
               Bấm tên gói để copy lời dẫn + link
             </div>
           </div>
@@ -317,9 +379,9 @@ function QuickQuoteModal({ open, onClose }) {
               width: "34px",
               height: "34px",
               borderRadius: "8px",
-              border: "1px solid #d4c8b6",
-              backgroundColor: "#ffffff",
-              color: "#1c1815",
+              border: "1px solid " + palette.closeBorder,
+              backgroundColor: palette.closeBg,
+              color: palette.closeText,
               fontSize: "16px",
               fontWeight: 700,
               lineHeight: 1,
@@ -345,8 +407,8 @@ function QuickQuoteModal({ open, onClose }) {
                   alignItems: "center",
                   justifyContent: "space-between",
                   gap: "6px",
-                  backgroundColor: "#ffffff",
-                  border: "1px solid #e2d8c8",
+                  backgroundColor: palette.rowBg,
+                  border: "1px solid " + palette.rowBorder,
                   borderRadius: "10px",
                   padding: "6px 8px",
                 }}
@@ -361,7 +423,7 @@ function QuickQuoteModal({ open, onClose }) {
                     borderRadius: "7px",
                     border: "none",
                     backgroundColor: msgOk ? "#2f5d3a" : "transparent",
-                    color: msgOk ? "#ffffff" : "#1c1815",
+                    color: msgOk ? "#ffffff" : palette.itemText,
                     fontSize: "14px",
                     fontWeight: 600,
                     cursor: "pointer",
@@ -376,9 +438,9 @@ function QuickQuoteModal({ open, onClose }) {
                   style={{
                     padding: "6px 10px",
                     borderRadius: "7px",
-                    border: "1px solid #d8cebe",
-                    backgroundColor: linkOk ? "#2f5d3a" : "#f2ece2",
-                    color: linkOk ? "#ffffff" : "#2c2621",
+                    border: "1px solid " + palette.linkBorder,
+                    backgroundColor: linkOk ? "#2f5d3a" : palette.linkBg,
+                    color: linkOk ? "#ffffff" : palette.linkText,
                     fontSize: "12px",
                     fontWeight: 600,
                     cursor: "pointer",
@@ -395,9 +457,9 @@ function QuickQuoteModal({ open, onClose }) {
                   style={{
                     padding: "6px 10px",
                     borderRadius: "7px",
-                    border: "1px solid #d8cebe",
-                    backgroundColor: "#faf7f2",
-                    color: "#2c2621",
+                    border: "1px solid " + palette.viewBorder,
+                    backgroundColor: palette.viewBg,
+                    color: palette.viewText,
                     fontSize: "12px",
                     fontWeight: 600,
                     textDecoration: "none",
