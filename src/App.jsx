@@ -1537,9 +1537,8 @@ return () => {
       setNewExpenseAmount("");
       setConvertingLead(null);
       setIsShowModalOpen(false);
-      if (prevEditingShow) {
-        openSingleShowDetail(prevEditingShow.id, targetDate, updatedShows);
-      }
+      const activeDetailId = prevEditingShow ? prevEditingShow.id : optimisticId;
+      openSingleShowDetail(activeDetailId, targetDate, updatedShows);
 
       let savedShowId = prevEditingShow ? prevEditingShow.id : null;
       const previousSnapshot = prevEditingShow ? { ...prevEditingShow } : null;
@@ -1552,7 +1551,12 @@ return () => {
         savedShowId = docRef.id;
         auditedPaidShowIdsRef.current.add(docRef.id);
         setShows((curr) => curr.map((s) => s.id === optimisticId ? { ...s, id: docRef.id } : s));
-        openSingleShowDetail(docRef.id, targetDate, updatedShows.map((s) => s.id === optimisticId ? { ...s, id: docRef.id } : s));
+        setSelectedCalendarDay((prev) => {
+          if (!prev) return null;
+          const nextShows = prev.shows.map((s) => s.id === optimisticId ? { ...s, id: docRef.id } : s);
+          const nextFocused = prev.focusedShowId === optimisticId ? docRef.id : prev.focusedShowId;
+          return { ...prev, shows: nextShows, focusedShowId: nextFocused };
+        });
       }
 
       Promise.resolve().then(async () => {
