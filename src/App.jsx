@@ -1966,8 +1966,8 @@ return () => {
               <span className="font-sans font-bold text-sm sm:text-base tracking-tight text-[#1c1815] truncate">OUR JUNE</span>
               <span className="hidden xs:inline-block text-[9px] sm:text-[10px] bg-[#f0eae1] text-[#635950] font-semibold px-1.5 sm:px-2 py-0.5 rounded-md uppercase tracking-wider border border-[#dcd2c4] shrink-0">STUDIO</span>
             </div>
-            <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-              <button
+            <div className="flex justify-end px-1 py-1">
+          <button
                 type="button"
                 onClick={() => setIsDarkMode(prev => !prev)}
                 aria-label={isDarkMode ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
@@ -2499,13 +2499,12 @@ return () => {
           <div className="space-y-4">
             <div className="bg-[#ffffff] rounded-xl border border-[#e6dfd5] p-2.5 sm:p-5 shadow-2xs flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
               <div>
-                <h2 className="text-base font-bold text-[#1c1815]">Đội Ngũ Nhân Sự Studio</h2>
-                <p className="text-xs text-[#635950] font-medium">Phân chia theo bộ phận Media và Makeup để dễ dàng quản lý</p>
+                
               </div>
               <button onClick={() => handleOpenStaffModal(null)} className="bg-[#2c2621] text-[#f9f6f0] hover:bg-[#4a4036] px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition self-end sm:self-auto">
                 <Icons.Plus className="w-4 h-4 text-[#dcd2c4]" /> Thêm Nhân Sự Mới
               </button>
-            </div>
+        </div>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div className="bg-[#ffffff] rounded-xl border border-[#e6dfd5] p-2.5 sm:p-5 shadow-2xs space-y-3">
                 <div className="flex justify-between items-center border-b border-[#e6dfd5] pb-2.5">
