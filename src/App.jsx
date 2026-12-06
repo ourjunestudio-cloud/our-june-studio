@@ -2400,9 +2400,6 @@ return () => {
                 <div className="bg-[#f7f4ef]/60 p-2.5 rounded-xl border border-[#e6dfd5] space-y-1">
                   <span className="text-xs text-[#635950] font-medium uppercase tracking-wider">Tổng Doanh Thu Năm</span>
                   <div className="text-lg sm:text-xl font-bold text-[#1c1815]">{formatCurrency(yearlyStats.annualSummary.totalRevenue)}</div>
-                  {yearlyStats.annualSummary.totalOtherRevenues > 0 && (
-                    <span className="text-[11px] text-[#137333] font-medium block">Gồm thu khác: +{formatCurrencyCompact(yearlyStats.annualSummary.totalOtherRevenues)}</span>
-                  )}
                 </div>
                 <div className="bg-[#f7f4ef]/60 p-2.5 rounded-xl border border-[#e6dfd5] space-y-1">
                   <span className="text-xs text-[#a51d24] font-medium uppercase tracking-wider">Tổng Chi Phí Năm</span>
