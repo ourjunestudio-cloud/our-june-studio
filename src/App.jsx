@@ -210,43 +210,43 @@ const QUICK_QUOTES = [
   {
     id: "ngay-cuoi",
     label: "1. Ngày cưới",
-    url: "/baogia/ngay-cuoi.pdf",
+    url: "/baogia/ngay-cuoi.html",
     intro: "Gửi hai bạn bảng thông tin chi tiết gói Chụp & Quay Ngày cưới bên Our June Studio nhé. Hai bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
   },
   {
     id: "dinh-hon",
     label: "2. Lễ Đính hôn",
-    url: "/baogia/dinh-hon.pdf",
+    url: "/baogia/dinh-hon.html",
     intro: "Gửi hai bạn bảng thông tin chi tiết gói Chụp & Quay Lễ Đính hôn bên Our June Studio nhé. Hai bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
   },
   {
     id: "tiec-bao-hy",
     label: "3. Tiệc báo hỷ",
-    url: "/baogia/tiec-bao-hy.pdf",
+    url: "/baogia/tiec-bao-hy.html",
     intro: "Gửi hai bạn bảng thông tin chi tiết gói Chụp & Quay Tiệc báo hỷ bên Our June Studio nhé. Hai bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
   },
   {
     id: "intimate-wedding",
     label: "4. Intimate Wedding",
-    url: "/baogia/intimate-wedding.pdf",
+    url: "/baogia/intimate-wedding.html",
     intro: "Gửi hai bạn bảng thông tin chi tiết gói Intimate Wedding bên Our June Studio nhé. Hai bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
   },
   {
     id: "pre-wedding",
     label: "5. Pre-Wedding",
-    url: "/baogia/pre-wedding.pdf",
+    url: "/baogia/pre-wedding.html",
     intro: "Gửi hai bạn bảng thông tin chi tiết các gói chụp Pre-Wedding bên Our June Studio nhé. Hai bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
   },
   {
     id: "moments-stories",
     label: "6. Moments & Stories",
-    url: "/baogia/moments-stories.pdf",
+    url: "/baogia/moments-stories.html",
     intro: "Gửi bạn bảng thông tin chi tiết các gói chụp Moments & Stories bên Our June Studio nhé. Bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
   },
   {
     id: "makeup",
     label: "7. Makeup & Tóc",
-    url: "/baogia/makeup.pdf",
+    url: "/baogia/makeup.html",
     intro: "Gửi bạn bảng thông tin chi tiết dịch vụ Makeup & Làm tóc bên Our June Studio nhé. Bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
   }
 ];
