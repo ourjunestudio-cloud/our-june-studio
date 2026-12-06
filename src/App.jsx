@@ -1966,13 +1966,13 @@ return () => {
               <span className="font-sans font-bold text-sm sm:text-base tracking-tight text-[#1c1815] truncate">OUR JUNE</span>
               <span className="hidden xs:inline-block text-[9px] sm:text-[10px] bg-[#f0eae1] text-[#635950] font-semibold px-1.5 sm:px-2 py-0.5 rounded-md uppercase tracking-wider border border-[#dcd2c4] shrink-0">STUDIO</span>
             </div>
-            <div className="flex justify-end px-1 py-1">
+            <div className="flex items-center justify-end gap-2 w-full py-0.5">
           <button
                 type="button"
                 onClick={() => setIsDarkMode(prev => !prev)}
                 aria-label={isDarkMode ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
                 title={isDarkMode ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
-                className="p-1.5 rounded-lg bg-[#f7f4ef] text-[#1c1815] border border-[#dcd2c4] hover:bg-[#e8dfd2] transition flex items-center justify-center shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#f4efe8] text-[#181512] text-xs sm:text-sm font-semibold shadow-2xs hover:bg-[#e8e1d7] transition whitespace-nowrap"
               >
                 {isDarkMode ? (
                   <Icons.Sun className="w-3.5 h-3.5 text-amber-300" />
