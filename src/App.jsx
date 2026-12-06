@@ -1645,6 +1645,17 @@ return () => {
       alert(`Có lỗi xảy ra khi xóa lịch: ${error?.message || error}`);
     }
   };
+  const handleRestoreShowFromLog = async (logItem) => {
+    if (logItem == null || logItem.previousData == null || logItem.targetType !== "show") return;
+    setRestoringLogId(logItem.id);
+    try {
+      const restoredPayload = sanitizeForFirestore(logItem.previousData);
+      if (logItem.targetId) { await setDoc(doc(db, "shows", logItem.targetId), restoredPayload); } else { await addDoc(collection(db, "shows"), restoredPayload); }
+      if (restoredPayload.date) { await syncShowToGoogleCalendar(restoredPayload); }
+      await writeActivityLog({ actionType: "restore", targetType: "show", targetId: logItem.targetId || null, summary: "Khôi phục lịch [" + restoredPayload.packageType + "] - " + restoredPayload.clientName, detail: "Khôi phục về bản ngày " + restoredPayload.date + " (" + logItem.timeLabel + ")" });
+      alert("Đã khôi phục lịch \"" + restoredPayload.clientName + "\" (" + restoredPayload.date + ") thành công!");
+    } catch (err) { console.error("Lỗi khôi phục lịch:", err); alert("Không thể khôi phục lịch này. Vui lòng thử lại."); } finally { setRestoringLogId(null); }
+  };
   const handleAddRevenue = () => {
     const trimmedTitle = (newRevenueTitle || '').trim();
     const parsedAmount = Number(newRevenueAmount || 0);
