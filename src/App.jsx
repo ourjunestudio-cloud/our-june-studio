@@ -206,7 +206,7 @@ const computeTotalRevenueFromParts = (pkgType, baseAmount, revenuesArr) => {
 };
 const sanitizeForFirestore = (obj) => JSON.parse(JSON.stringify(obj));
 
-const QUICK_QUOTES = [
+const QUICK_QUOTES_VI = [
   {
     id: "ngay-cuoi",
     label: "1. Ngày cưới",
@@ -248,6 +248,51 @@ const QUICK_QUOTES = [
     label: "7. Makeup & Tóc",
     url: "/baogia/makeup.html",
     intro: "Gửi bạn bảng thông tin chi tiết dịch vụ Makeup & Làm tóc bên Our June Studio nhé. Bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
+  }
+];
+
+const QUICK_QUOTES_EN = [
+  {
+    id: "wedding-day-en",
+    label: "1. Wedding Day",
+    url: "/baogia/wedding-day-en.html",
+    intro: "Here are the detailed Wedding Day pricing details from Our June Studio. Feel free to take a look and let us know if you have any questions:"
+  },
+  {
+    id: "engagement-en",
+    label: "2. Engagement",
+    url: "/baogia/engagement-en.html",
+    intro: "Here are the detailed Engagement pricing details from Our June Studio. Feel free to take a look and let us know if you have any questions:"
+  },
+  {
+    id: "reception-party-en",
+    label: "3. Reception Party",
+    url: "/baogia/reception-party-en.html",
+    intro: "Here are the detailed Reception Party pricing details from Our June Studio. Feel free to take a look and let us know if you have any questions:"
+  },
+  {
+    id: "intimate-wedding-en",
+    label: "4. Intimate Wedding",
+    url: "/baogia/intimate-wedding-en.html",
+    intro: "Here are the detailed Intimate Wedding pricing details from Our June Studio. Feel free to take a look and let us know if you have any questions:"
+  },
+  {
+    id: "pre-wedding-en",
+    label: "5. Pre-Wedding",
+    url: "/baogia/pre-wedding-en.html",
+    intro: "Here are the detailed Pre-Wedding pricing details from Our June Studio. Feel free to take a look and let us know if you have any questions:"
+  },
+  {
+    id: "moments-stories-en",
+    label: "6. Moments & Stories",
+    url: "/baogia/moments-stories-en.html",
+    intro: "Here are the detailed Moments & Stories pricing details from Our June Studio. Feel free to take a look and let us know if you have any questions:"
+  },
+  {
+    id: "makeup-en",
+    label: "7. Makeup & Hair",
+    url: "/baogia/makeup-en.html",
+    intro: "Here are the detailed Makeup & Hair pricing details from Our June Studio. Feel free to take a look and let us know if you have any questions:"
   }
 ];
 
@@ -575,6 +620,100 @@ function QuickQuoteModal({ open, onClose, darkMode }) {
         viewText: "#2c2621",
       };
 
+  const renderQuoteGroup = (items, sectionTitle) => (
+    <div style={{ marginBottom: "12px" }}>
+      <div
+        style={{
+          fontSize: "11px",
+          fontWeight: 700,
+          letterSpacing: "0.04em",
+          textTransform: "uppercase",
+          color: palette.subColor,
+          marginBottom: "6px",
+          paddingLeft: "2px",
+        }}
+      >
+        {sectionTitle}
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+        {items.map((item) => {
+          const msgOk = copiedKey === item.id + "-msg";
+          const linkOk = copiedKey === item.id + "-link";
+          return (
+            <div
+              key={item.id}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "6px",
+                backgroundColor: palette.rowBg,
+                border: "1px solid " + palette.rowBorder,
+                borderRadius: "10px",
+                padding: "5px 8px",
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => copyItem(item, false)}
+                style={{
+                  flex: 1,
+                  textAlign: "left",
+                  padding: "6px 8px",
+                  borderRadius: "7px",
+                  border: "none",
+                  backgroundColor: msgOk ? "#2f5d3a" : "transparent",
+                  color: msgOk ? "#ffffff" : palette.itemText,
+                  fontSize: "13px",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                {msgOk ? "✓ Đã copy " + item.label : item.label}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => copyItem(item, true)}
+                style={{
+                  padding: "5px 9px",
+                  borderRadius: "7px",
+                  border: "1px solid " + palette.linkBorder,
+                  backgroundColor: linkOk ? "#2f5d3a" : palette.linkBg,
+                  color: linkOk ? "#ffffff" : palette.linkText,
+                  fontSize: "11px",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {linkOk ? "✓ Link" : "Link"}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setPreviewPkg(item)}
+                style={{
+                  padding: "5px 9px",
+                  borderRadius: "7px",
+                  border: "1px solid " + palette.viewBorder,
+                  backgroundColor: palette.viewBg,
+                  color: palette.viewText,
+                  fontSize: "11px",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                Xem
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+
   const copyItem = async (item, linkOnly = false) => {
     const origin = typeof window !== "undefined" ? window.location.origin : "";
     const fullLink = origin + item.url;
@@ -604,7 +743,9 @@ function QuickQuoteModal({ open, onClose, darkMode }) {
         onClick={(e) => e.stopPropagation()}
         style={{
           width: "100%",
-          maxWidth: "430px",
+          maxWidth: "450px",
+          maxHeight: "88vh",
+          overflowY: "auto",
           backgroundColor: palette.panelBg,
           color: palette.titleColor,
           border: "1px solid " + palette.panelBorder,
@@ -618,14 +759,14 @@ function QuickQuoteModal({ open, onClose, darkMode }) {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            paddingBottom: "12px",
+            paddingBottom: "10px",
             marginBottom: "12px",
             borderBottom: "1px solid " + palette.divider,
           }}
         >
           <div>
             <div style={{ fontSize: "16px", fontWeight: 700, color: palette.titleColor }}>
-              Báo giá nhanh (7 gói)
+              Báo giá nhanh (14 gói)
             </div>
             <div style={{ fontSize: "12px", color: palette.subColor, marginTop: "2px" }}>
               Bấm tên gói để copy lời dẫn + link
@@ -655,82 +796,8 @@ function QuickQuoteModal({ open, onClose, darkMode }) {
           </button>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-          {QUICK_QUOTES.map((item) => {
-            const msgOk = copiedKey === item.id + "-msg";
-            const linkOk = copiedKey === item.id + "-link";
-            return (
-              <div
-                key={item.id}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: "6px",
-                  backgroundColor: palette.rowBg,
-                  border: "1px solid " + palette.rowBorder,
-                  borderRadius: "10px",
-                  padding: "6px 8px",
-                }}
-              >
-                <button
-                  type="button"
-                  onClick={() => copyItem(item, false)}
-                  style={{
-                    flex: 1,
-                    textAlign: "left",
-                    padding: "7px 8px",
-                    borderRadius: "7px",
-                    border: "none",
-                    backgroundColor: msgOk ? "#2f5d3a" : "transparent",
-                    color: msgOk ? "#ffffff" : palette.itemText,
-                    fontSize: "14px",
-                    fontWeight: 600,
-                    cursor: "pointer",
-                  }}
-                >
-                  {msgOk ? "✓ Đã copy " + item.label : item.label}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => copyItem(item, true)}
-                  style={{
-                    padding: "6px 10px",
-                    borderRadius: "7px",
-                    border: "1px solid " + palette.linkBorder,
-                    backgroundColor: linkOk ? "#2f5d3a" : palette.linkBg,
-                    color: linkOk ? "#ffffff" : palette.linkText,
-                    fontSize: "12px",
-                    fontWeight: 600,
-                    cursor: "pointer",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  {linkOk ? "✓ Link" : "Link"}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setPreviewPkg(item)}
-                  style={{
-                    padding: "6px 10px",
-                    borderRadius: "7px",
-                    border: "1px solid " + palette.viewBorder,
-                    backgroundColor: palette.viewBg,
-                    color: palette.viewText,
-                    fontSize: "12px",
-                    fontWeight: 600,
-                    cursor: "pointer",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  Xem
-                </button>
-              </div>
-            );
-          })}
-        </div>
+        {renderQuoteGroup(QUICK_QUOTES_VI, "Tiếng Việt")}
+        {renderQuoteGroup(QUICK_QUOTES_EN, "English")}
       </div>
     </div>
   );
