@@ -2826,7 +2826,12 @@ return () => {
               <div className="grid grid-cols-7 border-b border-[#e6dfd5] text-center pb-2 min-w-[320px]">
                 {['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((dayName, idx) => (<div key={idx} className="text-xs font-semibold text-[#635950]">{dayName}</div>))}
               </div>
-              <div className="grid grid-cols-7 border-l border-t border-[#e6dfd5] min-w-[320px]" style={{ touchAction: "pan-x pan-y" }}>
+              <div className="grid grid-cols-7 border-l border-t border-[#e6dfd5] min-w-[320px]" style={{ touchAction: "pan-x pan-y" }} onWheel={(e) => {
+            if (e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+            if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && typeof window !== "undefined") {
+              window.scrollBy({ top: e.deltaY, left: 0, behavior: "auto" });
+            }
+          }}>
                 {calendarDays.map((cell, idx) => {
                   const todayStr = getVietnamTodayStr();
                   const isToday = cell.dateStr === todayStr;
