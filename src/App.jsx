@@ -414,7 +414,6 @@ export default function App() {
     waitingShowId: null
   });
   const [confirmationModal, setConfirmationModal] = useState({ isOpen: false, type: 'client', show: null });
-
 const hasOpenModal = Boolean(
 selectedCalendarDay ||
 isShowModalOpen ||
@@ -425,7 +424,6 @@ confirmationModal.isOpen ||
 isNotificationOpen ||
 syncDeletePrompt.isOpen
 );
-
 useEffect(() => {
 if (!hasOpenModal) return;
 const prevBodyOverflow = document.body.style.overflow;
@@ -440,7 +438,6 @@ return () => {
   document.body.style.touchAction = prevBodyTouchAction;
 };
 }, [hasOpenModal]);
-
   useEffect(() => {
     if (!selectedCalendarDay) {
       setOpenStatusMenuShowId(null);
@@ -2141,27 +2138,25 @@ return () => {
               <span className="text-[11px] font-semibold text-[#635950] uppercase tracking-wider">Doanh Thu Tổng</span>
               <div>
                 <span className="text-base sm:text-xl font-bold text-[#1c1815] block truncate">{formatCurrencyCompact(monthStats.totalRevenue)}</span>
-                <p className="text-[10px] text-[#635950] font-medium truncate">Còn lại: {formatCurrencyCompact(monthStats.remainingToCollect)}</p>
+                
               </div>
             </div>
             <div className="bg-[#ffffff] p-3 rounded-xl border border-[#e6dfd5] shadow-2xs flex flex-col justify-between space-y-1">
               <span className="text-[11px] font-semibold text-[#a51d24] uppercase tracking-wider">Chi Phí Show</span>
               <div>
                 <span className="text-base sm:text-xl font-bold text-[#a51d24] block truncate">{formatCurrencyCompact(monthStats.totalExpenses)}</span>
-                <p className="text-[10px] text-[#635950] font-medium truncate">Lương ekip & phát sinh</p>
               </div>
             </div>
             <div className="bg-[#ffffff] p-3 rounded-xl border border-[#e6dfd5] shadow-2xs flex flex-col justify-between space-y-1">
               <span className="text-[11px] font-semibold text-[#137333] uppercase tracking-wider">Lợi Nhuận Ròng</span>
               <div>
                 <span className="text-base sm:text-xl font-bold text-[#137333] block truncate">{formatCurrencyCompact(monthStats.netProfit)}</span>
-                <p className="text-[10px] text-[#635950] font-medium truncate">Tổng thu trừ Chi phí</p>
               </div>
             </div>
           </div>
         )}
         {activeTab === 'calendar' && (
-          <div className="bg-[#ffffff] rounded-xl border border-[#e6dfd5] p-3 sm:p-4 shadow-2xs space-y-3">
+          <div className="bg-[#ffffff] rounded-xl border border-[#e6dfd5] p-3 sm:p-2.5 shadow-2xs space-y-3">
             <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-2">
               <h2 className="text-sm font-bold text-[#1c1815]">Tháng {selectedMonth} / {selectedYear}</h2>
               <div className="hidden sm:flex items-center gap-3 text-xs font-normal text-[#635950] flex-wrap">
@@ -2304,7 +2299,7 @@ return () => {
                       : new Date(`${lead.expectedDate}T00:00:00`).toLocaleDateString('vi-VN'))
                     : '';
                   return (
-                    <div key={lead.id} className="bg-[#ffffff] rounded-xl border border-[#e6dfd5] p-4 shadow-2xs space-y-3 hover:border-[#dcd2c4] transition">
+                    <div key={lead.id} className="bg-[#ffffff] rounded-xl border border-[#e6dfd5] p-2.5 shadow-2xs space-y-3 hover:border-[#dcd2c4] transition">
               <div className="flex items-center justify-between gap-2 border-b border-[#e6dfd5] pb-2.5">
                 <div className="flex items-center gap-1.5 min-w-0 flex-1">
                           <h3 className="font-bold text-sm sm:text-base text-[#1c1815] truncate">{lead.clientName}</h3>
@@ -2386,7 +2381,7 @@ return () => {
         )}
         {activeTab === 'analytics' && (
           <div className="space-y-4">
-            <div className="bg-[#ffffff] rounded-xl border border-[#e6dfd5] p-4 sm:p-5 shadow-lg space-y-3">
+            <div className="bg-[#ffffff] rounded-xl border border-[#e6dfd5] p-2.5 sm:p-5 shadow-lg space-y-3">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-[#e6dfd5] pb-3">
                 <div>
                   <h2 className="text-base font-bold text-[#1c1815]">Tổng Kết Tài Chính Cả Năm {selectedYear}</h2>
@@ -2402,24 +2397,24 @@ return () => {
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="bg-[#f7f4ef]/60 p-3.5 rounded-xl border border-[#e6dfd5] space-y-1">
+                <div className="bg-[#f7f4ef]/60 p-2.5 rounded-xl border border-[#e6dfd5] space-y-1">
                   <span className="text-xs text-[#635950] font-medium uppercase tracking-wider">Tổng Doanh Thu Năm</span>
                   <div className="text-lg sm:text-xl font-bold text-[#1c1815]">{formatCurrency(yearlyStats.annualSummary.totalRevenue)}</div>
                   {yearlyStats.annualSummary.totalOtherRevenues > 0 && (
                     <span className="text-[11px] text-[#137333] font-medium block">Gồm thu khác: +{formatCurrencyCompact(yearlyStats.annualSummary.totalOtherRevenues)}</span>
                   )}
                 </div>
-                <div className="bg-[#f7f4ef]/60 p-3.5 rounded-xl border border-[#e6dfd5] space-y-1">
+                <div className="bg-[#f7f4ef]/60 p-2.5 rounded-xl border border-[#e6dfd5] space-y-1">
                   <span className="text-xs text-[#a51d24] font-medium uppercase tracking-wider">Tổng Chi Phí Năm</span>
                   <div className="text-lg sm:text-xl font-bold text-[#a51d24]">{formatCurrency(yearlyStats.annualSummary.totalExpenses)}</div>
                 </div>
-                <div className="bg-[#f7f4ef]/60 p-3.5 rounded-xl border border-[#e6dfd5] space-y-1">
+                <div className="bg-[#f7f4ef]/60 p-2.5 rounded-xl border border-[#e6dfd5] space-y-1">
                   <span className="text-xs text-[#137333] font-medium uppercase tracking-wider">Tổng Lợi Nhuận Ròng Năm</span>
                   <div className="text-lg sm:text-xl font-bold text-[#137333]">{formatCurrency(yearlyStats.annualSummary.totalProfit)}</div>
                 </div>
               </div>
             </div>
-            <div className="bg-[#ffffff] rounded-xl border border-[#e6dfd5] p-4 sm:p-6 shadow-2xs space-y-4">
+            <div className="bg-[#ffffff] rounded-xl border border-[#e6dfd5] p-2.5 sm:p-6 shadow-2xs space-y-4">
               <div>
                 <h3 className="text-sm font-bold text-[#1c1815]">Chi Tiết Theo Từng Tháng</h3>
                 <p className="text-xs text-[#635950] font-medium">Bấm vào từng tháng để xem chi tiết lợi nhuận dịch vụ</p>
@@ -2432,7 +2427,7 @@ return () => {
                   const staffListEntries = Object.entries(item.staffEarnings || {});
                   return (
                     <div key={item.month} className={`bg-[#ffffff] rounded-xl border transition-all ${isExpanded ? 'border-[#dcd2c4] shadow-xs' : 'border-[#e6dfd5] hover:border-[#dcd2c4]'}`}>
-                      <div onClick={() => setExpandedAnalyticsMonth(isExpanded ? null : item.month)} className="p-3 sm:p-4 space-y-2 cursor-pointer">
+                      <div onClick={() => setExpandedAnalyticsMonth(isExpanded ? null : item.month)} className="p-3 sm:p-2.5 space-y-2 cursor-pointer">
                         <div className="flex flex-col sm:flex-row justify-between text-xs font-bold text-[#1c1815] gap-1">
                           <div className="flex items-center gap-2">
                             <span>Tháng {item.month} ({item.count} show)</span>
@@ -2449,7 +2444,7 @@ return () => {
                         </div>
                       </div>
                       {isExpanded && (
-                        <div className="border-t border-[#e6dfd5] p-4 space-y-4 bg-[#f7f4ef]/40 text-xs">
+                        <div className="border-t border-[#e6dfd5] p-2.5 space-y-4 bg-[#f7f4ef]/40 text-xs">
                           <div className="space-y-2">
                             <span className="font-bold text-[11px] text-[#635950] uppercase tracking-wider block">Lợi Nhuận Theo Mảng Dịch Vụ Tháng {item.month}</span>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -2502,7 +2497,7 @@ return () => {
         )}
         {activeTab === 'staff' && (
           <div className="space-y-4">
-            <div className="bg-[#ffffff] rounded-xl border border-[#e6dfd5] p-4 sm:p-5 shadow-2xs flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
+            <div className="bg-[#ffffff] rounded-xl border border-[#e6dfd5] p-2.5 sm:p-5 shadow-2xs flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
               <div>
                 <h2 className="text-base font-bold text-[#1c1815]">Đội Ngũ Nhân Sự Studio</h2>
                 <p className="text-xs text-[#635950] font-medium">Phân chia theo bộ phận Media và Makeup để dễ dàng quản lý</p>
@@ -2512,7 +2507,7 @@ return () => {
               </button>
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <div className="bg-[#ffffff] rounded-xl border border-[#e6dfd5] p-4 sm:p-5 shadow-2xs space-y-3">
+              <div className="bg-[#ffffff] rounded-xl border border-[#e6dfd5] p-2.5 sm:p-5 shadow-2xs space-y-3">
                 <div className="flex justify-between items-center border-b border-[#e6dfd5] pb-2.5">
                   <div className="flex items-center gap-2">
                     <span className="w-2.5 h-2.5 rounded-full bg-[#1d4ed8]"></span>
@@ -2551,7 +2546,7 @@ return () => {
                   </div>
                 )}
               </div>
-              <div className="bg-[#ffffff] rounded-xl border border-[#e6dfd5] p-4 sm:p-5 shadow-2xs space-y-3">
+              <div className="bg-[#ffffff] rounded-xl border border-[#e6dfd5] p-2.5 sm:p-5 shadow-2xs space-y-3">
                 <div className="flex justify-between items-center border-b border-[#e6dfd5] pb-2.5">
                   <div className="flex items-center gap-2">
                     <span className="w-2.5 h-2.5 rounded-full bg-[#9f1239]"></span>
@@ -2592,7 +2587,7 @@ return () => {
               </div>
             </div>
             {otherStaffList.length > 0 && (
-              <div className="bg-[#ffffff] rounded-xl border border-[#e6dfd5] p-4 sm:p-5 shadow-2xs space-y-3">
+              <div className="bg-[#ffffff] rounded-xl border border-[#e6dfd5] p-2.5 sm:p-5 shadow-2xs space-y-3">
                 <div className="flex justify-between items-center border-b border-[#e6dfd5] pb-2.5">
                   <h3 className="font-bold text-xs uppercase tracking-wider text-[#635950]">Bộ Phận Khác / Freelance Hỗ Trợ</h3>
                   <span className="text-[10px] font-semibold bg-[#f2ede6] text-[#4a4036] px-2.5 py-0.5 rounded-full border border-[#dcd2c4]">{otherStaffList.length} nhân sự</span>
@@ -2620,7 +2615,7 @@ return () => {
       </main>
       <button
         onClick={() => (activeTab === 'leads' ? handleOpenLeadModal(null) : handleOpenShowModal())}
-        className="fixed bottom-6 right-6 z-40 bg-[#2c2621] hover:bg-[#4a4036] text-[#f9f6f0] p-3.5 rounded-2xl shadow-lg flex items-center justify-center transition-transform active:scale-95"
+        className="fixed bottom-6 right-6 z-40 bg-[#2c2621] hover:bg-[#4a4036] text-[#f9f6f0] p-2.5 rounded-2xl shadow-lg flex items-center justify-center transition-transform active:scale-95"
         title={activeTab === 'leads' ? 'Thêm khách tư vấn mới' : 'Tạo lịch chụp mới'}
       >
         <Icons.Plus className="w-5 h-5 stroke-[2.5]" />
@@ -2628,7 +2623,7 @@ return () => {
       {isLeadModalOpen && (
         <div className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs flex items-center justify-center p-3">
           <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90dvh]">
-            <div className="p-3.5 border-b border-[#e6dfd5] flex justify-between items-center bg-[#ffffff] shrink-0">
+            <div className="p-2.5 border-b border-[#e6dfd5] flex justify-between items-center bg-[#ffffff] shrink-0">
               <div>
                 <h3 className="font-bold text-xs text-[#1c1815]">
                   {editingLead ? 'Chỉnh Sửa Khách Đang Tư Vấn' : 'Thêm Khách Hàng Đang Tư Vấn'}
@@ -2639,7 +2634,7 @@ return () => {
               </div>
               <button onClick={() => setIsLeadModalOpen(false)} className="text-[#635950] hover:text-[#1c1815]"><Icons.X className="w-4 h-4" /></button>
             </div>
-            <form onSubmit={handleSaveLead} autoComplete="off" className="ojs-scroll p-3.5 sm:p-4 space-y-2.5 overflow-y-auto flex-1 text-[11px]">
+            <form onSubmit={handleSaveLead} autoComplete="off" className="ojs-scroll p-2.5 sm:p-2.5 space-y-2.5 overflow-y-auto flex-1 text-[11px]">
               <div className="space-y-1">
                 <label className="block text-[11px] font-bold text-[#4a4036]">Tên Khách Hàng *</label>
                 <input
@@ -2703,7 +2698,7 @@ return () => {
                   </button>
                 )}
                 {isLeadDatePickerOpen && (
-                  <div className="absolute left-0 top-full mt-1.5 z-50 bg-[#ffffff] border border-[#dcd2c4] rounded-2xl shadow-2xl p-4 w-full sm:w-[340px] space-y-3">
+                  <div className="absolute left-0 top-full mt-1.5 z-50 bg-[#ffffff] border border-[#dcd2c4] rounded-2xl shadow-2xl p-2.5 w-full sm:w-[340px] space-y-3">
                     <div className="flex justify-between items-center border-b border-[#e6dfd5] pb-2">
                       <div className="flex items-center gap-1">
                         <button type="button" onClick={() => { if (leadPickerMonth === 1) { setLeadPickerMonth(12); setLeadPickerYear(leadPickerYear - 1); } else { setLeadPickerMonth(leadPickerMonth - 1); } }} className="p-1 rounded hover:bg-[#f2ede6] text-[#635950]"><Icons.ChevronLeft className="w-4 h-4" /></button>
@@ -2820,7 +2815,7 @@ return () => {
       {isNotificationOpen && (
         <div className="fixed inset-0 z-[75] bg-[#1c1815]/55 backdrop-blur-xs flex items-center justify-center p-3">
           <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[88dvh]">
-            <div className="p-4 border-b border-[#e6dfd5] flex justify-between items-center bg-[#ffffff] shrink-0">
+            <div className="p-2.5 border-b border-[#e6dfd5] flex justify-between items-center bg-[#ffffff] shrink-0">
               <div>
                 <h3 className="font-bold text-sm text-[#1c1815]">Thông Báo & Nhật Ký Thao Tác</h3>
                 <p className="text-xs text-[#635950] mt-0.5">
@@ -2835,7 +2830,7 @@ return () => {
                 <Icons.X className="w-5 h-5" />
               </button>
             </div>
-            <div className="ojs-scroll p-3.5 space-y-2.5 overflow-y-auto flex-1 text-xs">
+            <div className="ojs-scroll p-2.5 space-y-2.5 overflow-y-auto flex-1 text-xs">
               {activityLogs.length === 0 ? (
                 <p className="text-center text-[#635950] italic py-8">Chưa có thông báo thao tác nào được ghi nhận.</p>
               ) : (
@@ -2889,7 +2884,7 @@ return () => {
       {syncDeletePrompt.isOpen && (
         <div className="fixed inset-0 z-[70] bg-[#1c1815]/55 backdrop-blur-xs flex items-center justify-center p-3">
           <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[88dvh]">
-            <div className="p-4 border-b border-[#e6dfd5] flex justify-between items-center bg-[#ffffff] shrink-0">
+            <div className="p-2.5 border-b border-[#e6dfd5] flex justify-between items-center bg-[#ffffff] shrink-0">
               <div>
                 <h3 className="font-bold text-sm text-[#1c1815]">Xác Nhận Xóa Lịch Trên Google Calendar</h3>
                 <p className="text-xs text-[#635950] mt-0.5">
@@ -2913,7 +2908,7 @@ return () => {
                 <button type="button" onClick={() => toggleAllSyncCandidates(false)} className="font-semibold text-[#635950] hover:underline">Bỏ chọn tất cả</button>
               </div>
             </div>
-            <div className="ojs-scroll p-3.5 space-y-2 overflow-y-auto flex-1 text-xs">
+            <div className="ojs-scroll p-2.5 space-y-2 overflow-y-auto flex-1 text-xs">
               {syncDeletePrompt.candidates.map((item) => (
                 <label
                   key={item.id}
@@ -2941,7 +2936,7 @@ return () => {
                 </label>
               ))}
             </div>
-            <div className="p-3.5 bg-[#ffffff] border-t border-[#e6dfd5] flex justify-end gap-2 shrink-0">
+            <div className="p-2.5 bg-[#ffffff] border-t border-[#e6dfd5] flex justify-end gap-2 shrink-0">
               <button
                 type="button"
                 disabled={syncDeletePrompt.isExecuting}
@@ -2967,11 +2962,11 @@ return () => {
       {isStaffModalOpen && (
         <div className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs flex items-center justify-center p-3">
           <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-xl w-full max-w-sm overflow-hidden flex flex-col max-h-[90dvh]">
-            <div className="p-4 border-b border-[#e6dfd5] flex justify-between items-center bg-[#ffffff] shrink-0">
+            <div className="p-2.5 border-b border-[#e6dfd5] flex justify-between items-center bg-[#ffffff] shrink-0">
               <h3 className="font-bold text-sm text-[#1c1815]">{editingStaff ? 'Chỉnh Sửa Thông Tin Nhân Sự' : 'Thêm Nhân Sự Mới'}</h3>
               <button onClick={() => setIsStaffModalOpen(false)} className="text-[#635950] hover:text-[#1c1815]"><Icons.X className="w-5 h-5" /></button>
             </div>
-            <form onSubmit={handleSaveStaff} autoComplete="off" className="ojs-scroll p-4 space-y-3 overflow-y-auto flex-1 text-xs">
+            <form onSubmit={handleSaveStaff} autoComplete="off" className="ojs-scroll p-2.5 space-y-3 overflow-y-auto flex-1 text-xs">
               <div>
                 <label className="block font-bold text-[#4a4036] mb-1">Tên Nhân Sự *</label>
                 <input type="text" required value={staffFormData.name} onChange={(e) => setStaffFormData({ ...staffFormData, name: e.target.value })} style={{ fontSize: '16px' }} className="w-full px-2.5 py-1.5 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#1c1815]" />
@@ -3001,7 +2996,7 @@ return () => {
       {selectedStaffForModal && (
         <div className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs flex items-center justify-center p-3">
           <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[85dvh]">
-            <div className="p-4 sm:px-5 flex justify-between items-center border-b border-[#e6dfd5] bg-[#ffffff] shrink-0">
+            <div className="p-2.5 sm:px-5 flex justify-between items-center border-b border-[#e6dfd5] bg-[#ffffff] shrink-0">
               <div>
                 <div className="flex items-center gap-2">
                   <h3 className="font-bold text-sm text-[#1c1815]">Lịch Chụp & Lương Năm {selectedYear} Của: <span className="text-[#137333]">{selectedStaffForModal.name}</span></h3>
@@ -3018,7 +3013,7 @@ return () => {
               </div>
               <button onClick={() => setSelectedStaffForModal(null)} className="text-[#635950] hover:text-[#1c1815] p-1"><Icons.X className="w-5 h-5" /></button>
             </div>
-            <div className="ojs-scroll p-4 sm:p-5 space-y-3 overflow-y-auto flex-1">
+            <div className="ojs-scroll p-2.5 sm:p-5 space-y-3 overflow-y-auto flex-1">
               {(() => {
                 const staffShows = getStaffYearlyShows(selectedStaffForModal.name);
                 if (staffShows.length === 0) {
@@ -3072,7 +3067,7 @@ return () => {
       {isShowModalOpen && (
         <div className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs flex items-center justify-center p-3">
           <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90dvh]">
-            <div className="p-3.5 border-b border-[#e6dfd5] flex justify-between items-center bg-[#ffffff] shrink-0">
+            <div className="p-2.5 border-b border-[#e6dfd5] flex justify-between items-center bg-[#ffffff] shrink-0">
               <div>
                 <h3 className="font-bold text-xs text-[#1c1815]">
                   {editingShow
@@ -3089,7 +3084,7 @@ return () => {
               </div>
               <button onClick={() => { setIsShowModalOpen(false); setConvertingLead(null); }} className="text-[#635950] hover:text-[#1c1815]"><Icons.X className="w-4 h-4" /></button>
             </div>
-            <form onSubmit={handleSaveShow} autoComplete="off" className="ojs-scroll p-3.5 sm:p-4 space-y-2.5 overflow-y-auto flex-1 text-[11px]">
+            <form onSubmit={handleSaveShow} autoComplete="off" className="ojs-scroll p-2.5 sm:p-2.5 space-y-2.5 overflow-y-auto flex-1 text-[11px]">
               <div className="space-y-2.5">
                 <div className="space-y-1">
                   <label className="block text-[11px] font-bold text-[#4a4036]">Gói Dịch Vụ *</label>
@@ -3124,7 +3119,7 @@ return () => {
                     <span className="text-[10px] text-[#137333] bg-[#ffffff] px-2 py-0.5 rounded border border-[#dcd2c4]">Chọn lịch ▾</span>
                   </div>
                   {isDateRangePickerOpen && (
-                    <div className="absolute left-0 top-full mt-1.5 z-50 bg-[#ffffff] border border-[#dcd2c4] rounded-2xl shadow-2xl p-4 w-full sm:w-[340px] space-y-3">
+                    <div className="absolute left-0 top-full mt-1.5 z-50 bg-[#ffffff] border border-[#dcd2c4] rounded-2xl shadow-2xl p-2.5 w-full sm:w-[340px] space-y-3">
                       <div className="flex justify-between items-center border-b border-[#e6dfd5] pb-2">
                         <div className="flex items-center gap-1">
                           <button type="button" onClick={() => { if (pickerMonth === 1) { setPickerMonth(12); setPickerYear(pickerYear - 1); } else { setPickerMonth(pickerMonth - 1); } }} className="p-1 rounded hover:bg-[#f2ede6] text-[#635950]"><Icons.ChevronLeft className="w-4 h-4" /></button>
@@ -3299,7 +3294,7 @@ return () => {
           className="fixed inset-0 z-50 bg-[#1c1815]/40 backdrop-blur-xs flex items-center justify-center p-3"
         >
           <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90dvh]">
-            <div className="p-4 sm:px-5 flex justify-between items-center border-b border-[#e6dfd5] bg-[#ffffff] shrink-0">
+            <div className="p-2.5 sm:px-5 flex justify-between items-center border-b border-[#e6dfd5] bg-[#ffffff] shrink-0">
               <div>
                 <h3 className="font-bold text-[#1c1815]">
                   {selectedCalendarDay.focusedShowId ? 'Chi Tiết Show' : `Lịch Ngày ${new Date(`${selectedCalendarDay.dateStr}T00:00:00`).toLocaleDateString('vi-VN')}`}
@@ -3312,7 +3307,7 @@ return () => {
               </div>
               <button onClick={() => setSelectedCalendarDay(null)} className="text-[#635950] hover:text-[#1c1815]"><Icons.X className="w-5 h-5" /></button>
             </div>
-            <div className="ojs-scroll p-4 sm:p-5 space-y-3.5 overflow-y-auto flex-1">
+            <div className="ojs-scroll p-2.5 sm:p-5 space-y-3.5 overflow-y-auto flex-1">
               {visibleDetailShows.length === 0 ? (
                 <div className="text-center py-6 space-y-3">
                   <p className="text-xs text-[#635950] font-medium">Chưa có lịch hẹn hoặc show nào trong ngày này.</p>
@@ -3338,7 +3333,7 @@ return () => {
                   const isStatusMenuOpen = openStatusMenuShowId === show.id;
                   const timeText = formatTimeRange(show.startTime, show.endTime);
                   return (
-                    <div key={show.id} className="bg-[#f7f4ef]/50 p-3.5 rounded-xl border border-[#e6dfd5] space-y-3">
+                    <div key={show.id} className="bg-[#f7f4ef]/50 p-2.5 rounded-xl border border-[#e6dfd5] space-y-3">
                       <div className="flex justify-between items-start gap-2 border-b border-[#e6dfd5] pb-2">
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 flex-wrap">
@@ -3536,7 +3531,7 @@ return () => {
         return (
           <div className="fixed inset-0 z-[60] bg-[#1c1815]/75 backdrop-blur-md flex items-center justify-center p-3">
             <div className="bg-[#ffffff] rounded-2xl border border-[#e6dfd5] shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[90dvh]">
-              <div className="p-3.5 border-b border-[#e6dfd5] flex justify-between items-center bg-[#ffffff] shrink-0">
+              <div className="p-2.5 border-b border-[#e6dfd5] flex justify-between items-center bg-[#ffffff] shrink-0">
                 <span className="font-bold text-xs uppercase tracking-wider text-[#635950]">
                   {confirmationModal.type === 'client' ? '📋 Phiếu Xác Nhận Dành Cho Khách Hàng' : '📌 Phiếu Xếp Lịch Cho Nhân Sự'}
                 </span>
@@ -3575,7 +3570,7 @@ return () => {
                       )}
                     </div>
                     {!isNonCommercialPackage(confirmationModal.show.packageType) && (
-                      <div className="bg-[#f7f4ef] p-3.5 rounded-xl border border-[#e6dfd5] space-y-1.5">
+                      <div className="bg-[#f7f4ef] p-2.5 rounded-xl border border-[#e6dfd5] space-y-1.5">
                         <div className="flex justify-between text-[#4a4036]"><span>Giá hợp đồng:</span><strong className="text-[#1c1815]">{formatCurrency(contractAmt)}</strong></div>
                         {otherRevenuesList.length > 0 && (
                           <div className="space-y-1 pt-1 border-t border-dashed border-[#dcd2c4]">
