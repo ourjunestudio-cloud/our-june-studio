@@ -1983,13 +1983,12 @@ return () => {
               <button
                 type="button"
                 onClick={handleOpenNotifications}
-                className="relative text-[10px] font-bold px-2 py-1 rounded-lg bg-[#f7f4ef] text-[#1c1815] border border-[#dcd2c4] hover:bg-[#e8dfd2] transition flex items-center gap-1 whitespace-nowrap"
+                className="relative inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#f7f4ef] text-[#1c1815] border border-[#dcd2c4] hover:bg-[#e8dfd2] transition shrink-0"
                 title="Xem lịch sử thêm, sửa, xóa trên web và khôi phục nếu cần"
               >
-                <Icons.Bell className="w-3.5 h-3.5 text-[#4a4036] shrink-0" />
-                <span>Thông báo</span>
+                <Icons.Bell className="relative inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#f7f4ef] text-[#1c1815] border border-[#dcd2c4] hover:bg-[#e8dfd2] transition shrink-0" />
                 {unreadLogsCount > 0 && (
-                  <span className="bg-rose-700 text-white text-[9px] font-bold px-1.5 py-0.2 rounded-full leading-tight">
+                  <span className="relative inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#f7f4ef] text-[#1c1815] border border-[#dcd2c4] hover:bg-[#e8dfd2] transition shrink-0">
                     {unreadLogsCount > 99 ? '99+' : unreadLogsCount}
                   </span>
                 )}
@@ -1998,19 +1997,19 @@ return () => {
                 <button
                   type="button"
                   onClick={handleSmartSyncWithGoogle}
-                  className="text-[10px] font-bold px-2 py-1 rounded-lg bg-[#e6f4ea] text-[#137333] border border-[#ceead6] hover:bg-[#ceead6] transition flex items-center gap-1 whitespace-nowrap"
+                  className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#e6f4ea] text-[#137333] border border-[#ceead6] hover:bg-[#ceead6] transition text-xs font-bold shrink-0"
                   title="Đã kết nối Google Calendar — bấm để đồng bộ lịch ngay"
                 >
-                  <span>📱 Đồng bộ Google</span>
+                  <span><span className="leading-none">↻</span></span>
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={handleConnectGoogle}
-                  className="text-[10px] font-bold px-2 py-1 rounded-lg bg-[#fdf2f2] text-[#991b1b] border border-[#fecaca] animate-pulse transition flex items-center gap-1 whitespace-nowrap"
+                  className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#fdf2f2] text-[#991b1b] border border-[#fecaca] animate-pulse transition text-xs font-bold shrink-0"
                   title="Chưa kết nối Google Calendar — bấm để kết nối ngay"
                 >
-                  <span>⚠️ Kết nối Google</span>
+                  <span><span className="leading-none">!</span></span>
                 </button>
               )}
             </div>
