@@ -2822,11 +2822,11 @@ return () => {
                 <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#166534]"></span> Show Chụp Hình</span>
               </div>
             </div>
-            <div className="w-full overflow-x-auto ojs-scroll">
+            <div className="w-full overflow-x-auto md:overflow-y-visible ojs-scroll" style={{ overflowY: "visible" }}>
               <div className="grid grid-cols-7 border-b border-[#e6dfd5] text-center pb-2 min-w-[320px]">
                 {['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((dayName, idx) => (<div key={idx} className="text-xs font-semibold text-[#635950]">{dayName}</div>))}
               </div>
-              <div className="grid grid-cols-7 border-l border-t border-[#e6dfd5] min-w-[320px]">
+              <div className="grid grid-cols-7 border-l border-t border-[#e6dfd5] min-w-[320px]" style={{ touchAction: "pan-x pan-y" }}>
                 {calendarDays.map((cell, idx) => {
                   const todayStr = getVietnamTodayStr();
                   const isToday = cell.dateStr === todayStr;
