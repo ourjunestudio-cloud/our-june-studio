@@ -480,6 +480,22 @@ function PdfPagesViewer({ pdfUrl, title, onBack, onClose }) {
 function QuickQuoteModal({ open, onClose, darkMode }) {
   const [copiedKey, setCopiedKey] = React.useState(null);
   const [previewPkg, setPreviewPkg] = React.useState(null);
+
+  React.useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        if (previewPkg) {
+          setPreviewPkg(null);
+        } else {
+          onClose();
+        }
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [open, previewPkg, onClose]);
   const [isDark, setIsDark] = React.useState(Boolean(darkMode));
 
   React.useEffect(() => {
