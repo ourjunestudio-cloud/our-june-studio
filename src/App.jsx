@@ -251,6 +251,229 @@ const QUICK_QUOTES = [
   }
 ];
 
+function PdfPagesViewer({ pdfUrl, title, onBack, onClose }) {
+  const containerRef = React.useRef(null);
+  const [status, setStatus] = React.useState("loading");
+
+  React.useEffect(() => {
+    let cancelled = false;
+
+    async function loadPdfjs() {
+      if (window.pdfjsLib) return window.pdfjsLib;
+      await new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+        script.async = true;
+        script.onload = resolve;
+        script.onerror = reject;
+        document.head.appendChild(script);
+      });
+      return window.pdfjsLib;
+    }
+
+    async function renderAllPages() {
+      try {
+        setStatus("loading");
+        const pdfjsLib = await loadPdfjs();
+        if (cancelled) return;
+        pdfjsLib.GlobalWorkerOptions.workerSrc =
+          "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+        const loadingTask = pdfjsLib.getDocument(pdfUrl);
+        const pdf = await loadingTask.promise;
+        if (cancelled) return;
+
+        const host = containerRef.current;
+        if (!host) return;
+        host.innerHTML = "";
+
+        const hostWidth = Math.max(host.clientWidth - 24, 280);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+          if (cancelled) return;
+          const page = await pdf.getPage(pageNum);
+          const unscaledViewport = page.getViewport({ scale: 1 });
+          const scale = (hostWidth / unscaledViewport.width) * dpr;
+          const viewport = page.getViewport({ scale });
+
+          const canvas = document.createElement("canvas");
+          const ctx = canvas.getContext("2d");
+          canvas.width = Math.floor(viewport.width);
+          canvas.height = Math.floor(viewport.height);
+          canvas.style.width = hostWidth + "px";
+          canvas.style.height = "auto";
+          canvas.style.display = "block";
+          canvas.style.margin = "0 auto 14px auto";
+          canvas.style.borderRadius = "10px";
+          canvas.style.backgroundColor = "#ffffff";
+          canvas.style.boxShadow = "0 8px 24px rgba(0,0,0,0.25)";
+
+          await page.render({ canvasContext: ctx, viewport }).promise;
+          if (!cancelled) {
+            host.appendChild(canvas);
+          }
+        }
+
+        if (!cancelled) {
+          setStatus("ready");
+        }
+      } catch (e) {
+        console.error("Lỗi hiển thị PDF:", e);
+        if (!cancelled) {
+          setStatus("error");
+        }
+      }
+    }
+
+    renderAllPages();
+    return () => {
+      cancelled = true;
+    };
+  }, [pdfUrl]);
+
+  return (
+    <div
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 10000,
+        backgroundColor: "#141312",
+        display: "flex",
+        flexDirection: "column",
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "8px",
+          padding: "10px 12px",
+          backgroundColor: "#1c1a18",
+          borderBottom: "1px solid #2e2a26",
+          color: "#f5f2ec",
+          flexShrink: 0,
+        }}
+      >
+        <button
+          type="button"
+          onClick={onBack}
+          style={{
+            padding: "7px 11px",
+            borderRadius: "8px",
+            border: "1px solid #3a3530",
+            backgroundColor: "#2a2724",
+            color: "#ffffff",
+            fontSize: "12px",
+            fontWeight: 700,
+            cursor: "pointer",
+            whiteSpace: "nowrap",
+          }}
+        >
+          ← Quay lại
+        </button>
+
+        <div
+          style={{
+            flex: 1,
+            fontSize: "13px",
+            fontWeight: 600,
+            color: "#f5f2ec",
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            textAlign: "center",
+          }}
+        >
+          {title}
+        </div>
+
+        <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+          <a
+            href={pdfUrl}
+            download
+            style={{
+              padding: "7px 9px",
+              borderRadius: "8px",
+              border: "1px solid #3a3530",
+              backgroundColor: "#25221f",
+              color: "#f5f2ec",
+              fontSize: "11px",
+              fontWeight: 600,
+              textDecoration: "none",
+              whiteSpace: "nowrap",
+            }}
+          >
+            Tải PDF
+          </a>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Thoát hẳn"
+            style={{
+              width: "32px",
+              height: "32px",
+              borderRadius: "8px",
+              border: "1px solid #3a3530",
+              backgroundColor: "#f7f4ef",
+              color: "#1c1815",
+              fontSize: "14px",
+              fontWeight: 700,
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <div
+        style={{
+          flex: 1,
+          overflowY: "auto",
+          WebkitOverflowScrolling: "touch",
+          padding: "12px",
+        }}
+      >
+        {status === "loading" && (
+          <div style={{ textAlign: "center", color: "#d8cfc3", padding: "24px", fontSize: "13px" }}>
+            Đang tải đầy đủ các trang báo giá...
+          </div>
+        )}
+        {status === "error" && (
+          <div style={{ textAlign: "center", padding: "24px", color: "#f5f2ec" }}>
+            <div style={{ marginBottom: "12px", fontSize: "13px" }}>
+              Không tải được khung xem trên trình duyệt này.
+            </div>
+            <a
+              href={pdfUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                display: "inline-block",
+                padding: "8px 14px",
+                borderRadius: "8px",
+                backgroundColor: "#f7f4ef",
+                color: "#1c1815",
+                fontWeight: 700,
+                fontSize: "13px",
+                textDecoration: "none",
+              }}
+            >
+              Mở file PDF trực tiếp
+            </a>
+          </div>
+        )}
+        <div ref={containerRef} />
+      </div>
+    </div>
+  );
+}
+
 function QuickQuoteModal({ open, onClose, darkMode }) {
   const [copiedKey, setCopiedKey] = React.useState(null);
   const [previewPkg, setPreviewPkg] = React.useState(null);
@@ -279,94 +502,15 @@ function QuickQuoteModal({ open, onClose, darkMode }) {
   if (previewPkg) {
     const pdfUrl = previewPkg.url.replace(/\.html$/, ".pdf");
     return (
-      <div
-        style={{
-          position: "fixed",
-          inset: 0,
-          zIndex: 10000,
-          backgroundColor: "#141312",
-          display: "flex",
-          flexDirection: "column",
+      <PdfPagesViewer
+        pdfUrl={pdfUrl}
+        title={previewPkg.label}
+        onBack={() => setPreviewPkg(null)}
+        onClose={() => {
+          setPreviewPkg(null);
+          onClose();
         }}
-      >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "8px",
-            padding: "10px 12px",
-            backgroundColor: "#1c1a18",
-            borderBottom: "1px solid #2e2a26",
-            color: "#f5f2ec",
-            flexShrink: 0,
-          }}
-        >
-          <button
-            type="button"
-            onClick={() => setPreviewPkg(null)}
-            style={{
-              padding: "7px 12px",
-              borderRadius: "8px",
-              border: "1px solid #3a3530",
-              backgroundColor: "#2a2724",
-              color: "#ffffff",
-              fontSize: "13px",
-              fontWeight: 700,
-              cursor: "pointer",
-              whiteSpace: "nowrap",
-            }}
-          >
-            ← Quay lại
-          </button>
-
-          <div
-            style={{
-              flex: 1,
-              fontSize: "13px",
-              fontWeight: 600,
-              color: "#f5f2ec",
-              whiteSpace: "nowrap",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              textAlign: "center",
-            }}
-          >
-            {previewPkg.label}
-          </div>
-
-          <a
-            href={pdfUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              padding: "7px 11px",
-              borderRadius: "8px",
-              border: "1px solid #3a3530",
-              backgroundColor: "#f7f4ef",
-              color: "#1c1815",
-              fontSize: "12px",
-              fontWeight: 700,
-              textDecoration: "none",
-              whiteSpace: "nowrap",
-            }}
-          >
-            Mở PDF
-          </a>
-        </div>
-
-        <iframe
-          src={pdfUrl}
-          title={previewPkg.label}
-          style={{
-            flex: 1,
-            width: "100%",
-            height: "100%",
-            border: "none",
-            backgroundColor: "#f7f4ef",
-          }}
-        />
-      </div>
+      />
     );
   }
 
