@@ -1983,12 +1983,12 @@ return () => {
               <button
                 type="button"
                 onClick={handleOpenNotifications}
-                className="relative inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#f7f4ef] text-[#1c1815] border border-[#dcd2c4] hover:bg-[#e8dfd2] transition shrink-0"
+                className="relative inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#f7f4ef] text-[#635950] border border-[#dcd2c4] hover:bg-[#e8dfd2] hover:text-[#1c1815] transition shrink-0"
                 title="Xem lịch sử thêm, sửa, xóa trên web và khôi phục nếu cần"
               >
-                <Icons.Bell className="relative inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#f7f4ef] text-[#1c1815] border border-[#dcd2c4] hover:bg-[#e8dfd2] transition shrink-0" />
+                <Icons.Bell className="w-3.5 h-3.5 text-[#635950] stroke-[1.75] shrink-0" />
                 {unreadLogsCount > 0 && (
-                  <span className="relative inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#f7f4ef] text-[#1c1815] border border-[#dcd2c4] hover:bg-[#e8dfd2] transition shrink-0">
+                  <span className="relative inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#f7f4ef] text-[#635950] border border-[#dcd2c4] hover:bg-[#e8dfd2] hover:text-[#1c1815] transition shrink-0">
                     {unreadLogsCount > 99 ? '99+' : unreadLogsCount}
                   </span>
                 )}
