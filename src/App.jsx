@@ -2358,7 +2358,7 @@ return () => {
                             </p>
                           )}
                         </div>
-                        <div className="bg-[#f7f4ef]/70 p-2.5 rounded-lg border border-[#e6dfd5] space-y-1">
+                        <div className="flex-1 min-w-0 bg-[#f7f4ef]/70 p-2.5 rounded-lg border border-[#e6dfd5] space-y-1">
                           <span className="font-bold text-[11px] text-[#635950] uppercase tracking-wider block">Lưu Ý & Yêu Cầu Của Khách:</span>
                           <p className="text-[#1c1815] leading-relaxed whitespace-pre-wrap">
                             {lead.requirementsNote || ''}
