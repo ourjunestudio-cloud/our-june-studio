@@ -253,6 +253,7 @@ const QUICK_QUOTES = [
 
 function QuickQuoteModal({ open, onClose, darkMode }) {
   const [copiedKey, setCopiedKey] = React.useState(null);
+  const [previewPkg, setPreviewPkg] = React.useState(null);
   const [isDark, setIsDark] = React.useState(Boolean(darkMode));
 
   React.useEffect(() => {
@@ -274,6 +275,100 @@ function QuickQuoteModal({ open, onClose, darkMode }) {
   }, [open, darkMode]);
 
   if (!open) return null;
+
+  if (previewPkg) {
+    const pdfUrl = previewPkg.url.replace(/\.html$/, ".pdf");
+    return (
+      <div
+        style={{
+          position: "fixed",
+          inset: 0,
+          zIndex: 10000,
+          backgroundColor: "#141312",
+          display: "flex",
+          flexDirection: "column",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "8px",
+            padding: "10px 12px",
+            backgroundColor: "#1c1a18",
+            borderBottom: "1px solid #2e2a26",
+            color: "#f5f2ec",
+            flexShrink: 0,
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setPreviewPkg(null)}
+            style={{
+              padding: "7px 12px",
+              borderRadius: "8px",
+              border: "1px solid #3a3530",
+              backgroundColor: "#2a2724",
+              color: "#ffffff",
+              fontSize: "13px",
+              fontWeight: 700,
+              cursor: "pointer",
+              whiteSpace: "nowrap",
+            }}
+          >
+            ← Quay lại
+          </button>
+
+          <div
+            style={{
+              flex: 1,
+              fontSize: "13px",
+              fontWeight: 600,
+              color: "#f5f2ec",
+              whiteSpace: "nowrap",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              textAlign: "center",
+            }}
+          >
+            {previewPkg.label}
+          </div>
+
+          <a
+            href={pdfUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              padding: "7px 11px",
+              borderRadius: "8px",
+              border: "1px solid #3a3530",
+              backgroundColor: "#f7f4ef",
+              color: "#1c1815",
+              fontSize: "12px",
+              fontWeight: 700,
+              textDecoration: "none",
+              whiteSpace: "nowrap",
+            }}
+          >
+            Mở PDF
+          </a>
+        </div>
+
+        <iframe
+          src={pdfUrl}
+          title={previewPkg.label}
+          style={{
+            flex: 1,
+            width: "100%",
+            height: "100%",
+            border: "none",
+            backgroundColor: "#f7f4ef",
+          }}
+        />
+      </div>
+    );
+  }
 
   const palette = isDark
     ? {
@@ -452,10 +547,9 @@ function QuickQuoteModal({ open, onClose, darkMode }) {
                   {linkOk ? "✓ Link" : "Link"}
                 </button>
 
-                <a
-                  href={item.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <button
+                  type="button"
+                  onClick={() => setPreviewPkg(item)}
                   style={{
                     padding: "6px 10px",
                     borderRadius: "7px",
@@ -464,12 +558,12 @@ function QuickQuoteModal({ open, onClose, darkMode }) {
                     color: palette.viewText,
                     fontSize: "12px",
                     fontWeight: 600,
-                    textDecoration: "none",
+                    cursor: "pointer",
                     whiteSpace: "nowrap",
                   }}
                 >
                   Xem
-                </a>
+                </button>
               </div>
             );
           })}
