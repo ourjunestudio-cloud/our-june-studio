@@ -2501,9 +2501,7 @@ return () => {
               <div>
                 
               </div>
-              <button onClick={() => handleOpenStaffModal(null)} className="bg-[#2c2621] text-[#f9f6f0] hover:bg-[#4a4036] px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition self-end sm:self-auto">
-                <Icons.Plus className="w-4 h-4 text-[#dcd2c4]" /> Thêm Nhân Sự Mới
-              </button>
+              
         </div>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div className="bg-[#ffffff] rounded-xl border border-[#e6dfd5] p-2.5 sm:p-5 shadow-2xs space-y-3">
@@ -2613,9 +2611,9 @@ return () => {
         )}
       </main>
       <button
-              onClick={() => (activeTab === 'ekip' ? handleOpenStaffModal(null) : activeTab === 'leads' ? handleOpenLeadModal(null) : handleOpenShowModal())}
+              onClick={() => (activeTab === 'staff' ? handleOpenStaffModal(null) : activeTab === 'leads' ? handleOpenLeadModal(null) : handleOpenShowModal())}
         className="fixed bottom-6 right-6 z-40 bg-[#2c2621] hover:bg-[#4a4036] text-[#f9f6f0] p-2.5 rounded-2xl shadow-lg flex items-center justify-center transition-transform active:scale-95"
-              title={activeTab === 'ekip' ? 'Thêm nhân sự mới' : activeTab === 'leads' ? 'Thêm khách tư vấn mới' : 'Tạo lịch chụp mới'}
+              title={activeTab === 'staff' ? 'Thêm nhân sự mới' : activeTab === 'leads' ? 'Thêm khách tư vấn mới' : 'Tạo lịch chụp mới'}
       >
         <Icons.Plus className="w-5 h-5 stroke-[2.5]" />
       </button>
