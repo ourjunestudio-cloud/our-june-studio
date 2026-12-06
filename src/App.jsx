@@ -1824,7 +1824,7 @@ return () => {
   return (
     <div
       style={{ backgroundColor: isDarkMode ? '#141210' : '#f7f4ef' }}
-      className={`${isDarkMode ? 'ojs-dark' : ''} min-h-dvh w-full bg-[#f7f4ef] text-[#2c2621] font-sans pb-24 selection:bg-[#e0d6c8] transition-colors duration-200`}
+      className={`${isDarkMode ? 'ojs-dark' : ''} min-h-dvh w-full bg-[#f7f4ef] text-[#2c2621] font-sans pb-24 selection:bg-[#e0d6c8] transition-colors duration-200`} style={activeTab === 'calendar' ? { backgroundColor: '#ffffff', borderColor: '#dcd2c4' } : undefined}
     >
       <style>{`
         .ojs-scroll {
@@ -2078,15 +2078,15 @@ return () => {
                 <Icons.Calendar className="w-3.5 h-3.5 text-[#85786c]" />
                 <span>Lịch</span>
               </button>
-              <button onClick={() => setActiveTab('leads')} className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg transition-all flex items-center justify-center gap-1.5 whitespace-nowrap text-xs font-medium ${activeTab === 'leads' ? 'bg-[#ffffff] text-[#1c1815] font-semibold border border-[#dcd2c4] shadow-2xs' : 'text-[#635950] hover:text-[#1c1815]'}`}>
+              <button onClick={() => setActiveTab('leads')} className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg transition-all flex items-center justify-center gap-1.5 whitespace-nowrap text-xs font-medium ${activeTab === 'leads' ? 'bg-[#ffffff] text-[#1c1815] font-semibold border border-[#dcd2c4] shadow-2xs' : 'text-[#635950] hover:text-[#1c1815]'}`} style={activeTab === 'leads' ? { backgroundColor: '#ffffff', borderColor: '#dcd2c4' } : undefined}>
                 <Icons.UserCheck className="w-3.5 h-3.5 text-[#85786c]" />
                 <span>Khách Hàng</span>
               </button>
-              <button onClick={() => setActiveTab('analytics')} className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg transition-all flex items-center justify-center gap-1.5 whitespace-nowrap text-xs font-medium ${activeTab === 'analytics' ? 'bg-[#ffffff] text-[#1c1815] font-semibold border border-[#dcd2c4] shadow-2xs' : 'text-[#635950] hover:text-[#1c1815]'}`}>
+              <button onClick={() => setActiveTab('analytics')} className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg transition-all flex items-center justify-center gap-1.5 whitespace-nowrap text-xs font-medium ${activeTab === 'analytics' ? 'bg-[#ffffff] text-[#1c1815] font-semibold border border-[#dcd2c4] shadow-2xs' : 'text-[#635950] hover:text-[#1c1815]'}`} style={activeTab === 'analytics' ? { backgroundColor: '#ffffff', borderColor: '#dcd2c4' } : undefined}>
                 <Icons.TrendingUp className="w-3.5 h-3.5 text-[#137333]" />
                 <span>Thống Kê</span>
               </button>
-              <button onClick={() => setActiveTab('staff')} className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg transition-all flex items-center justify-center gap-1.5 whitespace-nowrap text-xs font-medium ${activeTab === 'staff' ? 'bg-[#ffffff] text-[#1c1815] font-semibold border border-[#dcd2c4] shadow-2xs' : 'text-[#635950] hover:text-[#1c1815]'}`}>
+              <button onClick={() => setActiveTab('staff')} className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg transition-all flex items-center justify-center gap-1.5 whitespace-nowrap text-xs font-medium ${activeTab === 'staff' ? 'bg-[#ffffff] text-[#1c1815] font-semibold border border-[#dcd2c4] shadow-2xs' : 'text-[#635950] hover:text-[#1c1815]'}`} style={activeTab === 'staff' ? { backgroundColor: '#ffffff', borderColor: '#dcd2c4' } : undefined}>
                 <Icons.Users className="w-3.5 h-3.5 text-[#85786c]" />
                 <span>Ekip</span>
               </button>
