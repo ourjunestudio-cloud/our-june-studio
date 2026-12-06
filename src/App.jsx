@@ -2364,12 +2364,6 @@ return () => {
                             {lead.requirementsNote || ''}
                           </p>
                         </div>
-                        <div className="bg-[#f7f4ef]/70 p-2.5 rounded-lg border border-[#e6dfd5] space-y-1">
-                          <span className="font-bold text-[11px] text-[#137333] uppercase tracking-wider block">Ưu Đãi / Khuyến Mãi:</span>
-                          <p className="text-[#1c1815] leading-relaxed whitespace-pre-wrap">
-                            {lead.promoOffer || ''}
-                          </p>
-                        </div>
                       </div>
                     </div>
                   );
