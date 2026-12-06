@@ -205,7 +205,129 @@ const computeTotalRevenueFromParts = (pkgType, baseAmount, revenuesArr) => {
   return Number(baseAmount || 0) + otherSum;
 };
 const sanitizeForFirestore = (obj) => JSON.parse(JSON.stringify(obj));
+
+const QUICK_QUOTES = [
+  {
+    id: "ngay-cuoi",
+    label: "1. Ngày cưới",
+    url: "/baogia/ngay-cuoi.pdf",
+    intro: "Gửi hai bạn bảng thông tin chi tiết gói Chụp & Quay Ngày cưới bên Our June Studio nhé. Hai bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
+  },
+  {
+    id: "dinh-hon",
+    label: "2. Lễ Đính hôn",
+    url: "/baogia/dinh-hon.pdf",
+    intro: "Gửi hai bạn bảng thông tin chi tiết gói Chụp & Quay Lễ Đính hôn bên Our June Studio nhé. Hai bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
+  },
+  {
+    id: "tiec-bao-hy",
+    label: "3. Tiệc báo hỷ",
+    url: "/baogia/tiec-bao-hy.pdf",
+    intro: "Gửi hai bạn bảng thông tin chi tiết gói Chụp & Quay Tiệc báo hỷ bên Our June Studio nhé. Hai bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
+  },
+  {
+    id: "intimate-wedding",
+    label: "4. Intimate Wedding",
+    url: "/baogia/intimate-wedding.pdf",
+    intro: "Gửi hai bạn bảng thông tin chi tiết gói Intimate Wedding bên Our June Studio nhé. Hai bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
+  },
+  {
+    id: "pre-wedding",
+    label: "5. Pre-Wedding",
+    url: "/baogia/pre-wedding.pdf",
+    intro: "Gửi hai bạn bảng thông tin chi tiết các gói chụp Pre-Wedding bên Our June Studio nhé. Hai bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
+  },
+  {
+    id: "moments-stories",
+    label: "6. Moments & Stories",
+    url: "/baogia/moments-stories.pdf",
+    intro: "Gửi bạn bảng thông tin chi tiết các gói chụp Moments & Stories bên Our June Studio nhé. Bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
+  },
+  {
+    id: "makeup",
+    label: "7. Makeup & Tóc",
+    url: "/baogia/makeup.pdf",
+    intro: "Gửi bạn bảng thông tin chi tiết dịch vụ Makeup & Làm tóc bên Our June Studio nhé. Bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
+  }
+];
+
+function QuickQuoteModal({ open, onClose }) {
+  const [copiedKey, setCopiedKey] = React.useState(null);
+  if (!open) return null;
+
+  const copyItem = async (item, linkOnly = false) => {
+    const origin = typeof window !== "undefined" ? window.location.origin : "";
+    const fullLink = origin + item.url;
+    const text = linkOnly ? fullLink : item.intro + "\n" + fullLink;
+    await navigator.clipboard.writeText(text);
+    setCopiedKey(item.id + (linkOnly ? "-link" : "-msg"));
+    setTimeout(() => setCopiedKey(null), 1800);
+  };
+
+  return (
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-md rounded-xl bg-[#f7f4ef] border border-[#e2d9cb] p-4 text-[#2c2621] shadow-xl"
+      >
+        <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-[#e5ddd0]">
+          <div>
+            <div className="text-sm font-bold">Báo giá nhanh (7 gói)</div>
+            <div className="text-[11px] text-[#756b62]">Bấm tên gói để copy lời dẫn + link PDF</div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-7 h-7 rounded-md bg-white border border-[#ddd3c4] text-xs font-semibold cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          {QUICK_QUOTES.map((item) => {
+            const msgOk = copiedKey === item.id + "-msg";
+            const linkOk = copiedKey === item.id + "-link";
+            return (
+              <div
+                key={item.id}
+                className="flex items-center justify-between gap-1.5 bg-white border border-[#e6dec8] rounded-lg p-1.5"
+              >
+                <button
+                  type="button"
+                  onClick={() => copyItem(item, false)}
+                  className={`flex-1 text-left px-2 py-1 rounded-md text-xs font-semibold cursor-pointer ${msgOk ? "bg-[#2f5d3a] text-white" : "text-[#2c2621] hover:bg-[#faf7f2]"}`}
+                >
+                  {msgOk ? "✓ Đã copy " + item.label : item.label}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => copyItem(item, true)}
+                  className={`px-2 py-1 rounded-md text-[11px] border border-[#dfd5c5] cursor-pointer ${linkOk ? "bg-[#2f5d3a] text-white" : "bg-[#f2ece2] text-[#5c5249]"}`}
+                >
+                  {linkOk ? "✓ Link" : "Link"}
+                </button>
+                <a
+                  href={item.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-2 py-1 rounded-md text-[11px] border border-[#dfd5c5] bg-[#faf7f2] text-[#5c5249] hover:text-[#1c1815]"
+                >
+                  Xem
+                </a>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
+  const [showQuoteModal, setShowQuoteModal] = React.useState(false);
   const currentVNDate = getVietnamTodayStr();
   const currentVNParts = parseYearMonth(currentVNDate) || { year: 2026, month: 12 };
   const [isDarkMode, setIsDarkMode] = useState(() => localStorage.getItem('ojs_dark_mode') === 'true');
@@ -2092,15 +2214,14 @@ return () => {
               </button>
             </div>
             <div className="grid grid-cols-4 gap-1 pt-1 border-t border-[#e6dfd5]">
-              <a
-                href="https://beacons.ai/ourjune.studio"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="py-1 px-2 rounded-md bg-[#ffffff] border border-[#dcd2c4] text-[#635950] hover:text-[#1c1815] hover:bg-[#faf8f5] transition-all flex items-center justify-center gap-1 text-[11px] font-semibold text-center truncate"
-                title="Mở trang Báo giá"
-              >
-                <span>💰 Báo giá</span>
-              </a>
+              <button
+    type="button"
+    onClick={() => setShowQuoteModal(true)}
+    className="py-1 px-2 rounded-md bg-[#ffffff] border border-[#dcd2c4] text-[#635950] hover:text-[#1c1815] hover:bg-[#faf8f5] transition-all flex items-center justify-center gap-1 text-[11px] font-semibold text-center truncate cursor-pointer"
+    title="Mở bảng copy Báo giá nhanh"
+  >
+    <span>💰 Báo giá</span>
+  </button>
               <a
                 href="https://shotpik.com/dashboard"
                 target="_blank"
@@ -3764,6 +3885,8 @@ return () => {
           </div>
         );
       })()}
+      <QuickQuoteModal open={showQuoteModal} onClose={() => setShowQuoteModal(false)} />
+
     </div>
   );
 }
