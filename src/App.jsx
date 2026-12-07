@@ -1156,10 +1156,16 @@ return () => {
       if (!checkRes.ok) return false;
       const checkData = await checkRes.json();
       const existingEvents = checkData.items || [];
-      const alreadyExists = existingEvents.some(event =>
-        event.summary === expectedSummary && event.start && event.start.date === startDate
-      );
-      if (alreadyExists) return true;
+      const existingMatchingCount = existingEvents.filter(event =>
+        event.summary === expectedSummary &&
+        event.start &&
+        event.start.date === startDate &&
+        event.status !== 'cancelled'
+      ).length;
+      const webMatchingCount = (typeof shows !== 'undefined' && Array.isArray(shows))
+        ? shows.filter(s => `[${s.packageType}] ${s.clientName}` === expectedSummary && s.date === startDate).length
+        : 1;
+      if (existingMatchingCount >= Math.max(1, webMatchingCount)) return true;
       const eventDetails = {
         summary: expectedSummary,
         description: showData.packageType === 'Ngày nghỉ'
