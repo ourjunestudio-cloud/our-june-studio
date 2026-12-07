@@ -741,11 +741,8 @@ function QuickQuoteModal({ open, onClose, darkMode }) {
     >
       <div
         onClick={(e) => e.stopPropagation()}
+        data-quote-modal-scroll="true"
         style={{
-          width: "100%",
-          maxWidth: "450px",
-          maxHeight: "88vh",
-          overflowY: "auto",
           backgroundColor: palette.panelBg,
           color: palette.titleColor,
           border: "1px solid " + palette.panelBorder,
