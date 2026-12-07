@@ -523,6 +523,45 @@ function PdfPagesViewer({ pdfUrl, title, onBack, onClose }) {
 function QuickQuoteModal({ open, onClose, darkMode }) {
   const [copiedKey, setCopiedKey] = React.useState(null);
   const [previewPkg, setPreviewPkg] = React.useState(null);
+  React.useEffect(() => {
+    if (!open || typeof window === "undefined" || typeof document === "undefined") return;
+
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+
+    const isInsideAllowedScroll = (target) => {
+      if (!target || typeof target.closest !== "function") return false;
+      if (previewPkg) {
+        return Boolean(target.closest("[data-pdf-viewer-scroll=\"true\"]"));
+      }
+      return Boolean(target.closest("[data-quote-modal-scroll=\"true\"]"));
+    };
+
+    const onWheelCapture = (e) => {
+      if (!isInsideAllowedScroll(e.target)) {
+        e.preventDefault();
+      }
+    };
+
+    const onTouchMoveCapture = (e) => {
+      if (!isInsideAllowedScroll(e.target)) {
+        e.preventDefault();
+      }
+    };
+
+    const opts = { capture: true, passive: false };
+    window.addEventListener("wheel", onWheelCapture, opts);
+    window.addEventListener("touchmove", onTouchMoveCapture, opts);
+
+    return () => {
+      window.removeEventListener("wheel", onWheelCapture, opts);
+      window.removeEventListener("touchmove", onTouchMoveCapture, opts);
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+    };
+  }, [open, previewPkg]);
 
   React.useEffect(() => {
     if (!open) return;
