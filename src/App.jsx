@@ -480,10 +480,8 @@ function PdfPagesViewer({ pdfUrl, title, onBack, onClose }) {
       </div>
 
       <div
-        style={{
-          flex: 1,
-          overflowY: "auto",
-          WebkitOverflowScrolling: "touch",
+        data-pdf-viewer-scroll="true"
+        style={{ flex: 1, overflowY: "auto", WebkitOverflowScrolling: "touch",
           padding: "12px",
         }}
       >
