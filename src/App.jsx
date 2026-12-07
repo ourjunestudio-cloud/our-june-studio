@@ -1230,37 +1230,47 @@ return () => {
       const googleEvents = gData.items || [];
       let addedCount = 0;
       const deleteCandidates = [];
-      const seenKeys = new Set();
-      for (const gEvent of googleEvents) {
-        if (!gEvent.summary || !gEvent.start || gEvent.status === 'cancelled') continue;
-        const startStr = gEvent.start.date || (gEvent.start.dateTime ? gEvent.start.dateTime.slice(0, 10) : '');
-        const key = `${gEvent.summary}__${startStr}`;
-        if (seenKeys.has(key)) {
-          deleteCandidates.push({
-            id: gEvent.id,
-            summary: gEvent.summary,
-            startStr: startStr || 'Không rõ ngày',
-            reason: 'Lịch trùng lặp',
-            selected: true
-          });
-          continue;
-        }
-        seenKeys.add(key);
-        const matchFound = shows.some(show => {
-          const expectedSummary = `[${show.packageType}] ${show.clientName}`;
-          return gEvent.summary === expectedSummary && startStr === show.date;
-        });
-        if (!matchFound) {
-          deleteCandidates.push({
-            id: gEvent.id,
-            summary: gEvent.summary,
-            startStr: startStr || 'Không rõ ngày',
-            reason: 'Không có trên danh sách web',
-            selected: true
-          });
-        }
+      const webCountByKey = new Map();
+    for (const show of shows) {
+      if (show.date) {
+        const expectedSummary = `[${show.packageType}] ${show.clientName}`;
+        const k = `${expectedSummary}__${show.date}`;
+        webCountByKey.set(k, (webCountByKey.get(k) || 0) + 1);
       }
-      const claimedGoogleEventIds = new Set();
+    }
+    const seenCountByKey = new Map();
+
+    for (const gEvent of googleEvents) {
+      if (!gEvent.summary || !gEvent.start || gEvent.status === 'cancelled') continue;
+      const startStr = gEvent.start.date || (gEvent.start.dateTime ? gEvent.start.dateTime.slice(0, 10) : '');
+      const key = `${gEvent.summary}__${startStr}`;
+      const nextSeenCount = (seenCountByKey.get(key) || 0) + 1;
+      seenCountByKey.set(key, nextSeenCount);
+
+      const allowedWebCount = webCountByKey.get(key) || 0;
+      if (allowedWebCount === 0) {
+        deleteCandidates.push({
+          id: gEvent.id,
+          summary: gEvent.summary,
+          startStr: startStr || 'Không rõ ngày',
+          reason: 'Không có trên danh sách web',
+          selected: false
+        });
+        continue;
+      }
+
+      if (nextSeenCount > allowedWebCount) {
+        deleteCandidates.push({
+          id: gEvent.id,
+          summary: gEvent.summary,
+          startStr: startStr || 'Không rõ ngày',
+          reason: 'Lịch trùng lặp vượt quá số ca trên web',
+          selected: false
+        });
+      }
+    }
+
+    const claimedGoogleEventIds = new Set();
     for (const show of shows) {
       if (show.date) {
         const expectedSummary = `[${show.packageType}] ${show.clientName}`;
