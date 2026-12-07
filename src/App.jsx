@@ -1254,15 +1254,21 @@ return () => {
           });
         }
       }
-      for (const show of shows) {
-        if (show.date) {
-          const expectedSummary = `[${show.packageType}] ${show.clientName}`;
-          const alreadyExistsOnGoogle = googleEvents.some(gEvent => {
-            if (!gEvent.summary || !gEvent.start || gEvent.status === 'cancelled') return false;
-            const gStart = gEvent.start.date || (gEvent.start.dateTime ? gEvent.start.dateTime.slice(0, 10) : '');
-            return gEvent.summary === expectedSummary && gStart === show.date;
-          });
-          if (!alreadyExistsOnGoogle) {
+      const claimedGoogleEventIds = new Set();
+    for (const show of shows) {
+      if (show.date) {
+        const expectedSummary = `[${show.packageType}] ${show.clientName}`;
+        const matchedEvent = googleEvents.find(gEvent => {
+          if (!gEvent.id || claimedGoogleEventIds.has(gEvent.id)) return false;
+          if (!gEvent.summary || !gEvent.start || gEvent.status === 'cancelled') return false;
+          const gStart = gEvent.start.date || (gEvent.start.dateTime ? gEvent.start.dateTime.slice(0, 10) : '');
+          return gEvent.summary === expectedSummary && gStart === show.date;
+        });
+        if (matchedEvent) {
+          claimedGoogleEventIds.add(matchedEvent.id);
+        }
+        const alreadyExistsOnGoogle = Boolean(matchedEvent);
+        if (!alreadyExistsOnGoogle) {
             await syncShowToGoogleCalendar(show, accessToken);
             addedCount++;
           }
