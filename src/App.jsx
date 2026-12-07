@@ -2673,7 +2673,7 @@ return () => {
                 onClick={() => setIsDarkMode(prev => !prev)}
                 aria-label={isDarkMode ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
                 title={isDarkMode ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#f4efe8] text-[#181512] text-xs sm:text-sm font-semibold shadow-2xs hover:bg-[#e8e1d7] transition whitespace-nowrap"
+                className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#f7f4ef] text-[#635950] border border-[#dcd2c4] hover:bg-[#e8dfd2] hover:text-[#1c1815] transition shrink-0"
               >
                 {isDarkMode ? (
                   <Icons.Sun className="w-3.5 h-3.5 text-amber-300" />
