@@ -658,21 +658,18 @@ function QuickQuoteModal({ open, onClose, darkMode }) {
       };
 
   const renderQuoteGroup = (items, sectionTitle) => (
-    <div style={{ marginBottom: "12px" }}>
+    <div style={{ marginBottom: "8px" }}>
       <div
         style={{
-          fontSize: "11px",
-          fontWeight: 700,
-          letterSpacing: "0.04em",
+          fontSize: "10px", fontWeight: 700, letterSpacing: "0.04em",
           textTransform: "uppercase",
           color: palette.subColor,
-          marginBottom: "6px",
-          paddingLeft: "2px",
+          marginBottom: "4px", paddingLeft: "2px",
         }}
       >
         {sectionTitle}
       </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
         {items.map((item) => {
           const msgOk = copiedKey === item.id + "-msg";
           const linkOk = copiedKey === item.id + "-link";
@@ -683,11 +680,10 @@ function QuickQuoteModal({ open, onClose, darkMode }) {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
-                gap: "6px",
+                gap: "4px",
                 backgroundColor: palette.rowBg,
                 border: "1px solid " + palette.rowBorder,
-                borderRadius: "10px",
-                padding: "5px 8px",
+                borderRadius: "8px", padding: "3px 6px",
               }}
             >
               <button
@@ -696,13 +692,11 @@ function QuickQuoteModal({ open, onClose, darkMode }) {
                 style={{
                   flex: 1,
                   textAlign: "left",
-                  padding: "6px 8px",
-                  borderRadius: "7px",
+                  padding: "4px 6px", borderRadius: "6px",
                   border: "none",
                   backgroundColor: msgOk ? "#2f5d3a" : "transparent",
                   color: msgOk ? "#ffffff" : palette.itemText,
-                  fontSize: "13px",
-                  fontWeight: 600,
+                  fontSize: "12px", fontWeight: 600,
                   cursor: "pointer",
                 }}
               >
@@ -713,13 +707,11 @@ function QuickQuoteModal({ open, onClose, darkMode }) {
                 type="button"
                 onClick={() => copyItem(item, true)}
                 style={{
-                  padding: "5px 9px",
-                  borderRadius: "7px",
+                  padding: "3.5px 7px", borderRadius: "6px",
                   border: "1px solid " + palette.linkBorder,
                   backgroundColor: linkOk ? "#2f5d3a" : palette.linkBg,
                   color: linkOk ? "#ffffff" : palette.linkText,
-                  fontSize: "11px",
-                  fontWeight: 600,
+                  fontSize: "10.5px", fontWeight: 600,
                   cursor: "pointer",
                   whiteSpace: "nowrap",
                 }}
@@ -731,13 +723,11 @@ function QuickQuoteModal({ open, onClose, darkMode }) {
                 type="button"
                 onClick={() => setPreviewPkg(item)}
                 style={{
-                  padding: "5px 9px",
-                  borderRadius: "7px",
+                  padding: "3.5px 7px", borderRadius: "6px",
                   border: "1px solid " + palette.viewBorder,
                   backgroundColor: palette.viewBg,
                   color: palette.viewText,
-                  fontSize: "11px",
-                  fontWeight: 600,
+                  fontSize: "10.5px", fontWeight: 600,
                   cursor: "pointer",
                   whiteSpace: "nowrap",
                 }}
@@ -773,7 +763,7 @@ function QuickQuoteModal({ open, onClose, darkMode }) {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        padding: "16px",
+        padding: "10px",
       }}
     >
       <div
@@ -783,8 +773,7 @@ function QuickQuoteModal({ open, onClose, darkMode }) {
           backgroundColor: palette.panelBg,
           color: palette.titleColor,
           border: "1px solid " + palette.panelBorder,
-          borderRadius: "16px",
-          padding: "16px",
+          borderRadius: "14px", padding: "12px",
           boxShadow: "0 20px 50px rgba(0, 0, 0, 0.5)",
         }}
       >
@@ -794,15 +783,15 @@ function QuickQuoteModal({ open, onClose, darkMode }) {
             alignItems: "center",
             justifyContent: "space-between",
             paddingBottom: "10px",
-            marginBottom: "12px",
+            marginBottom: "8px",
             borderBottom: "1px solid " + palette.divider,
           }}
         >
           <div>
-            <div style={{ fontSize: "16px", fontWeight: 700, color: palette.titleColor }}>
+            <div style={{ fontSize: "14px", fontWeight: 700, color: palette.titleColor }}>
               Báo giá nhanh (14 gói)
             </div>
-            <div style={{ fontSize: "12px", color: palette.subColor, marginTop: "2px" }}>
+            <div style={{ fontSize: "11px", color: palette.subColor, marginTop: "1px" }}>
               Bấm tên gói để copy lời dẫn + link
             </div>
           </div>
@@ -811,14 +800,12 @@ function QuickQuoteModal({ open, onClose, darkMode }) {
             onClick={onClose}
             aria-label="Đóng"
             style={{
-              width: "34px",
-              height: "34px",
+              width: "28px", height: "28px",
               borderRadius: "8px",
               border: "1px solid " + palette.closeBorder,
               backgroundColor: palette.closeBg,
               color: palette.closeText,
-              fontSize: "16px",
-              fontWeight: 700,
+              fontSize: "14px", fontWeight: 700,
               lineHeight: 1,
               cursor: "pointer",
               display: "flex",
