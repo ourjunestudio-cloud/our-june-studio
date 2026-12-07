@@ -700,7 +700,7 @@ function QuickQuoteModal({ open, onClose, darkMode }) {
                   cursor: "pointer",
                 }}
               >
-                {msgOk ? "✓ Đã copy " + item.label : item.label}
+                {item.label}
               </button>
 
               <button
@@ -710,13 +710,14 @@ function QuickQuoteModal({ open, onClose, darkMode }) {
                   padding: "3.5px 7px", borderRadius: "6px",
                   border: "1px solid " + palette.linkBorder,
                   backgroundColor: linkOk ? "#2f5d3a" : palette.linkBg,
+                  borderColor: linkOk ? "#2f5d3a" : palette.linkBorder,
                   color: linkOk ? "#ffffff" : palette.linkText,
                   fontSize: "10.5px", fontWeight: 600,
                   cursor: "pointer",
                   whiteSpace: "nowrap",
                 }}
               >
-                {linkOk ? "✓ Link" : "Link"}
+                {"Link"}
               </button>
 
               <button
