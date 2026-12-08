@@ -326,6 +326,12 @@ const sanitizeForFirestore = (obj) => JSON.parse(JSON.stringify(obj));
 
 const QUICK_QUOTES_VI = [
   {
+    id: "loi-ngo",
+    label: "Lời ngỏ",
+    url: "/baogia/loi-ngo.pdf",
+    intro: "Gửi hai bạn đôi lời giới thiệu và chia sẻ từ tụi mình tại Our June Studio trước khi xem các gói chi tiết nhé:"
+  },
+  {
     id: "ngay-cuoi",
     label: "1. Ngày cưới",
     url: "/baogia/ngay-cuoi.html",
