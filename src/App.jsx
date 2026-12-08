@@ -14,6 +14,124 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const GOOGLE_CLIENT_ID = "83206256640-mdhtk892f3vimvegdfm2jgm63ebp0a1r.apps.googleusercontent.com";
 const SCOPES = "https://www.googleapis.com/auth/calendar.events";
+
+const getLunarInfoVN = (dateStr) => {
+  if (!dateStr || typeof dateStr !== 'string') return null;
+  const parts = dateStr.split('-').map(Number);
+  if (parts.length < 3 || !parts[0] || !parts[1] || !parts[2]) return null;
+  const [yy, mm, dd] = parts;
+
+  const INT = (d) => Math.floor(d);
+  const jdFromDate = (d, m, y) => {
+    const a = INT((14 - m) / 12);
+    const y1 = y + 4800 - a;
+    const m1 = m + 12 * a - 3;
+    let jd = d + INT((153 * m1 + 2) / 5) + 365 * y1 + INT(y1 / 4) - INT(y1 / 100) + INT(y1 / 400) - 32045;
+    if (jd < 2299161) {
+      jd = d + INT((153 * m1 + 2) / 5) + 365 * y1 + INT(y1 / 4) - 32083;
+    }
+    return jd;
+  };
+  const getNewMoonDay = (k, timeZone) => {
+    const T = k / 1236.85;
+    const T2 = T * T;
+    const T3 = T2 * T;
+    const dr = Math.PI / 180;
+    let Jd1 = 2415020.75933 + 29.53058868 * k + 0.0001178 * T2 - 0.000000155 * T3;
+    Jd1 = Jd1 + 0.00033 * Math.sin((166.56 + 132.87 * T - 0.009173 * T2) * dr);
+    const M = 359.2242 + 29.10535608 * k - 0.0000333 * T2 - 0.00000347 * T3;
+    const Mpr = 306.0253 + 385.81691806 * k + 0.0107306 * T2 + 0.00001236 * T3;
+    const F = 21.2964 + 390.67050646 * k - 0.0016528 * T2 - 0.00000239 * T3;
+    let C1 = (0.1734 - 0.000393 * T) * Math.sin(M * dr) + 0.0021 * Math.sin(2 * dr * M);
+    C1 = C1 - 0.4068 * Math.sin(Mpr * dr) + 0.0161 * Math.sin(dr * 2 * Mpr);
+    C1 = C1 - 0.0004 * Math.sin(dr * 3 * Mpr);
+    C1 = C1 + 0.0104 * Math.sin(dr * 2 * F) - 0.0051 * Math.sin(dr * (M + Mpr));
+    C1 = C1 - 0.0074 * Math.sin(dr * (M - Mpr)) + 0.0004 * Math.sin(dr * (2 * F + M));
+    C1 = C1 - 0.0004 * Math.sin(dr * (2 * F - M)) - 0.0006 * Math.sin(dr * (2 * F + Mpr));
+    C1 = C1 + 0.0010 * Math.sin(dr * (2 * F - Mpr)) + 0.0005 * Math.sin(dr * (Mpr + 2 * M));
+    let deltat;
+    if (T < -11) {
+      deltat = 0.001 + 0.000839 * T + 0.0002261 * T2 - 0.00000845 * T3 - 0.000000081 * T * T3;
+    } else {
+      deltat = -0.000278 + 0.000265 * T + 0.000262 * T2;
+    }
+    const JdNew = Jd1 + C1 - deltat;
+    return INT(JdNew + 0.5 + timeZone / 24);
+  };
+  const getSunLongitude = (dayNumber, timeZone) => {
+    const T = (dayNumber - 2415021.076998695 - timeZone / 24) / 36525;
+    const T2 = T * T;
+    const dr = Math.PI / 180;
+    const M = 357.52910 + 35999.05030 * T - 0.0001559 * T2 - 0.00000048 * T * T2;
+    const L0 = 280.46645 + 36000.76983 * T + 0.0003032 * T2;
+    let DL = (1.914600 - 0.004817 * T - 0.000014 * T2) * Math.sin(dr * M);
+    DL = DL + (0.019993 - 0.000101 * T) * Math.sin(dr * 2 * M) + 0.000290 * Math.sin(dr * 3 * M);
+    let L = (L0 + DL) * dr;
+    L = L - Math.PI * 2 * INT(L / (Math.PI * 2));
+    return INT(L / Math.PI * 6);
+  };
+  const getLunarMonth11 = (yy, timeZone) => {
+    const off = jdFromDate(31, 12, yy) - 2415021;
+    const k = INT(off / 29.530588853);
+    let nm = getNewMoonDay(k, timeZone);
+    const sunLong = getSunLongitude(nm, timeZone);
+    if (sunLong >= 9) nm = getNewMoonDay(k - 1, timeZone);
+    return nm;
+  };
+  const getLeapMonthOffset = (a11, timeZone) => {
+    const k = INT((a11 - 2415021.076998695) / 29.530588853 + 0.5);
+    let last = 0;
+    let i = 1;
+    let arc = getSunLongitude(getNewMoonDay(k + i, timeZone), timeZone);
+    do {
+      last = arc;
+      i++;
+      arc = getSunLongitude(getNewMoonDay(k + i, timeZone), timeZone);
+    } while (arc !== last && i < 14);
+    return i - 1;
+  };
+
+  const tz = 7;
+  const dayNumber = jdFromDate(dd, mm, yy);
+  const k = INT((dayNumber - 2415021.076998695) / 29.530588853);
+  let monthStart = getNewMoonDay(k + 1, tz);
+  if (monthStart > dayNumber) monthStart = getNewMoonDay(k, tz);
+  let a11 = getLunarMonth11(yy, tz);
+  let b11 = a11;
+  let lunarYear;
+  if (a11 >= monthStart) {
+    lunarYear = yy;
+    a11 = getLunarMonth11(yy - 1, tz);
+  } else {
+    lunarYear = yy + 1;
+    b11 = getLunarMonth11(yy + 1, tz);
+  }
+  const lunarDay = dayNumber - monthStart + 1;
+  const diff = INT((monthStart - a11) / 29);
+  let lunarLeap = false;
+  let lunarMonth = diff + 11;
+  if (b11 - a11 > 365) {
+    const leapMonthDiff = getLeapMonthOffset(a11, tz);
+    if (diff >= leapMonthDiff) {
+      lunarMonth = diff + 10;
+      if (diff === leapMonthDiff) lunarLeap = true;
+    }
+  }
+  if (lunarMonth > 12) lunarMonth = lunarMonth - 12;
+  if (lunarMonth >= 11 && diff < 4) lunarYear -= 1;
+
+  return { lunarDay, lunarMonth, lunarLeap };
+};
+
+const formatLunarCompactLabel = (dateStr) => {
+  const info = getLunarInfoVN(dateStr);
+  if (!info) return '';
+  if (info.lunarDay === 1) {
+    return `1/${info.lunarMonth}${info.lunarLeap ? 'N' : ''}`;
+  }
+  return `${info.lunarDay}`;
+};
+
 const getVietnamTodayStr = () => {
   const formatter = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Ho_Chi_Minh',
@@ -2889,8 +3007,22 @@ return () => {
                       }}
                       className={`min-h-[105px] sm:min-h-[135px] p-1 border-r border-b border-[#e6dfd5] flex flex-col justify-start transition ${cell.isCurrentMonth ? 'bg-[#ffffff] hover:bg-[#fcfbf9] font-normal' : 'bg-[#f7f4ef]/60'} cursor-pointer`}
                     >
-                      <div className="flex justify-center sm:justify-start mb-1">
-                        <span className={`w-5 h-5 sm:w-5.5 sm:h-5.5 flex items-center justify-center rounded-full text-[11px] sm:text-xs font-medium ${isToday ? 'bg-[#2c2621] text-[#f9f6f0] font-bold shadow-2xs' : cell.isCurrentMonth ? 'text-[#1c1815]' : 'text-[#a89f91]'}`}>{cell.dayNum}</span>
+                      <div className="flex items-center justify-between gap-1 mb-1">
+                        <span className={`w-6 h-6 sm:w-5.5 sm:h-5.5 flex items-center justify-center rounded-full text-[11px] sm:text-xs font-medium ${isToday ? 'bg-[#2c2621] text-[#f9f6f0] font-bold shadow-2xs' : cell.isCurrentMonth ? 'text-[#1c1815]' : 'text-[#a89f91]'} cursor-pointer`}>{cell.dayNum}</span>
+                        {(() => {
+                          const lunarInfo = getLunarInfoVN(cell.dateStr);
+                          if (!lunarInfo) return null;
+                          const label = formatLunarCompactLabel(cell.dateStr);
+                          const isFirstLunarDay = lunarInfo.lunarDay === 1;
+                          return (
+                            <span
+                              className={`text-[9px] sm:text-[10px] leading-none px-1 py-0.5 rounded ${isFirstLunarDay ? 'font-semibold text-[#9f1239] bg-rose-50/90' : cell.isCurrentMonth ? 'text-[#8c7f72]' : 'text-[#b8b0a4]'}`}
+                              title={`Âm lịch: ${lunarInfo.lunarDay}/${lunarInfo.lunarMonth}${lunarInfo.lunarLeap ? ' (nhuận)' : ''}`}
+                            >
+                              {label}
+                            </span>
+                          );
+                        })()}
                       </div>
                       <div className="space-y-1 overflow-hidden">
                         {cell.shows.map((show) => {
