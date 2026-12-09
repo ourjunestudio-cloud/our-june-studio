@@ -335,43 +335,43 @@ const QUICK_QUOTES_VI = [
     id: "ngay-cuoi",
     label: "1. Ngày cưới",
     url: "/baogia/ngay-cuoi.html",
-    intro: "Gửi bạn bảng thông tin chi tiết gói Chụp & Quay Ngày cưới của Our june nhé. Hai bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
+    intro: "Gửi bạn bảng thông tin chi tiết gói Chụp & Quay Ngày cưới của Our june nhé. Bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
   },
   {
     id: "dinh-hon",
     label: "2. Lễ Đính hôn",
     url: "/baogia/dinh-hon.html",
-    intro: "Gửi bạn bảng thông tin chi tiết gói Chụp & Quay Lễ Đính hôn của Our june nhé. Hai bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
+    intro: "Gửi bạn bảng thông tin chi tiết gói Chụp & Quay Lễ Đính hôn của Our june nhé. Bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
   },
   {
     id: "tiec-bao-hy",
     label: "3. Tiệc báo hỷ",
     url: "/baogia/tiec-bao-hy.html",
-    intro: "Gửi bạn bảng thông tin chi tiết gói Chụp & Quay Tiệc báo hỷ của Our june nhé. Hai bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
+    intro: "Gửi bạn bảng thông tin chi tiết gói Chụp & Quay Tiệc báo hỷ của Our june nhé. Bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
   },
   {
     id: "intimate-wedding",
     label: "4. Intimate Wedding",
     url: "/baogia/intimate-wedding.html",
-    intro: "Gửi bạn bảng thông tin chi tiết gói Intimate Wedding của Our june nhé. Hai bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
+    intro: "Gửi bạn bảng thông tin chi tiết gói Intimate Wedding của Our june nhé. Bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
   },
   {
     id: "pre-wedding",
     label: "5. Pre-Wedding",
     url: "/baogia/pre-wedding.html",
-    intro: "Gửi bạn bảng thông tin chi tiết các gói chụp Pre-Wedding của Our june nhé. Hai bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
+    intro: "Gửi bạn bảng thông tin chi tiết các gói chụp Pre-Wedding của Our june nhé. Bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
   },
   {
     id: "moments-stories",
     label: "6. Moments & Stories",
     url: "/baogia/moments-stories.html",
-    intro: "Gửi bạn bảng thông tin chi tiết các gói chụp Moments & Stories của Our june nhé. Hai bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
+    intro: "Gửi bạn bảng thông tin chi tiết các gói chụp Moments & Stories của Our june nhé. Bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
   },
   {
     id: "makeup",
     label: "7. Makeup & Tóc",
     url: "/baogia/makeup.html",
-    intro: "Gửi bạn bảng thông tin chi tiết dịch vụ Makeup & Làm tóc của Our june nhé. Hai bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
+    intro: "Gửi bạn bảng thông tin chi tiết dịch vụ Makeup & Làm tóc của Our june nhé. Bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
   }
 ];
 
