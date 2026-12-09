@@ -1,149 +1,15 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Engagement Pricing — Our June Studio</title>
   <meta property="og:title" content="Engagement Pricing — Our June Studio" />
-  <meta property="og:type" content="website" />
-  <meta property="og:description" content="Detailed service pricing from Our June Studio" />
-  <style>
-    * { box-sizing: border-box; }
-    html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100%;
-      background: #141312;
-      color: #f5f2ec;
-      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-    }
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 14px;
-      background: #1c1a18;
-      border-bottom: 1px solid #2e2a26;
-    }
-    .title {
-      font-size: 13px;
-      font-weight: 700;
-      color: #f5f2ec;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .btn {
-      flex-shrink: 0;
-      text-decoration: none;
-      background: #f7f4ef;
-      color: #1c1815;
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-    .container {
-      max-width: 780px;
-      margin: 0 auto;
-      padding: 12px;
-    }
-    .status {
-      text-align: center;
-      color: #d8cfc3;
-      font-size: 13px;
-      padding: 20px 12px;
-    }
-    .page-canvas {
-      width: 100% !important;
-      height: auto !important;
-      display: block;
-      margin: 0 auto 14px auto;
-      border-radius: 10px;
-      background: #ffffff;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
-    }
-    .fallback {
-      text-align: center;
-      padding: 24px 12px;
-      display: none;
-    }
-    .fallback a {
-      display: inline-block;
-      margin-top: 10px;
-      text-decoration: none;
-      background: #f7f4ef;
-      color: #1c1815;
-      padding: 9px 14px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 700;
-    }
-  </style>
+  <meta name="twitter:title" content="Engagement Pricing — Our June Studio" />
+  <meta http-equiv="refresh" content="0;url=/baogia/engagement-en.pdf" />
+  <script>window.location.replace("/baogia/engagement-en.pdf");</script>
 </head>
 <body>
-  <div class="topbar">
-    <div class="title">Engagement Pricing — Our June Studio</div>
-    <a class="btn" href="/baogia/engagement-en.pdf" target="_blank" rel="noopener noreferrer">Open / Download PDF</a>
-  </div>
-
-  <div class="container">
-    <div id="status" class="status">Loading all pricing pages...</div>
-    <div id="pages"></div>
-    <div id="fallback" class="fallback">
-      <div>Unable to display directly in this browser.</div>
-      <a href="/baogia/engagement-en.pdf" target="_blank" rel="noopener noreferrer">Open PDF directly</a>
-    </div>
-  </div>
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script>
-    (async function () {
-      const statusEl = document.getElementById("status");
-      const pagesEl = document.getElementById("pages");
-      const fallbackEl = document.getElementById("fallback");
-      const pdfUrl = "/baogia/engagement-en.pdf";
-
-      try {
-        if (!window.pdfjsLib) throw new Error("pdfjsLib not loaded");
-        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-          "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-
-        const pdf = await window.pdfjsLib.getDocument(pdfUrl).promise;
-        const isDesktop = window.innerWidth >= 768;
-        const maxWidth = isDesktop ? 540 : (pagesEl.clientWidth || window.innerWidth - 24);
-        const containerWidth = Math.max(Math.min(pagesEl.clientWidth || window.innerWidth - 24, maxWidth), 280);
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-          const page = await pdf.getPage(pageNum);
-          const unscaled = page.getViewport({ scale: 1 });
-          const scale = (containerWidth / unscaled.width) * dpr;
-          const viewport = page.getViewport({ scale });
-
-          const canvas = document.createElement("canvas");
-          canvas.className = "page-canvas";
-          canvas.width = Math.floor(viewport.width);
-          canvas.height = Math.floor(viewport.height);
-          canvas.style.maxWidth = containerWidth + "px";
-
-          const ctx = canvas.getContext("2d");
-          await page.render({ canvasContext: ctx, viewport }).promise;
-          pagesEl.appendChild(canvas);
-        }
-
-        statusEl.style.display = "none";
-      } catch (err) {
-        console.error(err);
-        statusEl.style.display = "none";
-        fallbackEl.style.display = "block";
-      }
-    })();
-  </script>
+  <p>Đang mở <a href="/baogia/engagement-en.pdf">Engagement Pricing — Our June Studio</a>...</p>
 </body>
 </html>
