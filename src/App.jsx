@@ -335,43 +335,43 @@ const QUICK_QUOTES_VI = [
     id: "ngay-cuoi",
     label: "1. Ngày cưới",
     url: "/baogia/ngay-cuoi.html",
-    intro: "Gửi hai bạn bảng thông tin chi tiết gói Chụp & Quay Ngày cưới bên Our June Studio nhé. Hai bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
+    intro: "Gửi bạn bảng thông tin chi tiết gói Chụp & Quay Ngày cưới của Our june nhé. Hai bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
   },
   {
     id: "dinh-hon",
     label: "2. Lễ Đính hôn",
     url: "/baogia/dinh-hon.html",
-    intro: "Gửi hai bạn bảng thông tin chi tiết gói Chụp & Quay Lễ Đính hôn bên Our June Studio nhé. Hai bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
+    intro: "Gửi bạn bảng thông tin chi tiết gói Chụp & Quay Lễ Đính hôn của Our june nhé. Hai bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
   },
   {
     id: "tiec-bao-hy",
     label: "3. Tiệc báo hỷ",
     url: "/baogia/tiec-bao-hy.html",
-    intro: "Gửi hai bạn bảng thông tin chi tiết gói Chụp & Quay Tiệc báo hỷ bên Our June Studio nhé. Hai bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
+    intro: "Gửi bạn bảng thông tin chi tiết gói Chụp & Quay Tiệc báo hỷ của Our june nhé. Hai bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
   },
   {
     id: "intimate-wedding",
     label: "4. Intimate Wedding",
     url: "/baogia/intimate-wedding.html",
-    intro: "Gửi hai bạn bảng thông tin chi tiết gói Intimate Wedding bên Our June Studio nhé. Hai bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
+    intro: "Gửi bạn bảng thông tin chi tiết gói Intimate Wedding của Our june nhé. Hai bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
   },
   {
     id: "pre-wedding",
     label: "5. Pre-Wedding",
     url: "/baogia/pre-wedding.html",
-    intro: "Gửi hai bạn bảng thông tin chi tiết các gói chụp Pre-Wedding bên Our June Studio nhé. Hai bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
+    intro: "Gửi bạn bảng thông tin chi tiết các gói chụp Pre-Wedding của Our june nhé. Hai bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
   },
   {
     id: "moments-stories",
     label: "6. Moments & Stories",
     url: "/baogia/moments-stories.html",
-    intro: "Gửi bạn bảng thông tin chi tiết các gói chụp Moments & Stories bên Our June Studio nhé. Bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
+    intro: "Gửi bạn bảng thông tin chi tiết các gói chụp Moments & Stories của Our june nhé. Hai bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
   },
   {
     id: "makeup",
     label: "7. Makeup & Tóc",
     url: "/baogia/makeup.html",
-    intro: "Gửi bạn bảng thông tin chi tiết dịch vụ Makeup & Làm tóc bên Our June Studio nhé. Bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
+    intro: "Gửi bạn bảng thông tin chi tiết dịch vụ Makeup & Làm tóc của Our june nhé. Hai bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
   }
 ];
 
@@ -380,43 +380,43 @@ const QUICK_QUOTES_EN = [
     id: "wedding-day-en",
     label: "1. Wedding Day",
     url: "/baogia/wedding-day-en.html",
-    intro: "Here are the detailed Wedding Day pricing details from Our June Studio. Feel free to take a look and let us know if you have any questions:"
+    intro: "Here are the detailed Wedding Day package details from Our june. Feel free to take a look and let us know if you'd like us to share more:"
   },
   {
     id: "engagement-en",
     label: "2. Engagement",
     url: "/baogia/engagement-en.html",
-    intro: "Here are the detailed Engagement pricing details from Our June Studio. Feel free to take a look and let us know if you have any questions:"
+    intro: "Here are the detailed Engagement package details from Our june. Feel free to take a look and let us know if you'd like us to share more:"
   },
   {
     id: "reception-party-en",
     label: "3. Reception Party",
     url: "/baogia/reception-party-en.html",
-    intro: "Here are the detailed Reception Party pricing details from Our June Studio. Feel free to take a look and let us know if you have any questions:"
+    intro: "Here are the detailed Reception Party package details from Our june. Feel free to take a look and let us know if you'd like us to share more:"
   },
   {
     id: "intimate-wedding-en",
     label: "4. Intimate Wedding",
     url: "/baogia/intimate-wedding-en.html",
-    intro: "Here are the detailed Intimate Wedding pricing details from Our June Studio. Feel free to take a look and let us know if you have any questions:"
+    intro: "Here are the detailed Intimate Wedding package details from Our june. Feel free to take a look and let us know if you'd like us to share more:"
   },
   {
     id: "pre-wedding-en",
     label: "5. Pre-Wedding",
     url: "/baogia/pre-wedding-en.html",
-    intro: "Here are the detailed Pre-Wedding pricing details from Our June Studio. Feel free to take a look and let us know if you have any questions:"
+    intro: "Here are the detailed Pre-Wedding package details from Our june. Feel free to take a look and let us know if you'd like us to share more:"
   },
   {
     id: "moments-stories-en",
     label: "6. Moments & Stories",
     url: "/baogia/moments-stories-en.html",
-    intro: "Here are the detailed Moments & Stories pricing details from Our June Studio. Feel free to take a look and let us know if you have any questions:"
+    intro: "Here are the detailed Moments & Stories package details from Our june. Feel free to take a look and let us know if you'd like us to share more:"
   },
   {
     id: "makeup-en",
     label: "7. Makeup & Hair",
     url: "/baogia/makeup-en.html",
-    intro: "Here are the detailed Makeup & Hair pricing details from Our June Studio. Feel free to take a look and let us know if you have any questions:"
+    intro: "Here are the detailed Makeup & Hair service details from Our june. Feel free to take a look and let us know if you'd like us to share more:"
   }
 ];
 
