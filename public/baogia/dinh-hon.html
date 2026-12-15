@@ -6,10 +6,24 @@
   <title>Báo giá Lễ Đính hôn — Our June Studio</title>
   <meta property="og:title" content="Báo giá Lễ Đính hôn — Our June Studio" />
   <meta name="twitter:title" content="Báo giá Lễ Đính hôn — Our June Studio" />
-  <meta http-equiv="refresh" content="0;url=/baogia/dinh-hon.pdf" />
-  <script>window.location.replace("/baogia/dinh-hon.pdf");</script>
+  <script>
+    (function () {
+      var switchAt = Date.parse("2027-01-01T00:00:00+07:00");
+      var target = Date.now() >= switchAt ? "/baogia/2027/dinh-hon.pdf" : "/baogia/dinh-hon.pdf";
+      window.location.replace(target);
+    })();
+  </script>
+  <noscript>
+    <meta http-equiv="refresh" content="0;url=/baogia/dinh-hon.pdf" />
+  </noscript>
 </head>
 <body>
-  <p>Đang mở <a href="/baogia/dinh-hon.pdf">Báo giá Lễ Đính hôn — Our June Studio</a>...</p>
+  <p>Đang mở <a id="pdf-link" href="/baogia/dinh-hon.pdf">Báo giá Lễ Đính hôn — Our June Studio</a>...</p>
+  <script>
+    if (Date.now() >= Date.parse("2027-01-01T00:00:00+07:00")) {
+      var a = document.getElementById("pdf-link");
+      if (a) a.href = "/baogia/2027/dinh-hon.pdf";
+    }
+  </script>
 </body>
 </html>

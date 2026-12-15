@@ -324,6 +324,12 @@ const computeTotalRevenueFromParts = (pkgType, baseAmount, revenuesArr) => {
 };
 const sanitizeForFirestore = (obj) => JSON.parse(JSON.stringify(obj));
 
+const QUOTE_2027_SWITCH_AT = Date.parse("2027-01-01T00:00:00+07:00");
+const resolveQuoteUrl = (currentUrl, url2027) => {
+  if (!url2027) return currentUrl;
+  return Date.now() >= QUOTE_2027_SWITCH_AT ? url2027 : currentUrl;
+};
+
 const QUICK_QUOTES_VI = [
   {
     id: "loi-ngo",
@@ -335,42 +341,49 @@ const QUICK_QUOTES_VI = [
     id: "ngay-cuoi",
     label: "1. Ngày cưới",
     url: "/baogia/ngay-cuoi.html",
+    url2027: "/baogia/2027/ngay-cuoi.pdf",
     intro: "Gửi bạn bảng thông tin chi tiết gói Chụp & Quay Ngày cưới của Our june nhé. Bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
   },
   {
     id: "dinh-hon",
     label: "2. Lễ Đính hôn",
     url: "/baogia/dinh-hon.html",
+    url2027: "/baogia/2027/dinh-hon.pdf",
     intro: "Gửi bạn bảng thông tin chi tiết gói Chụp & Quay Lễ Đính hôn của Our june nhé. Bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
   },
   {
     id: "tiec-bao-hy",
     label: "3. Tiệc báo hỷ",
     url: "/baogia/tiec-bao-hy.html",
+    url2027: "/baogia/2027/tiec-bao-hy.pdf",
     intro: "Gửi bạn bảng thông tin chi tiết gói Chụp & Quay Tiệc báo hỷ của Our june nhé. Bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
   },
   {
     id: "intimate-wedding",
     label: "4. Intimate Wedding",
     url: "/baogia/intimate-wedding.html",
+    url2027: "/baogia/2027/intimate-wedding.pdf",
     intro: "Gửi bạn bảng thông tin chi tiết gói Intimate Wedding của Our june nhé. Bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
   },
   {
     id: "pre-wedding",
     label: "5. Pre-Wedding",
     url: "/baogia/pre-wedding.html",
+    url2027: "/baogia/2027/pre-wedding.pdf",
     intro: "Gửi bạn bảng thông tin chi tiết các gói chụp Pre-Wedding của Our june nhé. Bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
   },
   {
     id: "moments-stories",
     label: "6. Moments & Stories",
     url: "/baogia/moments-stories.html",
+    url2027: "/baogia/2027/moments-stories.pdf",
     intro: "Gửi bạn bảng thông tin chi tiết các gói chụp Moments & Stories của Our june nhé. Bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
   },
   {
     id: "makeup",
     label: "7. Makeup & Tóc",
     url: "/baogia/makeup.html",
+    url2027: "/baogia/2027/makeup.pdf",
     intro: "Gửi bạn bảng thông tin chi tiết dịch vụ Makeup & Làm tóc của Our june nhé. Bạn tham khảo qua rồi nhắn tụi mình tư vấn kỹ hơn nha:"
   }
 ];
@@ -380,42 +393,49 @@ const QUICK_QUOTES_EN = [
     id: "wedding-day-en",
     label: "1. Wedding Day",
     url: "/baogia/wedding-day-en.html",
+    url2027: "/baogia/2027/wedding-day-en.pdf",
     intro: "Here are the detailed Wedding Day package details from Our june. Feel free to take a look and let us know if you'd like us to share more:"
   },
   {
     id: "engagement-en",
     label: "2. Engagement",
     url: "/baogia/engagement-en.html",
+    url2027: "/baogia/2027/engagement-en.pdf",
     intro: "Here are the detailed Engagement package details from Our june. Feel free to take a look and let us know if you'd like us to share more:"
   },
   {
     id: "reception-party-en",
     label: "3. Reception Party",
     url: "/baogia/reception-party-en.html",
+    url2027: "/baogia/2027/reception-party-en.pdf",
     intro: "Here are the detailed Reception Party package details from Our june. Feel free to take a look and let us know if you'd like us to share more:"
   },
   {
     id: "intimate-wedding-en",
     label: "4. Intimate Wedding",
     url: "/baogia/intimate-wedding-en.html",
+    url2027: "/baogia/2027/intimate-wedding-en.pdf",
     intro: "Here are the detailed Intimate Wedding package details from Our june. Feel free to take a look and let us know if you'd like us to share more:"
   },
   {
     id: "pre-wedding-en",
     label: "5. Pre-Wedding",
     url: "/baogia/pre-wedding-en.html",
+    url2027: "/baogia/2027/pre-wedding-en.pdf",
     intro: "Here are the detailed Pre-Wedding package details from Our june. Feel free to take a look and let us know if you'd like us to share more:"
   },
   {
     id: "moments-stories-en",
     label: "6. Moments & Stories",
     url: "/baogia/moments-stories-en.html",
+    url2027: "/baogia/2027/moments-stories-en.pdf",
     intro: "Here are the detailed Moments & Stories package details from Our june. Feel free to take a look and let us know if you'd like us to share more:"
   },
   {
     id: "makeup-en",
     label: "7. Makeup & Hair",
     url: "/baogia/makeup-en.html",
+    url2027: "/baogia/2027/makeup-en.pdf",
     intro: "Here are the detailed Makeup & Hair service details from Our june. Feel free to take a look and let us know if you'd like us to share more:"
   }
 ];
@@ -725,7 +745,7 @@ function QuickQuoteModal({ open, onClose, darkMode }) {
   if (!open) return null;
 
   if (previewPkg) {
-    const pdfUrl = previewPkg.url.replace(/\.html$/, ".pdf");
+    const pdfUrl = resolveQuoteUrl(previewPkg.url, previewPkg.url2027).replace(/\.html$/, ".pdf");
     return (
       <PdfPagesViewer
         pdfUrl={pdfUrl}
@@ -868,7 +888,7 @@ function QuickQuoteModal({ open, onClose, darkMode }) {
 
   const copyItem = async (item, linkOnly = false) => {
     const origin = typeof window !== "undefined" ? window.location.origin : "";
-    const fullLink = origin + item.url;
+    const fullLink = origin + resolveQuoteUrl(item.url, item.url2027);
     const text = linkOnly ? fullLink : item.intro + "\n" + fullLink;
     await navigator.clipboard.writeText(text);
     setCopiedKey(item.id + (linkOnly ? "-link" : "-msg"));

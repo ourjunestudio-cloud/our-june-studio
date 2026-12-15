@@ -6,10 +6,24 @@
   <title>Pre-Wedding Pricing — Our June Studio</title>
   <meta property="og:title" content="Pre-Wedding Pricing — Our June Studio" />
   <meta name="twitter:title" content="Pre-Wedding Pricing — Our June Studio" />
-  <meta http-equiv="refresh" content="0;url=/baogia/pre-wedding-en.pdf" />
-  <script>window.location.replace("/baogia/pre-wedding-en.pdf");</script>
+  <script>
+    (function () {
+      var switchAt = Date.parse("2027-01-01T00:00:00+07:00");
+      var target = Date.now() >= switchAt ? "/baogia/2027/pre-wedding-en.pdf" : "/baogia/pre-wedding-en.pdf";
+      window.location.replace(target);
+    })();
+  </script>
+  <noscript>
+    <meta http-equiv="refresh" content="0;url=/baogia/pre-wedding-en.pdf" />
+  </noscript>
 </head>
 <body>
-  <p>Đang mở <a href="/baogia/pre-wedding-en.pdf">Pre-Wedding Pricing — Our June Studio</a>...</p>
+  <p>Đang mở <a id="pdf-link" href="/baogia/pre-wedding-en.pdf">Pre-Wedding Pricing — Our June Studio</a>...</p>
+  <script>
+    if (Date.now() >= Date.parse("2027-01-01T00:00:00+07:00")) {
+      var a = document.getElementById("pdf-link");
+      if (a) a.href = "/baogia/2027/pre-wedding-en.pdf";
+    }
+  </script>
 </body>
 </html>

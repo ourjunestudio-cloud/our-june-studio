@@ -6,10 +6,24 @@
   <title>Báo giá Tiệc báo hỷ — Our June Studio</title>
   <meta property="og:title" content="Báo giá Tiệc báo hỷ — Our June Studio" />
   <meta name="twitter:title" content="Báo giá Tiệc báo hỷ — Our June Studio" />
-  <meta http-equiv="refresh" content="0;url=/baogia/tiec-bao-hy.pdf" />
-  <script>window.location.replace("/baogia/tiec-bao-hy.pdf");</script>
+  <script>
+    (function () {
+      var switchAt = Date.parse("2027-01-01T00:00:00+07:00");
+      var target = Date.now() >= switchAt ? "/baogia/2027/tiec-bao-hy.pdf" : "/baogia/tiec-bao-hy.pdf";
+      window.location.replace(target);
+    })();
+  </script>
+  <noscript>
+    <meta http-equiv="refresh" content="0;url=/baogia/tiec-bao-hy.pdf" />
+  </noscript>
 </head>
 <body>
-  <p>Đang mở <a href="/baogia/tiec-bao-hy.pdf">Báo giá Tiệc báo hỷ — Our June Studio</a>...</p>
+  <p>Đang mở <a id="pdf-link" href="/baogia/tiec-bao-hy.pdf">Báo giá Tiệc báo hỷ — Our June Studio</a>...</p>
+  <script>
+    if (Date.now() >= Date.parse("2027-01-01T00:00:00+07:00")) {
+      var a = document.getElementById("pdf-link");
+      if (a) a.href = "/baogia/2027/tiec-bao-hy.pdf";
+    }
+  </script>
 </body>
 </html>
