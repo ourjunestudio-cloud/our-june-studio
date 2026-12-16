@@ -1170,10 +1170,64 @@ export default function App() {
     if (!name) return '';
     return staffPhoneMap.get(String(name).trim().toLowerCase()) || '';
   };
-  const writeActivityLog = async ({ actionType, targetType, summary, detail = '', previousData = null, targetId = null }) => {
+  
+const toDMY = (val) => {
+  if (!val) return "";
+  if (val instanceof Date && !isNaN(val)) {
+    const d = String(val.getDate()).padStart(2, "0");
+    const m = String(val.getMonth() + 1).padStart(2, "0");
+    const y = val.getFullYear();
+    return `${d}/${m}/${y}`;
+  }
+  const s = String(val).trim();
+  const iso = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[T\s].*)?$/);
+  if (iso) {
+    return `${iso[3].padStart(2, "0")}/${iso[2].padStart(2, "0")}/${iso[1]}`;
+  }
+  const dmy = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+  if (dmy) {
+    return `${dmy[1].padStart(2, "0")}/${dmy[2].padStart(2, "0")}/${dmy[3]}`;
+  }
+  return s;
+};
+
+const formatLogTimeDMY = (timeLabel, timestamp) => {
+  const src = timestamp ? new Date(Number(timestamp)) : null;
+  if (src && !isNaN(src.getTime())) {
+    const hh = String(src.getHours()).padStart(2, "0");
+    const mm = String(src.getMinutes()).padStart(2, "0");
+    const dd = String(src.getDate()).padStart(2, "0");
+    const mo = String(src.getMonth() + 1).padStart(2, "0");
+    const yy = src.getFullYear();
+    return `${hh}:${mm} ${dd}/${mo}/${yy}`;
+  }
+  if (!timeLabel) return "";
+  const str = String(timeLabel).trim();
+  const m = str.match(/^(\d{1,2}:\d{2})\s+(\d{1,2})[-/](\d{1,2})(?:[-/](\d{2,4}))?$/);
+  if (m) {
+    const dd = m[2].padStart(2, "0");
+    const mo = m[3].padStart(2, "0");
+    let yy = m[4] || String(new Date().getFullYear());
+    if (yy.length === 2) yy = "20" + yy;
+    return `${m[1]} ${dd}/${mo}/${yy}`;
+  }
+  return str.replace(/(?<!\d)(\d{4})[-/](\d{2})[-/](\d{2})(?!\d)/g, "$3/$2/$1");
+};
+
+const normalizeDisplayDates = (text) => {
+  if (!text) return "";
+  return String(text)
+    .replace(/(?<!\d)(\d{4})[-/](\d{2})[-/](\d{2})(?!\d)/g, "$3/$2/$1")
+    .replace(/\b(\d{1,2}:\d{2})\s+(\d{1,2})-(\d{1,2})(?:-(\d{2,4}))?\b/g, (_, hm, d, m, y) => {
+      const yy = y ? (y.length === 2 ? "20" + y : y) : String(new Date().getFullYear());
+      return `${hm} ${d.padStart(2, "0")}/${m.padStart(2, "0")}/${yy}`;
+    });
+};
+
+const writeActivityLog = async ({ actionType, targetType, summary, detail = '', previousData = null, targetId = null }) => {
     try {
       const now = Date.now();
-      const timeLabel = new Date(now).toLocaleString("en-GB");
+      const timeLabel = formatLogTimeDMY(null, now);
       await addDoc(collection(db, "activity_logs"), {
         actionType,
         targetType,
@@ -1945,7 +1999,7 @@ return () => {
         targetType: 'show',
         targetId: showObj.id,
         summary: `Đổi trạng thái [${showObj.packageType}] - ${showObj.clientName}`,
-        detail: `Từ "${prevStatus}" → "${nextStatus}" · Ngày ${showObj.date}`,
+        detail: `Từ "${prevStatus}" → "${nextStatus}" · Ngày ${toDMY(showObj.date)}`,
         previousData: previousSnapshot
       });
     } catch (error) {
@@ -2158,7 +2212,7 @@ return () => {
               ? `Cập nhật khách tư vấn: ${normalizedLead.clientName}`
               : `Thêm khách tư vấn: ${normalizedLead.clientName}`,
             detail: normalizedLead.expectedDate
-              ? `Dự kiến: ${normalizedLead.expectedDate} · Đã thêm lịch Đợi khách`
+              ? `Dự kiến: ${toDMY(normalizedLead.expectedDate)} · Đã thêm lịch Đợi khách`
               : `Gói quan tâm: ${normalizedLead.interestedPackage || ""}`
           });
           if (normalizedLead.expectedDate && !gCalSynced) {
@@ -2188,7 +2242,7 @@ return () => {
         targetType: 'lead',
         targetId: leadObj.id,
         summary: `Xóa khách tư vấn: ${leadObj.clientName}`,
-        detail: leadObj.expectedDate ? `Ngày dự kiến: ${leadObj.expectedDate}` : ''
+        detail: leadObj.expectedDate ? `Ngày dự kiến: ${toDMY(leadObj.expectedDate)}` : ''
       });
     } catch (err) {
       console.error("Lỗi xóa khách hàng theo dõi:", err);
@@ -2421,8 +2475,8 @@ return () => {
               ? `Sửa lịch [${payload.packageType}] - ${payload.clientName}`
               : `Thêm lịch [${payload.packageType}] - ${payload.clientName}`,
             detail: prevEditingShow
-              ? `Ngày ${payload.date}${payload.endDate && payload.endDate !== payload.date ? ` → ${payload.endDate}` : ""} · Trạng thái: ${payload.status}`
-              : `Ngày ${payload.date}${payload.endDate && payload.endDate !== payload.date ? ` → ${payload.endDate}` : ""}${payload.location ? ` · ${payload.location}` : ""}`,
+              ? `Ngày ${toDMY(payload.date)}${payload.endDate && payload.endDate !== payload.date ? ` → ${toDMY(payload.endDate)}` : ""} · Trạng thái: ${payload.status}`
+              : `Ngày ${toDMY(payload.date)}${payload.endDate && payload.endDate !== payload.date ? ` → ${toDMY(payload.endDate)}` : ""}${payload.location ? ` · ${payload.location}` : ""}`,
             ...(previousSnapshot ? { previousData: previousSnapshot } : {})
           });
         } catch (bgErr) {
@@ -2467,7 +2521,7 @@ return () => {
               targetType: "show",
               targetId: id,
               summary: `Xóa lịch [${showToDelete.packageType}] - ${showToDelete.clientName}`,
-              detail: `Ngày ${showToDelete.date}${showToDelete.endDate && showToDelete.endDate !== showToDelete.date ? ` → ${showToDelete.endDate}` : ""} · HĐ: ${formatCurrency(calculateShowTotalRevenue(showToDelete))}`,
+              detail: `Ngày ${toDMY(showToDelete.date)}${showToDelete.endDate && showToDelete.endDate !== showToDelete.date ? ` → ${toDMY(showToDelete.endDate)}` : ""} · HĐ: ${formatCurrency(calculateShowTotalRevenue(showToDelete))}`,
               previousData: snapshot
             });
           }
@@ -2489,8 +2543,8 @@ return () => {
       const restoredPayload = sanitizeForFirestore(logItem.previousData);
       if (logItem.targetId) { await setDoc(doc(db, "shows", logItem.targetId), restoredPayload); } else { await addDoc(collection(db, "shows"), restoredPayload); }
       if (restoredPayload.date) { await syncShowToGoogleCalendar(restoredPayload); }
-      await writeActivityLog({ actionType: "restore", targetType: "show", targetId: logItem.targetId || null, summary: "Khôi phục lịch [" + restoredPayload.packageType + "] - " + restoredPayload.clientName, detail: "Khôi phục về bản ngày " + restoredPayload.date + " (" + logItem.timeLabel + ")" });
-      alert("Đã khôi phục lịch \"" + restoredPayload.clientName + "\" (" + restoredPayload.date + ") thành công!");
+      await writeActivityLog({ actionType: "restore", targetType: "show", targetId: logItem.targetId || null, summary: "Khôi phục lịch [" + restoredPayload.packageType + "] - " + restoredPayload.clientName, detail: "Khôi phục về bản ngày " + toDMY(restoredPayload.date) + " (" + logItem.timeLabel + ")" });
+      alert("Đã khôi phục lịch \"" + restoredPayload.clientName + "\" (" + toDMY(restoredPayload.date) + ") thành công!");
     } catch (err) { console.error("Lỗi khôi phục lịch:", err); alert("Không thể khôi phục lịch này. Vui lòng thử lại."); } finally { setRestoringLogId(null); }
   };
   const handleAddRevenue = () => {
@@ -3734,8 +3788,8 @@ return () => {
                           <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${badge.cls}`}>{badge.text}</span>
                           <span className="text-[11px] text-[#635950] font-medium">{log.timeLabel || ''}</span>
                         </div>
-                        <div className="font-bold text-[#1c1815] break-words">{log.summary}</div>
-                        {log.detail && <div className="text-[11px] text-[#4a4036] break-words">{log.detail}</div>}
+                        <div className="font-bold text-[#1c1815] break-words">{normalizeDisplayDates(log.summary)}</div>
+                        {log.detail && <div className="text-[11px] text-[#4a4036] break-words">{normalizeDisplayDates(log.detail)}</div>}
                       </div>
                       {canRestore && (
                         <button
