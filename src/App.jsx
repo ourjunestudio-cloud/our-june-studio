@@ -4531,6 +4531,12 @@ return () => {
                           <p className="leading-relaxed whitespace-pre-wrap">{show.notes}</p>
                         </div>
                       )}
+                      {show.privateNotes && (
+                        <div className="bg-[#fcf9f2] p-2.5 rounded-lg text-xs text-[#4a4036] space-y-0.5 border border-[#e6dfd5]">
+                          <span className="font-bold block text-[11px] text-[#635950]">🔒 Ghi chú riêng:</span>
+                          <p className="leading-relaxed whitespace-pre-wrap">{show.privateNotes}</p>
+                        </div>
+                      )}
                       {!isOff && (
                         <div className="flex flex-col sm:flex-row gap-2 pt-1 border-t border-[#e6dfd5]">
                           <button onClick={() => setConfirmationModal({ isOpen: true, type: 'client', show })} className="flex-1 bg-[#2c2621] text-[#f9f6f0] hover:bg-[#4a4036] px-3 py-1.5 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 transition">
