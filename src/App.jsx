@@ -2536,7 +2536,18 @@ return () => {
       alert(`Có lỗi xảy ra khi xóa lịch: ${error?.message || error}`);
     }
   };
-  const handleRestoreShowFromLog = async (logItem) => {
+  const handleOpenShowFromLog = (logItem) => {
+    if (!logItem || logItem.targetType !== "show" || logItem.actionType === "delete") return;
+    const matchedShow = (Array.isArray(shows) ? shows : []).find((s) => s && (s.id === logItem.targetId || (logItem.previousData && s.id === logItem.previousData.id)));
+    if (!matchedShow) {
+      alert("Không tìm thấy show này trong danh sách hiện tại (có thể đã bị xóa).");
+      return;
+    }
+    setIsShowModalOpen(matchedShow);
+    handleAuditWaitingShowsToLeads(matchedShow);
+  };
+
+const handleRestoreShowFromLog = async (logItem) => {
     if (logItem == null || logItem.previousData == null || logItem.targetType !== "show") return;
     setRestoringLogId(logItem.id);
     try {
@@ -3783,7 +3794,11 @@ return () => {
                   const canRestore = log.targetType === 'show' && log.previousData && (log.actionType === 'update' || log.actionType === 'delete');
                   return (
                     <div key={log.id} className="p-3 rounded-xl border border-[#e6dfd5] bg-[#f7f4ef]/50 flex items-start justify-between gap-2.5">
-                      <div className="space-y-1 min-w-0 flex-1">
+                      <div
+                        onClick={() => handleOpenShowFromLog(log)}
+                        className={`space-y-1 min-w-0 flex-1 ${log.targetType === 'show' && log.actionType !== 'delete' ? 'cursor-pointer hover:opacity-85 transition-opacity' : ''}`}
+                        title={log.targetType === 'show' && log.actionType !== 'delete' ? 'Bấm để xem chi tiết show' : undefined}
+                      >
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${badge.cls}`}>{badge.text}</span>
                           <span className="text-[11px] text-[#635950] font-medium">{formatLogTimeDMY(log.timeLabel, log.timestamp)}</span>
@@ -3795,7 +3810,7 @@ return () => {
                         <button
                           type="button"
                           disabled={restoringLogId === log.id}
-                          onClick={() => handleRestoreShowFromLog(log)}
+                          onClick={(e) => { e.stopPropagation(); handleRestoreShowFromLog(log); }}
                           className="shrink-0 px-2.5 py-1.5 rounded-lg bg-[#2c2621] hover:bg-[#4a4036] text-[#f9f6f0] text-[11px] font-semibold transition disabled:opacity-50"
                           title="Khôi phục lại dữ liệu lịch trước khi sửa/xóa"
                         >
