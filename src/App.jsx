@@ -435,6 +435,12 @@ const QUICK_QUOTES_VI = [
 
 const QUICK_QUOTES_EN = [
   {
+    id: "intro-en",
+    label: "Introduction",
+    url: "/baogia/Our-June-Selected-Photographs-EN.pdf",
+    intro: "Here is a brief introduction and note from us before you explore the detailed packages:"
+  },
+  {
     id: "wedding-day-en",
     label: "1. Wedding Day",
     url: "/baogia/wedding-day-en.html",
