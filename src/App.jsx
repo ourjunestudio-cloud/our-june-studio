@@ -2452,6 +2452,7 @@ return () => {
       endTime: (showFormData.endTime || "").trim(),
       location: (showFormData.location || "").trim(),
       notes: (showFormData.notes || "").trim(),
+        privateNotes: (showFormData.privateNotes || "").trim(),
       totalAmount: baseContractAmt,
       depositAmount: finalDepositAmt,
       revenues: isNonComm ? [] : finalRevenues,
