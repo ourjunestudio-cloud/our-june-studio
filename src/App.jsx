@@ -1311,15 +1311,13 @@ const buildCrewConfirmationText = (show, singleMember = null) => {
     .join("\n");
 
   return `[${msgBrandHeader}] LỊCH PHÂN CÔNG EKIP\n` +
-    `----------------------------------------\n` +
-    `- Gói / Show: ${show.packageType || ""}\n` +
+    `- Gói dịch vụ: ${show.packageType || ""}\n` +
     `- Khách hàng: ${show.clientName || ""}${phoneStrText ? ` (SĐT: ${phoneStrText})` : ""}\n` +
     `- Ngày: ${dateStrText}\n` +
     (timeStrText ? `- Khung giờ: ${timeStrText}\n` : "") +
     (locationStrText ? `- Địa điểm: ${locationStrText}\n` : "") +
     (crewText ? `- Ekip phụ trách:\n${crewText}\n` : "") +
     (notesStrText ? `- Ghi chú: ${notesStrText}\n` : "") +
-    `----------------------------------------\n` +
     `Mọi người chú ý thời gian chuẩn bị nhé!`;
 };
 
@@ -4657,7 +4655,7 @@ return () => {
                 {confirmationModal.type === 'staff' && (
                   <div className="space-y-3 text-xs">
                     <div className="bg-[#f7f4ef] p-3 rounded-xl border border-[#e6dfd5] space-y-1.5">
-                      <div className="flex justify-between"><span className="text-[#635950]">Tên Show / Gói:</span><span className="font-bold text-[#1c1815]">{confirmationModal.show.packageType}</span></div>
+                      <div className="flex justify-between"><span className="text-[#635950]">Gói dịch vụ:</span><span className="font-bold text-[#1c1815]">{confirmationModal.show.packageType}</span></div>
                       <div className="flex justify-between"><span className="text-[#635950]">Tên Khách Hàng:</span><strong className="text-[#1c1815]">{confirmationModal.show.clientName}</strong></div>
                       {confirmationModal.show.clientPhone && (
                         <div className="flex justify-between"><span className="text-[#635950]">📞 SĐT Khách:</span><strong className="text-[#4a4036]">{confirmationModal.show.clientPhone}</strong></div>
@@ -4721,7 +4719,6 @@ return () => {
                   let text = '';
                   if (confirmationModal.type === 'client') {
                     text = `[${msgBrandHeader}] XÁC NHẬN LỊCH HẸN & DỊCH VỤ\n` +
-                           `----------------------------------------\n` +
                            `- Khách hàng: ${show.clientName}\n` +
                            (phoneStrText ? `- SĐT: ${phoneStrText}\n` : '') +
                            `- Gói dịch vụ: ${show.packageType}\n` +
@@ -4742,8 +4739,7 @@ return () => {
                     if (clientNotesText) {
                       text += `- Ghi chú: ${clientNotesText}\n`;
                     }
-                    text += `----------------------------------------\n` +
-                            `Cảm ơn bạn đã đồng hành cùng ${msgBrandFooter}!`;
+                    text += `Cảm ơn bạn đã đồng hành cùng ${msgBrandFooter}!`;
                   } else {
                     const crewText = getNormalizeCrewList(show.assignedStaff)
                       .map(c => {
@@ -4755,15 +4751,13 @@ return () => {
                       })
                       .join('\n');
                     text = `[${msgBrandHeader}] LỊCH PHÂN CÔNG EKIP\n` +
-                           `----------------------------------------\n` +
-                           `- Gói / Show: ${show.packageType}\n` +
+                           `- Gói dịch vụ: ${show.packageType}\n` +
                            `- Khách hàng: ${show.clientName}${phoneStrText ? ` (SĐT: ${phoneStrText})` : ''}\n` +
                            `- Ngày: ${dateStrText}\n` +
                            (timeStrText ? `- Khung giờ: ${timeStrText}\n` : '') +
                            (locationStrText ? `- Địa điểm: ${locationStrText}\n` : '') +
                            (crewText ? `- Ekip phụ trách:\n${crewText}\n` : '') +
                            (crewNotesText ? `- Ghi chú Ekip: ${crewNotesText}\n` : '') +
-                           `----------------------------------------\n` +
                            `Mọi người chú ý thời gian chuẩn bị nhé!`;
                   }
                   if (navigator.clipboard && navigator.clipboard.writeText) {
