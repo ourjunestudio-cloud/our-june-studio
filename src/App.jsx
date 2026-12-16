@@ -2350,6 +2350,12 @@ return () => {
     setIsDateRangePickerOpen(false);
     setIsShowModalOpen(true);
   };
+  const autoResizeTextarea = (el) => {
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = Math.max(el.scrollHeight, 54) + "px";
+  };
+
   const handleOpenShowModal = (showToEdit = null, defaultDate = null) => {
     setModalOriginTab(activeTab);
     setConvertingLead(null);
@@ -4222,11 +4228,11 @@ return () => {
               )}
               <div className="space-y-1">
                 <label className="block text-[11px] font-bold text-[#4a4036]">Ghi Chú</label>
-                <textarea rows={2} value={showFormData.notes} onChange={(e) => setShowFormData({ ...showFormData, notes: e.target.value })} style={{ fontSize: '16px' }} className="w-full px-2.5 py-1 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#1c1815] focus:outline-none" />
+                <textarea ref={(el) => autoResizeTextarea(el)} rows={2} value={showFormData.notes} onChange={(e) => { setShowFormData({ ...showFormData, notes: e.target.value }); autoResizeTextarea(e.target); }} style={{ fontSize: '16px' }} className="w-full px-2.5 py-1.5 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#1c1815] focus:outline-none resize-none overflow-hidden" />
               </div>
                 <div className="space-y-1">
                   <label className="block text-[11px] font-bold text-[#4a4036]">Ghi Chú Riêng (Chỉ mình bạn thấy khi gửi lịch)</label>
-                  <textarea rows={2} value={showFormData.privateNotes || ''} onChange={(e) => setShowFormData({ ...showFormData, privateNotes: e.target.value })} placeholder="Ghi chú nội bộ, lưu ý riêng..." style={{ fontSize: '16px' }} className="w-full px-2.5 py-1 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#1c1815] focus:outline-none" />
+                  <textarea ref={(el) => autoResizeTextarea(el)} rows={2} value={showFormData.privateNotes || ''} onChange={(e) => { setShowFormData({ ...showFormData, privateNotes: e.target.value }); autoResizeTextarea(e.target); }} placeholder="Ghi chú nội bộ, lưu ý riêng..." style={{ fontSize: '16px' }} className="w-full px-2.5 py-1.5 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#1c1815] focus:outline-none resize-none overflow-hidden" />
                 </div>
               {!isNonCommercialPackage(showFormData.packageType) && (
                 <>
