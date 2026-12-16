@@ -370,9 +370,16 @@ const computeTotalRevenueFromParts = (pkgType, baseAmount, revenuesArr) => {
 const sanitizeForFirestore = (obj) => JSON.parse(JSON.stringify(obj));
 
 const QUOTE_2027_SWITCH_AT = Date.parse("01/01/2027T00:00:00+07:00");
-const resolveViewerPdfUrl = (targetUrl) => targetUrl === "/baogia/introduction-en.html"
-  ? "/baogia/Our-June-Selected-Photographs-EN.pdf"
-  : targetUrl;
+const resolveViewerPdfUrl = (targetUrl) => {
+  if (!targetUrl) return targetUrl;
+  if (
+    targetUrl.includes("/baogia/introduction-en.html") ||
+    targetUrl.includes("/baogia/Our-June-Selected-Photographs-EN.pdf")
+  ) {
+    return "/baogia/Our-June-Selected-Photographs-EN.pdf";
+  }
+  return targetUrl;
+};
 
 const resolveQuoteUrl = (currentUrl, url2027) => {
   if (!url2027) return currentUrl;
@@ -715,8 +722,7 @@ function PdfPagesViewer({ pdfUrl, title, onBack, onClose }) {
               <div style={{ marginTop: "12px", width: "100%", height: "72vh", borderRadius: "8px", overflow: "hidden", border: "1px solid #3a3530" }}>
                 <iframe data-testid="fallback-pdf-iframe" src={resolveViewerPdfUrl(pdfUrl)} title={title} style={{ width: "100%", height: "100%", border: "none" }} />
               </div>
-            </div>
-        )}
+          </div>)}
         <div ref={containerRef} />
       </div>
     </div>
