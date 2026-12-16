@@ -503,6 +503,7 @@ const QUICK_QUOTES_EN = [
 ];
 
 function PdfPagesViewer({ pdfUrl, title, onBack, onClose }) {
+  const viewerPdfUrl = resolveViewerPdfUrl(pdfUrl);
   const containerRef = React.useRef(null);
   const [status, setStatus] = React.useState("loading");
 
@@ -530,7 +531,7 @@ function PdfPagesViewer({ pdfUrl, title, onBack, onClose }) {
         pdfjsLib.GlobalWorkerOptions.workerSrc =
           "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
-        const loadingTask = pdfjsLib.getDocument(pdfUrl);
+        const loadingTask = pdfjsLib.getDocument(viewerPdfUrl);
         const pdf = await loadingTask.promise;
         if (cancelled) return;
 
@@ -584,7 +585,7 @@ function PdfPagesViewer({ pdfUrl, title, onBack, onClose }) {
     return () => {
       cancelled = true;
     };
-  }, [pdfUrl]);
+  }, [viewerPdfUrl]);
 
   return (
     <div
