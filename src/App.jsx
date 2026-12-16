@@ -3786,7 +3786,7 @@ return () => {
                       <div className="space-y-1 min-w-0 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${badge.cls}`}>{badge.text}</span>
-                          <span className="text-[11px] text-[#635950] font-medium">{log.timeLabel || ''}</span>
+                          <span className="text-[11px] text-[#635950] font-medium">{formatLogTimeDMY(log.timeLabel, log.timestamp)}</span>
                         </div>
                         <div className="font-bold text-[#1c1815] break-words">{normalizeDisplayDates(log.summary)}</div>
                         {log.detail && <div className="text-[11px] text-[#4a4036] break-words">{normalizeDisplayDates(log.detail)}</div>}
