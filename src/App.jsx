@@ -370,6 +370,10 @@ const computeTotalRevenueFromParts = (pkgType, baseAmount, revenuesArr) => {
 const sanitizeForFirestore = (obj) => JSON.parse(JSON.stringify(obj));
 
 const QUOTE_2027_SWITCH_AT = Date.parse("01/01/2027T00:00:00+07:00");
+const resolveViewerPdfUrl = (targetUrl) => targetUrl === "/baogia/introduction-en.html"
+  ? "/baogia/Our-June-Selected-Photographs-EN.pdf"
+  : targetUrl;
+
 const resolveQuoteUrl = (currentUrl, url2027) => {
   if (!url2027) return currentUrl;
   return Date.now() >= QUOTE_2027_SWITCH_AT ? url2027 : currentUrl;
@@ -437,7 +441,7 @@ const QUICK_QUOTES_EN = [
 {
     id: "intro-en",
     label: "Introduction",
-    url: "/baogia/Our-June-Selected-Photographs-EN.pdf",
+    url: "/baogia/introduction-en.html",
     intro: "Here is a brief introduction and note from us before you explore the detailed packages:"
   },
   {
@@ -634,7 +638,7 @@ function PdfPagesViewer({ pdfUrl, title, onBack, onClose }) {
 
         <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
           <a
-            href={pdfUrl}
+            href={resolveViewerPdfUrl(pdfUrl)}
             download
             style={{
               padding: "7px 9px",
@@ -691,7 +695,7 @@ function PdfPagesViewer({ pdfUrl, title, onBack, onClose }) {
               Không tải được khung xem trên trình duyệt này.
             </div>
             <a
-              href={pdfUrl}
+              href={resolveViewerPdfUrl(pdfUrl)}
               target="_blank"
               rel="noopener noreferrer"
               style={{
