@@ -4663,9 +4663,11 @@ return () => {
                       <span className="font-bold text-[11px] text-[#635950] uppercase tracking-wider block">Phân công Nhân sự Ekip:</span>
                       {getNormalizeCrewList(confirmationModal.show.assignedStaff).map((c, i) => (
                         <div key={c.id || i} className="border-b border-[#e6dfd5] pb-1.5 last:border-none space-y-0.5">
-                          <div className="flex justify-between">
-                            <span className="text-[#635950]">👤 {c.role}:</span>
-                            <strong className="text-[#1c1815]">{c.name}</strong> <button type="button" onClick={(e) => { e.stopPropagation(); const targetShow = confirmationModal?.show || (typeof selectedCalendarDay !== "undefined" && selectedCalendarDay ? (selectedCalendarDay.shows || []).find(s => getNormalizeCrewList(s.assignedStaff).some(item => item === c || (item.name === c.name && item.role === c.role && (item.note || "") === (c.note || "")))) : null); if (!targetShow) return; copyTextToClipboard(buildCrewConfirmationText(targetShow, c), `Đã sao chép lịch riêng cho ${c.name || "nhân sự"}!`); }} title="Sao chép lịch & ghi chú riêng cho nhân sự này" className="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded border border-[#dcd2c4] bg-white text-[10px] font-semibold text-[#4a4036] hover:bg-[#f2ede6] align-middle">📋 Copy</button>
+                          <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="text-[#635950]">👤 {c.role}:</span>
+                        <strong className="text-[#1c1815]">{c.name}</strong>
+                      </div> <button type="button" onClick={(e) => { e.stopPropagation(); const targetShow = confirmationModal?.show || (typeof selectedCalendarDay !== "undefined" && selectedCalendarDay ? (selectedCalendarDay.shows || []).find(s => getNormalizeCrewList(s.assignedStaff).some(item => item === c || (item.name === c.name && item.role === c.role && (item.note || "") === (c.note || "")))) : null); if (!targetShow) return; copyTextToClipboard(buildCrewConfirmationText(targetShow, c), `Đã sao chép lịch riêng cho ${c.name || "nhân sự"}!`); }} title="Sao chép lịch & ghi chú riêng cho nhân sự này" className="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded border border-[#dcd2c4] bg-white text-[10px] font-semibold text-[#4a4036] hover:bg-[#f2ede6] align-middle">📋 Copy</button>
                           </div>
                           {c.note && (
                             <div className="text-[11px] text-[#4a4036] pl-2">↳ <em>{c.note}</em></div>
