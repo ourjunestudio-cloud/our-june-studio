@@ -721,7 +721,7 @@ function PdfPagesViewer({ pdfUrl, title, onBack, onClose }) {
             </a>
           
               <div style={{ marginTop: "12px", width: "100%", height: "72vh", borderRadius: "8px", overflow: "hidden", border: "1px solid #3a3530" }}>
-                <iframe data-testid="fallback-pdf-iframe" src={resolveViewerPdfUrl(pdfUrl)} title={title} style={{ width: "100%", height: "100%", border: "none" }} />
+                <iframe data-testid="fallback-pdf-iframe" src={viewerPdfUrl} title={title} style={{ width: "100%", height: "100%", border: "none" }} />
               </div>
           </div>)}
         <div ref={containerRef} />
