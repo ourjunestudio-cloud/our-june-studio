@@ -811,7 +811,7 @@ function QuickQuoteModal({ open, onClose, darkMode }) {
   if (!open) return null;
 
   if (previewPkg) {
-    const pdfUrl = resolveQuoteUrl(previewPkg.url, previewPkg.url2027).replace(/\.html$/, ".pdf");
+    const pdfUrl = resolveViewerPdfUrl(resolveQuoteUrl(previewPkg.url, previewPkg.url2027).replace(/\.html$/, ".pdf"));
     return (
       <PdfPagesViewer
         pdfUrl={pdfUrl}
