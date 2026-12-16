@@ -376,13 +376,7 @@ const resolveQuoteUrl = (currentUrl, url2027) => {
 };
 
 const QUICK_QUOTES_VI = [
-  {
-    id: "tong-hop-bao-gia-2027-vi",
-    label: "Về Our june",
-    url: "/baogia/ve-our-june-vi.html",
-    intro: "Gửi bạn thông tin về Our june và báo giá để tham khảo trước nhé:"
-  },
-  {
+{
     id: "loi-ngo",
     label: "Lời ngỏ",
     url: "/baogia/loi-ngo.html",
@@ -440,13 +434,7 @@ const QUICK_QUOTES_VI = [
 ];
 
 const QUICK_QUOTES_EN = [
-  {
-    id: "introduction-pricing-2027-en",
-    label: "About Our june",
-    url: "/baogia/about-our-june-en.html",
-    intro: "Here is more about Our june and our pricing details for your reference:"
-  },
-  {
+{
     id: "intro-en",
     label: "Introduction",
     url: "/baogia/introduction-en.html",
