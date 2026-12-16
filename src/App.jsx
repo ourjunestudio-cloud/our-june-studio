@@ -1029,6 +1029,7 @@ export default function App() {
   const [staffList, setStaffList] = useState([]);
   const [activityLogs, setActivityLogs] = useState([]);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
+  const [returnToNotifAfterShowDetail, setReturnToNotifAfterShowDetail] = useState(false);
   const [lastSeenLogAt, setLastSeenLogAt] = useState(() => Number(localStorage.getItem('ojs_last_seen_log_at') || 0));
   const [restoringLogId, setRestoringLogId] = useState(null);
   const auditedPaidShowIdsRef = useRef(new Set());
@@ -2536,6 +2537,14 @@ return () => {
       alert(`Có lỗi xảy ra khi xóa lịch: ${error?.message || error}`);
     }
   };
+  
+  useEffect(() => {
+    if (!selectedMonth && returnToNotifAfterShowDetail) {
+      setReturnToNotifAfterShowDetail(false);
+      setIsNotificationOpen(true);
+    }
+  }, [selectedMonth, returnToNotifAfterShowDetail]);
+
   const handleOpenShowFromLog = (logItem) => {
     if (!logItem || logItem.targetType !== "show" || logItem.actionType === "delete") return;
     const list = Array.isArray(shows) ? shows : [];
@@ -2546,6 +2555,7 @@ return () => {
       alert("Không tìm thấy show này trong danh sách hiện tại (có thể đã bị xóa).");
       return;
     }
+    setReturnToNotifAfterShowDetail(true);
     setIsNotificationOpen(false);
     openSingleShowDetail(matchedShow.id, matchedShow.date || matchedShow.startDate || null);
   };
