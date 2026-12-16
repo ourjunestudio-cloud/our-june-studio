@@ -441,7 +441,7 @@ const QUICK_QUOTES_EN = [
 {
     id: "intro-en",
     label: "Introduction",
-    url: "/baogia/Our-June-Selected-Photographs-EN.pdf",
+    url: "/baogia/introduction-en.html",
     intro: "Here is a brief introduction and note from us before you explore the detailed packages:"
   },
   {
@@ -711,7 +711,11 @@ function PdfPagesViewer({ pdfUrl, title, onBack, onClose }) {
             >
               Mở file PDF trực tiếp
             </a>
-          </div>
+          
+              <div style={{ marginTop: "12px", width: "100%", height: "72vh", borderRadius: "8px", overflow: "hidden", border: "1px solid #3a3530" }}>
+                <iframe data-testid="fallback-pdf-iframe" src={resolveViewerPdfUrl(pdfUrl)} title={title} style={{ width: "100%", height: "100%", border: "none" }} />
+              </div>
+            </div>
         )}
         <div ref={containerRef} />
       </div>
