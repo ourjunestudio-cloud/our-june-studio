@@ -1030,6 +1030,7 @@ export default function App() {
   const [activityLogs, setActivityLogs] = useState([]);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const [returnToNotifAfterShowDetail, setReturnToNotifAfterShowDetail] = useState(false);
+  const [hasShownDetailFromLog, setHasShownDetailFromLog] = useState(false);
   const [lastSeenLogAt, setLastSeenLogAt] = useState(() => Number(localStorage.getItem('ojs_last_seen_log_at') || 0));
   const [restoringLogId, setRestoringLogId] = useState(null);
   const auditedPaidShowIdsRef = useRef(new Set());
@@ -2539,11 +2540,17 @@ return () => {
   };
   
   useEffect(() => {
-    if (!selectedMonth && returnToNotifAfterShowDetail) {
+    if (!returnToNotifAfterShowDetail) return;
+    if (selectedCalendarDay || isShowModalOpen) {
+      if (!hasShownDetailFromLog) setHasShownDetailFromLog(true);
+      return;
+    }
+    if (hasShownDetailFromLog) {
+      setHasShownDetailFromLog(false);
       setReturnToNotifAfterShowDetail(false);
       setIsNotificationOpen(true);
     }
-  }, [selectedMonth, returnToNotifAfterShowDetail]);
+  }, [selectedCalendarDay, isShowModalOpen, returnToNotifAfterShowDetail, hasShownDetailFromLog]);
 
   const handleOpenShowFromLog = (logItem) => {
     if (!logItem || logItem.targetType !== "show" || logItem.actionType === "delete") return;
@@ -2556,6 +2563,7 @@ return () => {
       return;
     }
     setReturnToNotifAfterShowDetail(true);
+    setHasShownDetailFromLog(false);
     setIsNotificationOpen(false);
     openSingleShowDetail(matchedShow.id, matchedShow.date || matchedShow.startDate || null);
   };
