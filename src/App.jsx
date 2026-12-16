@@ -4227,12 +4227,12 @@ return () => {
                 </div>
               )}
               <div className="space-y-1">
-                <label className="block text-[11px] font-bold text-[#4a4036]">Ghi Chú</label>
+                <label className="block text-[11px] font-bold text-[#4a4036]">Ghi Chú Ekip</label>
                 <textarea ref={(el) => autoResizeTextarea(el)} rows={2} value={showFormData.notes} onChange={(e) => { setShowFormData({ ...showFormData, notes: e.target.value }); autoResizeTextarea(e.target); }} style={{ fontSize: '16px' }} className="w-full px-2.5 py-1.5 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#1c1815] focus:outline-none resize-none overflow-hidden" />
               </div>
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-bold text-[#4a4036]">Ghi Chú Riêng (Chỉ mình bạn thấy khi gửi lịch)</label>
-                  <textarea ref={(el) => autoResizeTextarea(el)} rows={2} value={showFormData.privateNotes || ''} onChange={(e) => { setShowFormData({ ...showFormData, privateNotes: e.target.value }); autoResizeTextarea(e.target); }} placeholder="Ghi chú nội bộ, lưu ý riêng..." style={{ fontSize: '16px' }} className="w-full px-2.5 py-1.5 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#1c1815] focus:outline-none resize-none overflow-hidden" />
+                  <label className="block text-[11px] font-bold text-[#4a4036]">Ghi Chú Khách</label>
+                  <textarea ref={(el) => autoResizeTextarea(el)} rows={2} value={showFormData.privateNotes || ''} onChange={(e) => { setShowFormData({ ...showFormData, privateNotes: e.target.value }); autoResizeTextarea(e.target); }} placeholder="Ghi chú dành cho khách..." style={{ fontSize: '16px' }} className="w-full px-2.5 py-1.5 bg-[#f7f4ef] border border-[#dcd2c4] rounded-lg font-semibold text-[#1c1815] focus:outline-none resize-none overflow-hidden" />
                 </div>
               {!isNonCommercialPackage(showFormData.packageType) && (
                 <>
@@ -4533,13 +4533,13 @@ return () => {
                       )}
                       {show.notes && (
                         <div className="bg-[#ffffff] p-2.5 rounded-lg text-xs text-[#4a4036] space-y-0.5 border border-[#e6dfd5]">
-                          <span className="font-bold block text-[11px] text-[#635950]">📝 Ghi chú:</span>
+                          <span className="font-bold block text-[11px] text-[#635950]">📝 Ghi chú Ekip:</span>
                           <p className="leading-relaxed whitespace-pre-wrap">{show.notes}</p>
                         </div>
                       )}
                       {show.privateNotes && (
                         <div className="bg-[#fcf9f2] p-2.5 rounded-lg text-xs text-[#4a4036] space-y-0.5 border border-[#e6dfd5]">
-                          <span className="font-bold block text-[11px] text-[#635950]">🔒 Ghi chú riêng:</span>
+                          <span className="font-bold block text-[11px] text-[#635950]">📝 Ghi chú Khách:</span>
                           <p className="leading-relaxed whitespace-pre-wrap">{show.privateNotes}</p>
                         </div>
                       )}
@@ -4646,10 +4646,10 @@ return () => {
                         </div>
                       </div>
                     )}
-                    {confirmationModal.show.notes && (
+                    {confirmationModal.show.privateNotes && (
                       <div className="bg-[#f7f4ef] p-3 rounded-xl border border-[#e6dfd5] space-y-1">
-                        <span className="font-bold text-[11px] text-[#635950] uppercase tracking-wider block">📝 Ghi chú:</span>
-                        <p className="text-[#1c1815] leading-relaxed whitespace-pre-wrap">{confirmationModal.show.notes}</p>
+                        <span className="font-bold text-[11px] text-[#635950] uppercase tracking-wider block">📝 Ghi chú Khách:</span>
+                        <p className="text-[#1c1815] leading-relaxed whitespace-pre-wrap">{confirmationModal.show.privateNotes}</p>
                       </div>
                     )}
                   </div>
@@ -4713,7 +4713,8 @@ return () => {
                   const timeStrText = formatTimeRange(show.startTime, show.endTime);
                   const locationStrText = (show.location || '').trim();
                   const phoneStrText = (show.clientPhone || '').trim();
-                  const notesStrText = (show.notes || '').trim();
+                  const clientNotesText = (show.privateNotes || '').trim();
+                  const crewNotesText = (show.notes || '').trim();
                   const dateStrText = show.endDate && show.endDate !== show.date
                     ? `${new Date(`${show.date}T00:00:00`).toLocaleDateString("en-GB")} đến ${new Date(`${show.endDate}T00:00:00`).toLocaleDateString("en-GB")}`
                     : new Date(`${show.date}T00:00:00`).toLocaleDateString("en-GB");
@@ -4738,8 +4739,8 @@ return () => {
                       text += `- Đã đặt cọc: ${formatCurrency(depositAmt)}\n` +
                               `- Còn lại cần thanh toán: ${formatCurrency(remainingAmt)}\n`;
                     }
-                    if (notesStrText) {
-                      text += `- Ghi chú: ${notesStrText}\n`;
+                    if (clientNotesText) {
+                      text += `- Ghi chú: ${clientNotesText}\n`;
                     }
                     text += `----------------------------------------\n` +
                             `Cảm ơn bạn đã đồng hành cùng ${msgBrandFooter}!`;
@@ -4761,7 +4762,7 @@ return () => {
                            (timeStrText ? `- Khung giờ: ${timeStrText}\n` : '') +
                            (locationStrText ? `- Địa điểm: ${locationStrText}\n` : '') +
                            (crewText ? `- Ekip phụ trách:\n${crewText}\n` : '') +
-                           (notesStrText ? `- Ghi chú: ${notesStrText}\n` : '') +
+                           (crewNotesText ? `- Ghi chú Ekip: ${crewNotesText}\n` : '') +
                            `----------------------------------------\n` +
                            `Mọi người chú ý thời gian chuẩn bị nhé!`;
                   }
