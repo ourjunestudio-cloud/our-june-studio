@@ -1280,6 +1280,63 @@ const writeActivityLog = async ({ actionType, targetType, summary, detail = '', 
     status: 'Đang tư vấn',
     waitingShowId: null
   });
+  
+const buildCrewConfirmationText = (show, singleMember = null) => {
+  if (!show) return "";
+  const isMakeupShow = show.packageType === "Makeup";
+  const msgBrandHeader = isMakeupShow ? "DO ANH THI MAKEUP" : "OUR JUNE STUDIO";
+  const timeStrText = typeof formatTimeRange === "function" ? formatTimeRange(show.startTime, show.endTime) : "";
+  const locationStrText = (show.location || "").trim();
+  const phoneStrText = (show.clientPhone || "").trim();
+  const notesStrText = (show.notes || "").trim();
+  const dateStrText = show.endDate && show.endDate !== show.date
+    ? `${new Date(`${show.date}T00:00:00`).toLocaleDateString("en-GB")} đến ${new Date(`${show.endDate}T00:00:00`).toLocaleDateString("en-GB")}`
+    : new Date(`${show.date}T00:00:00`).toLocaleDateString("en-GB");
+
+  const rawCrew = typeof getNormalizeCrewList === "function"
+    ? getNormalizeCrewList(show.assignedStaff)
+    : (Array.isArray(show?.assignedStaff?.crewList) ? show.assignedStaff.crewList : []);
+
+  const targetCrew = singleMember
+    ? rawCrew.filter((c) => c === singleMember || (c.name === singleMember.name && c.role === singleMember.role && (c.note || "") === (singleMember.note || "")))
+    : rawCrew;
+
+  const effectiveCrew = singleMember && targetCrew.length === 0 ? [singleMember] : targetCrew;
+
+  const crewText = effectiveCrew
+    .map((c) => {
+      const baseLine = `+ ${c.role || "Nhân sự"}: ${c.name || ""}`;
+      return c.note ? `${baseLine} (${c.note})` : baseLine;
+    })
+    .join("\n");
+
+  return `[${msgBrandHeader}] LỊCH PHÂN CÔNG EKIP\n` +
+    `----------------------------------------\n` +
+    `- Gói / Show: ${show.packageType || ""}\n` +
+    `- Khách hàng: ${show.clientName || ""}${phoneStrText ? ` (SĐT: ${phoneStrText})` : ""}\n` +
+    `- Ngày: ${dateStrText}\n` +
+    (timeStrText ? `- Khung giờ: ${timeStrText}\n` : "") +
+    (locationStrText ? `- Địa điểm: ${locationStrText}\n` : "") +
+    (crewText ? `- Ekip phụ trách:\n${crewText}\n` : "") +
+    (notesStrText ? `- Ghi chú: ${notesStrText}\n` : "") +
+    `----------------------------------------\n` +
+    `Mọi người chú ý thời gian chuẩn bị nhé!`;
+};
+
+const copyTextToClipboard = (text, successMsg) => {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => alert(successMsg));
+  } else {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    alert(successMsg);
+  }
+};
+
   const [confirmationModal, setConfirmationModal] = useState({ isOpen: false, type: 'client', show: null });
 const hasOpenModal = Boolean(
 selectedCalendarDay ||
@@ -4608,7 +4665,7 @@ return () => {
                         <div key={c.id || i} className="border-b border-[#e6dfd5] pb-1.5 last:border-none space-y-0.5">
                           <div className="flex justify-between">
                             <span className="text-[#635950]">👤 {c.role}:</span>
-                            <strong className="text-[#1c1815]">{c.name}</strong>
+                            <strong className="text-[#1c1815]">{c.name}</strong> <button type="button" onClick={(e) => { e.stopPropagation(); const targetShow = confirmationModal?.show || (typeof selectedCalendarDay !== "undefined" && selectedCalendarDay ? (selectedCalendarDay.shows || []).find(s => getNormalizeCrewList(s.assignedStaff).some(item => item === c || (item.name === c.name && item.role === c.role && (item.note || "") === (c.note || "")))) : null); if (!targetShow) return; copyTextToClipboard(buildCrewConfirmationText(targetShow, c), `Đã sao chép lịch riêng cho ${c.name || "nhân sự"}!`); }} title="Sao chép lịch & ghi chú riêng cho nhân sự này" className="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded border border-[#dcd2c4] bg-white text-[10px] font-semibold text-[#4a4036] hover:bg-[#f2ede6] align-middle">📋 Copy</button>
                           </div>
                           {c.note && (
                             <div className="text-[11px] text-[#4a4036] pl-2">↳ <em>{c.note}</em></div>
