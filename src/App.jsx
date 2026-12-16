@@ -1,6 +1,51 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { initializeApp } from "firebase/app";
 import { getFirestore, collection, onSnapshot, doc, addDoc, updateDoc, deleteDoc, setDoc } from "firebase/firestore";
+
+const pad2 = (n) => String(n).padStart(2, "0");
+
+const formatDateDMY = (input) => {
+  if (!input) return "";
+  if (input instanceof Date && !isNaN(input)) {
+    return `${pad2(input.getDate())}/${pad2(input.getMonth() + 1)}/${input.getFullYear()}`;
+  }
+  const str = String(input).trim();
+  const isoMatch = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[T\s].*)?$/);
+  if (isoMatch) {
+    return `${pad2(isoMatch[3])}/${pad2(isoMatch[2])}/${isoMatch[1]}`;
+  }
+  const dmyMatch = str.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+  if (dmyMatch) {
+    return `${pad2(dmyMatch[1])}/${pad2(dmyMatch[2])}/${dmyMatch[3]}`;
+  }
+  const parsed = new Date(str);
+  if (!isNaN(parsed)) {
+    return `${pad2(parsed.getDate())}/${pad2(parsed.getMonth() + 1)}/${parsed.getFullYear()}`;
+  }
+  return str;
+};
+
+const formatDateTimeDMY = (input) => {
+  if (!input) return "";
+  if (input instanceof Date && !isNaN(input)) {
+    return `${pad2(input.getHours())}:${pad2(input.getMinutes())} ${pad2(input.getDate())}/${pad2(input.getMonth() + 1)}/${input.getFullYear()}`;
+  }
+  const str = String(input).trim();
+  const hmDmMatch = str.match(/^(\d{1,2}:\d{2})\s+(\d{1,2})[-/](\d{1,2})(?:[-/](\d{2,4}))?$/);
+  if (hmDmMatch) {
+    let year = hmDmMatch[4];
+    if (!year) year = String(new Date().getFullYear());
+    else if (year.length === 2) year = "20" + year;
+    return `${hmDmMatch[1]} ${pad2(hmDmMatch[2])}/${pad2(hmDmMatch[3])}/${year}`;
+  }
+  const parsed = new Date(str);
+  if (!isNaN(parsed)) {
+    return `${pad2(parsed.getHours())}:${pad2(parsed.getMinutes())} ${pad2(parsed.getDate())}/${pad2(parsed.getMonth() + 1)}/${parsed.getFullYear()}`;
+  }
+  return formatDateDMY(str);
+};
+
+
 const firebaseConfig = {
   apiKey: "AIzaSyDnFRaxtiIjchf8OSkLW566DeIlCmPoML0",
   authDomain: "ourjunestudio-95727.firebaseapp.com",
@@ -324,7 +369,7 @@ const computeTotalRevenueFromParts = (pkgType, baseAmount, revenuesArr) => {
 };
 const sanitizeForFirestore = (obj) => JSON.parse(JSON.stringify(obj));
 
-const QUOTE_2027_SWITCH_AT = Date.parse("2027-01-01T00:00:00+07:00");
+const QUOTE_2027_SWITCH_AT = Date.parse("01/01/2027T00:00:00+07:00");
 const resolveQuoteUrl = (currentUrl, url2027) => {
   if (!url2027) return currentUrl;
   return Date.now() >= QUOTE_2027_SWITCH_AT ? url2027 : currentUrl;
@@ -1128,13 +1173,7 @@ export default function App() {
   const writeActivityLog = async ({ actionType, targetType, summary, detail = '', previousData = null, targetId = null }) => {
     try {
       const now = Date.now();
-      const timeLabel = new Date(now).toLocaleString('vi-VN', {
-        timeZone: 'Asia/Ho_Chi_Minh',
-        hour: '2-digit',
-        minute: '2-digit',
-        day: '2-digit',
-        month: '2-digit'
-      });
+      const timeLabel = new Date(now).toLocaleString("en-GB");
       await addDoc(collection(db, "activity_logs"), {
         actionType,
         targetType,
@@ -3157,8 +3196,8 @@ return () => {
                   const badgeClass = getLeadPackageBadgeClass(lead.interestedPackage);
                   const dateRangeText = lead.expectedDate
                     ? (lead.expectedEndDate && lead.expectedEndDate !== lead.expectedDate
-                      ? `${new Date(`${lead.expectedDate}T00:00:00`).toLocaleDateString('vi-VN')} ➔ ${new Date(`${lead.expectedEndDate}T00:00:00`).toLocaleDateString('vi-VN')}`
-                      : new Date(`${lead.expectedDate}T00:00:00`).toLocaleDateString('vi-VN'))
+                      ? `${new Date(`${lead.expectedDate}T00:00:00`).toLocaleDateString("en-GB")} ➔ ${new Date(`${lead.expectedEndDate}T00:00:00`).toLocaleDateString("en-GB")}`
+                      : new Date(`${lead.expectedDate}T00:00:00`).toLocaleDateString("en-GB"))
                     : '';
                   return (
                     <div key={lead.id} className="bg-[#ffffff] rounded-xl border border-[#e6dfd5] p-2.5 shadow-2xs space-y-3 hover:border-[#dcd2c4] transition">
@@ -3527,7 +3566,7 @@ return () => {
                     <Icons.Calendar className="w-4 h-4 text-[#635950]" />
                     <span>
                       {leadFormData.expectedDate
-                        ? `${new Date(`${leadFormData.expectedDate}T00:00:00`).toLocaleDateString('vi-VN')} ➔ ${new Date(`${leadFormData.expectedEndDate || leadFormData.expectedDate}T00:00:00`).toLocaleDateString('vi-VN')}`
+                        ? `${new Date(`${leadFormData.expectedDate}T00:00:00`).toLocaleDateString("en-GB")} ➔ ${new Date(`${leadFormData.expectedEndDate || leadFormData.expectedDate}T00:00:00`).toLocaleDateString("en-GB")}`
                         : ''}
                     </span>
                   </div>
@@ -3880,7 +3919,7 @@ return () => {
                     </div>
                     <div className="ojs-scroll space-y-2 max-h-[48dvh] overflow-y-auto pr-1">
                       {staffShows.map((item, idx) => {
-                        const dateText = item.endDate && item.endDate !== item.date ? `${new Date(`${item.date}T00:00:00`).toLocaleDateString('vi-VN')} ➔ ${new Date(`${item.endDate}T00:00:00`).toLocaleDateString('vi-VN')}` : new Date(`${item.date}T00:00:00`).toLocaleDateString('vi-VN');
+                        const dateText = item.endDate && item.endDate !== item.date ? `${new Date(`${item.date}T00:00:00`).toLocaleDateString("en-GB")} ➔ ${new Date(`${item.endDate}T00:00:00`).toLocaleDateString("en-GB")}` : new Date(`${item.date}T00:00:00`).toLocaleDateString("en-GB");
                         return (
                           <div key={item.id + '-' + (item.memberId || idx)} className={`p-3 rounded-xl border flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 transition ${item.paid ? 'bg-[#e6f4ea]/50 border-[#ceead6]' : 'bg-[#f7f4ef]/60 border-[#e6dfd5]'}`}>
                             <div className="space-y-1">
@@ -3956,9 +3995,9 @@ return () => {
                     <div className="flex items-center gap-2">
                       <Icons.Calendar className="w-4 h-4 text-[#635950]" />
                       <span>
-                        {showFormData.date ? new Date(`${showFormData.date}T00:00:00`).toLocaleDateString('vi-VN') : 'Chọn ngày bắt đầu'}
+                        {showFormData.date ? new Date(`${showFormData.date}T00:00:00`).toLocaleDateString("en-GB") : 'Chọn ngày bắt đầu'}
                         {' ➔ '}
-                        {showFormData.endDate ? new Date(`${showFormData.endDate}T00:00:00`).toLocaleDateString('vi-VN') : (showFormData.date ? new Date(`${showFormData.date}T00:00:00`).toLocaleDateString('vi-VN') : 'Chọn ngày kết thúc')}
+                        {showFormData.endDate ? new Date(`${showFormData.endDate}T00:00:00`).toLocaleDateString("en-GB") : (showFormData.date ? new Date(`${showFormData.date}T00:00:00`).toLocaleDateString("en-GB") : 'Chọn ngày kết thúc')}
                       </span>
                     </div>
                     <span className="text-[10px] text-[#137333] bg-[#ffffff] px-2 py-0.5 rounded border border-[#dcd2c4]">Chọn lịch ▾</span>
@@ -4142,11 +4181,11 @@ return () => {
             <div className="p-2.5 sm:px-5 flex justify-between items-center border-b border-[#e6dfd5] bg-[#ffffff] shrink-0">
               <div>
                 <h3 className="font-bold text-[#1c1815]">
-                  {selectedCalendarDay.focusedShowId ? 'Chi Tiết Show' : `Lịch Ngày ${new Date(`${selectedCalendarDay.dateStr}T00:00:00`).toLocaleDateString('vi-VN')}`}
+                  {selectedCalendarDay.focusedShowId ? 'Chi Tiết Show' : `Lịch Ngày ${new Date(`${selectedCalendarDay.dateStr}T00:00:00`).toLocaleDateString("en-GB")}`}
                 </h3>
                 <p className="text-xs text-[#635950] font-medium">
                   {selectedCalendarDay.focusedShowId
-                    ? `Ngày ${new Date(`${selectedCalendarDay.dateStr}T00:00:00`).toLocaleDateString('vi-VN')}`
+                    ? `Ngày ${new Date(`${selectedCalendarDay.dateStr}T00:00:00`).toLocaleDateString("en-GB")}`
                     : `Tổng số: ${visibleDetailShows.length} lịch hẹn/show`}
                 </p>
               </div>
@@ -4171,7 +4210,7 @@ return () => {
                   const remaining = totalPackage - deposit;
                   const totalExp = calculateShowTotalExpenses(show);
                   const profit = totalPackage - totalExp;
-                  const dateText = show.endDate && show.endDate !== show.date ? `${new Date(`${show.date}T00:00:00`).toLocaleDateString('vi-VN')} ➔ ${new Date(`${show.endDate}T00:00:00`).toLocaleDateString('vi-VN')}` : new Date(`${show.date}T00:00:00`).toLocaleDateString('vi-VN');
+                  const dateText = show.endDate && show.endDate !== show.date ? `${new Date(`${show.date}T00:00:00`).toLocaleDateString("en-GB")} ➔ ${new Date(`${show.endDate}T00:00:00`).toLocaleDateString("en-GB")}` : new Date(`${show.date}T00:00:00`).toLocaleDateString("en-GB");
                   const clientTel = sanitizeTelHref(show.clientPhone);
                   const currentStatus = show.status || 'Chưa cọc';
                   const isPaidStatus = currentStatus === 'Đã thanh toán';
@@ -4403,8 +4442,8 @@ return () => {
                         <span className="text-[#635950]">📅 Thời gian:</span>
                         <strong className="text-[#1c1815]">
                           {confirmationModal.show.endDate && confirmationModal.show.endDate !== confirmationModal.show.date
-                            ? `${new Date(`${confirmationModal.show.date}T00:00:00`).toLocaleDateString('vi-VN')} ➔ ${new Date(`${confirmationModal.show.endDate}T00:00:00`).toLocaleDateString('vi-VN')}`
-                            : new Date(`${confirmationModal.show.date}T00:00:00`).toLocaleDateString('vi-VN')}
+                            ? `${new Date(`${confirmationModal.show.date}T00:00:00`).toLocaleDateString("en-GB")} ➔ ${new Date(`${confirmationModal.show.endDate}T00:00:00`).toLocaleDateString("en-GB")}`
+                            : new Date(`${confirmationModal.show.date}T00:00:00`).toLocaleDateString("en-GB")}
                         </strong>
                       </div>
                       {modalTimeText && (
@@ -4462,8 +4501,8 @@ return () => {
                         <span className="text-[#635950]">📅 Thời gian:</span>
                         <strong className="text-[#1c1815]">
                           {confirmationModal.show.endDate && confirmationModal.show.endDate !== confirmationModal.show.date
-                            ? `${new Date(`${confirmationModal.show.date}T00:00:00`).toLocaleDateString('vi-VN')} ➔ ${new Date(`${confirmationModal.show.endDate}T00:00:00`).toLocaleDateString('vi-VN')}`
-                            : new Date(`${confirmationModal.show.date}T00:00:00`).toLocaleDateString('vi-VN')}
+                            ? `${new Date(`${confirmationModal.show.date}T00:00:00`).toLocaleDateString("en-GB")} ➔ ${new Date(`${confirmationModal.show.endDate}T00:00:00`).toLocaleDateString("en-GB")}`
+                            : new Date(`${confirmationModal.show.date}T00:00:00`).toLocaleDateString("en-GB")}
                         </strong>
                       </div>
                       {modalTimeText && (
@@ -4507,8 +4546,8 @@ return () => {
                   const phoneStrText = (show.clientPhone || '').trim();
                   const notesStrText = (show.notes || '').trim();
                   const dateStrText = show.endDate && show.endDate !== show.date
-                    ? `${new Date(`${show.date}T00:00:00`).toLocaleDateString('vi-VN')} đến ${new Date(`${show.endDate}T00:00:00`).toLocaleDateString('vi-VN')}`
-                    : new Date(`${show.date}T00:00:00`).toLocaleDateString('vi-VN');
+                    ? `${new Date(`${show.date}T00:00:00`).toLocaleDateString("en-GB")} đến ${new Date(`${show.endDate}T00:00:00`).toLocaleDateString("en-GB")}`
+                    : new Date(`${show.date}T00:00:00`).toLocaleDateString("en-GB");
                   let text = '';
                   if (confirmationModal.type === 'client') {
                     text = `[${msgBrandHeader}] XÁC NHẬN LỊCH HẸN & DỊCH VỤ\n` +

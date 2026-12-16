@@ -2,6 +2,51 @@ import { useEffect, useState } from "react";
 import { collection, query, orderBy, limit, getDocs, startAfter } from "firebase/firestore";
 import { db } from "./firebase";
 
+
+const pad2 = (n) => String(n).padStart(2, "0");
+
+const formatDateDMY = (input) => {
+  if (!input) return "";
+  if (input instanceof Date && !isNaN(input)) {
+    return `${pad2(input.getDate())}/${pad2(input.getMonth() + 1)}/${input.getFullYear()}`;
+  }
+  const str = String(input).trim();
+  const isoMatch = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[T\s].*)?$/);
+  if (isoMatch) {
+    return `${pad2(isoMatch[3])}/${pad2(isoMatch[2])}/${isoMatch[1]}`;
+  }
+  const dmyMatch = str.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+  if (dmyMatch) {
+    return `${pad2(dmyMatch[1])}/${pad2(dmyMatch[2])}/${dmyMatch[3]}`;
+  }
+  const parsed = new Date(str);
+  if (!isNaN(parsed)) {
+    return `${pad2(parsed.getDate())}/${pad2(parsed.getMonth() + 1)}/${parsed.getFullYear()}`;
+  }
+  return str;
+};
+
+const formatDateTimeDMY = (input) => {
+  if (!input) return "";
+  if (input instanceof Date && !isNaN(input)) {
+    return `${pad2(input.getHours())}:${pad2(input.getMinutes())} ${pad2(input.getDate())}/${pad2(input.getMonth() + 1)}/${input.getFullYear()}`;
+  }
+  const str = String(input).trim();
+  const hmDmMatch = str.match(/^(\d{1,2}:\d{2})\s+(\d{1,2})[-/](\d{1,2})(?:[-/](\d{2,4}))?$/);
+  if (hmDmMatch) {
+    let year = hmDmMatch[4];
+    if (!year) year = String(new Date().getFullYear());
+    else if (year.length === 2) year = "20" + year;
+    return `${hmDmMatch[1]} ${pad2(hmDmMatch[2])}/${pad2(hmDmMatch[3])}/${year}`;
+  }
+  const parsed = new Date(str);
+  if (!isNaN(parsed)) {
+    return `${pad2(parsed.getHours())}:${pad2(parsed.getMinutes())} ${pad2(parsed.getDate())}/${pad2(parsed.getMonth() + 1)}/${parsed.getFullYear()}`;
+  }
+  return formatDateDMY(str);
+};
+
+
 export default function BookingList() {
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
