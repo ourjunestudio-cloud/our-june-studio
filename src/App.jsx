@@ -2365,7 +2365,8 @@ return () => {
         status: showToEdit.status || 'Chưa cọc',
         revenues: Array.isArray(showToEdit.revenues) ? showToEdit.revenues : [],
         expenses: Array.isArray(showToEdit.expenses) ? showToEdit.expenses : [],
-        notes: showToEdit.notes || ''
+        notes: showToEdit.notes || '',
+        privateNotes: showToEdit.privateNotes || ''
       });
     } else {
       setEditingShow(null);
