@@ -2546,6 +2546,7 @@ return () => {
       alert("Không tìm thấy show này trong danh sách hiện tại (có thể đã bị xóa).");
       return;
     }
+    setIsNotificationOpen(false);
     openSingleShowDetail(matchedShow.id, matchedShow.date || matchedShow.startDate || null);
   };
 
