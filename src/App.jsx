@@ -374,6 +374,7 @@ const resolveViewerPdfUrl = (targetUrl) => {
   if (!targetUrl) return targetUrl;
   if (
     targetUrl.includes("/baogia/introduction-en.html") ||
+    targetUrl.includes("/baogia/introduction-en.pdf") ||
     targetUrl.includes("/baogia/Our-June-Selected-Photographs-EN.pdf")
   ) {
     return "/baogia/Our-June-Selected-Photographs-EN.pdf";
@@ -811,7 +812,7 @@ function QuickQuoteModal({ open, onClose, darkMode }) {
   if (!open) return null;
 
   if (previewPkg) {
-    const pdfUrl = resolveViewerPdfUrl(resolveQuoteUrl(previewPkg.url, previewPkg.url2027).replace(/\.html$/, ".pdf"));
+    const pdfUrl = resolveViewerPdfUrl(resolveQuoteUrl(previewPkg.url, previewPkg.url2027)).replace(/\.html$/, ".pdf");
     return (
       <PdfPagesViewer
         pdfUrl={pdfUrl}
