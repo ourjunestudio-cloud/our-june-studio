@@ -2538,16 +2538,18 @@ return () => {
   };
   const handleOpenShowFromLog = (logItem) => {
     if (!logItem || logItem.targetType !== "show" || logItem.actionType === "delete") return;
-    const matchedShow = (Array.isArray(shows) ? shows : []).find((s) => s && (s.id === logItem.targetId || (logItem.previousData && s.id === logItem.previousData.id)));
+    const list = Array.isArray(shows) ? shows : [];
+    const matchedShow = list.find(
+      (s) => s && (s.id === logItem.targetId || (logItem.previousData && s.id === logItem.previousData.id))
+    );
     if (!matchedShow) {
       alert("Không tìm thấy show này trong danh sách hiện tại (có thể đã bị xóa).");
       return;
     }
-    setIsShowModalOpen(matchedShow);
-    handleAuditWaitingShowsToLeads(matchedShow);
+    openSingleShowDetail(matchedShow.id, matchedShow.date || matchedShow.startDate || null);
   };
 
-const handleRestoreShowFromLog = async (logItem) => {
+  const handleRestoreShowFromLog = async (logItem) => {
     if (logItem == null || logItem.previousData == null || logItem.targetType !== "show") return;
     setRestoringLogId(logItem.id);
     try {
