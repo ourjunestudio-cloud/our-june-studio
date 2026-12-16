@@ -437,7 +437,7 @@ const QUICK_QUOTES_EN = [
 {
     id: "intro-en",
     label: "Introduction",
-    url: "/baogia/introduction-en.html",
+    url: "/baogia/Our-June-Selected-Photographs-EN.pdf",
     intro: "Here is a brief introduction and note from us before you explore the detailed packages:"
   },
   {
