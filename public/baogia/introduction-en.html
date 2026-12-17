@@ -8,11 +8,98 @@
   <meta property="og:description" content="Selected photographs and introduction from Our june." />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { width: 100%; height: 100%; background: #1c1815; overflow: hidden; }
-    iframe { width: 100%; height: 100%; border: none; display: block; }
+    html, body {
+      min-height: 100%;
+      background: #1c1815;
+      color: #f5f2ec;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    #viewer-wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    #status-msg {
+      padding: 16px;
+      font-size: 13px;
+      color: #d8cfc3;
+      text-align: center;
+    }
+    canvas.pdf-page {
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 6px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      background: #ffffff;
+    }
+    #fallback-frame {
+      display: none;
+      width: 100%;
+      height: 85vh;
+      border: none;
+      border-radius: 8px;
+    }
   </style>
 </head>
 <body>
-  <iframe src="/baogia/Our-June-Selected-Photographs-EN.pdf" title="Our june says hello!"></iframe>
+  <div id="viewer-wrap">
+    <div id="status-msg">Loading pages...</div>
+    <div id="pages-container" style="width: 100%; display: flex; flex-direction: column; gap: 12px;"></div>
+    <iframe id="fallback-frame" src="/baogia/Our-June-Selected-Photographs-EN.pdf" title="Our june says hello!"></iframe>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    (async function () {
+      const pdfUrl = "/baogia/Our-June-Selected-Photographs-EN.pdf";
+      const statusEl = document.getElementById("status-msg");
+      const containerEl = document.getElementById("pages-container");
+      const fallbackEl = document.getElementById("fallback-frame");
+
+      function showFallback() {
+        statusEl.style.display = "none";
+        containerEl.style.display = "none";
+        fallbackEl.style.display = "block";
+      }
+
+      try {
+        if (!window.pdfjsLib) throw new Error("pdfjsLib not loaded");
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+          "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+        const doc = await window.pdfjsLib.getDocument(pdfUrl).promise;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const targetWidth = Math.max(280, containerEl.clientWidth || window.innerWidth - 24);
+
+        for (let pageNum = 1; pageNum <= doc.numPages; pageNum++) {
+          const page = await doc.getPage(pageNum);
+          const unscaled = page.getViewport({ scale: 1 });
+          const scale = targetWidth / unscaled.width;
+          const viewport = page.getViewport({ scale: scale * dpr });
+
+          const canvas = document.createElement("canvas");
+          canvas.className = "pdf-page";
+          canvas.width = Math.floor(viewport.width);
+          canvas.height = Math.floor(viewport.height);
+          canvas.style.width = targetWidth + "px";
+          canvas.style.height = Math.floor(viewport.height / dpr) + "px";
+
+          const ctx = canvas.getContext("2d");
+          await page.render({ canvasContext: ctx, viewport }).promise;
+          containerEl.appendChild(canvas);
+        }
+
+        statusEl.style.display = "none";
+      } catch (err) {
+        showFallback();
+      }
+    })();
+  </script>
 </body>
 </html>
