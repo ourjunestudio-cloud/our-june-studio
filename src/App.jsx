@@ -4537,8 +4537,20 @@ return () => {
                           <div className="bg-[#ffffff] p-2.5 rounded-lg border border-[#e6dfd5] space-y-1.5">
                             <div className="flex justify-between items-center"><span className="text-[#635950] font-medium">Giá hợp đồng:</span><span className="font-semibold text-[#1c1815]">{formatCurrency(contractAmt)}</span></div>
                             {otherRevenuesSum > 0 && (
-                              <div className="flex justify-between items-center text-[#137333]"><span className="font-medium">Khoản thu khác:</span><span className="font-bold">+{formatCurrency(otherRevenuesSum)}</span></div>
-                            )}
+  <>
+    <div className="flex justify-between items-center text-[#137333]"><span className="font-medium">Khoản thu khác:</span><span className="font-bold">+{formatCurrency(otherRevenuesSum)}</span></div>
+    {Array.isArray(show.revenues) && show.revenues.length > 0 && (
+      <div className="pl-2.5 border-l-2 border-[#e6dfd5] space-y-1 text-xs text-[#635950]">
+        {show.revenues.map((item, idx) => (
+          <div key={item?.id || idx} className="flex justify-between items-center gap-2">
+            <span className="truncate">{item?.label || item?.name || item?.title || item?.note || `Thu khác ${idx + 1}`}</span>
+            <span className="font-medium text-[#137333] shrink-0">+{formatCurrency(Number(item?.amount || 0))}</span>
+          </div>
+        ))}
+      </div>
+    )}
+  </>
+)}
                             <div className="flex justify-between items-center border-t border-[#e6dfd5] pt-1"><span className="text-[#1c1815] font-semibold">Tổng doanh thu show:</span><span className="font-bold text-[#1c1815]">{formatCurrency(totalPackage)}</span></div>
                             {!isPaidStatus && (
                               <>
