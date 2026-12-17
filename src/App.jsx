@@ -4547,6 +4547,16 @@ return () => {
                               </>
                             )}
                             <div className="flex justify-between items-center text-rose-700 pt-1 border-t border-[#e6dfd5]"><span className="text-[#635950] font-medium">Tổng chi phí (Lương thợ + phát sinh):</span><span className="font-bold">-{formatCurrency(totalExp)}</span></div>
+{!isNonCommercialPackage(show.packageType) && Array.isArray(show.expenses) && show.expenses.length > 0 && (
+  <div className="pl-2.5 border-l-2 border-[#e6dfd5] space-y-1 text-xs text-[#635950]">
+    {show.expenses.map((item, idx) => (
+      <div key={item?.id || idx} className="flex justify-between items-center gap-2">
+        <span className="truncate">{item?.label || item?.name || item?.title || item?.note || `Phát sinh ${idx + 1}`}</span>
+        <span className="font-medium text-rose-700 shrink-0">-{formatCurrency(Number(item?.amount || 0))}</span>
+      </div>
+    ))}
+  </div>
+)}
                             <div className="flex justify-between items-center text-[#137333] pt-1 border-t border-[#e6dfd5] font-semibold"><span>Lợi nhuận ròng show:</span><span>{formatCurrency(profit)}</span></div>
                           </div>
                         </div>
