@@ -1046,7 +1046,25 @@ export default function App() {
   const [selectedYear, setSelectedYear] = useState(currentVNParts.year);
   const [leadSearchTerm, setLeadSearchTerm] = useState('');
   const [isAuditingWaitingLeads, setIsAuditingWaitingLeads] = useState(false);
-  const [shows, setShows] = useState([]);
+  const OJS_SHOWS_CACHE_V1 = "ojs_shows_cache_v1";
+const loadCachedShows = () => {
+  try {
+    const raw = window.localStorage.getItem(OJS_SHOWS_CACHE_V1);
+    const parsed = raw ? JSON.parse(raw) : null;
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+const saveCachedShows = (items) => {
+  try {
+    if (Array.isArray(items) && items.length > 0) {
+      window.localStorage.setItem(OJS_SHOWS_CACHE_V1, JSON.stringify(items));
+    }
+  } catch {}
+};
+
+const [shows, setShows] = useState(() => loadCachedShows());
   const [leads, setLeads] = useState([]);
   const [staffList, setStaffList] = useState([]);
   const [activityLogs, setActivityLogs] = useState([]);
@@ -1102,6 +1120,7 @@ export default function App() {
         };
       });
       setShows(items);
+    saveCachedShows(items);
       items.forEach((showItem) => {
         if (isNonCommercialPackage(showItem.packageType)) return;
         if (showItem.status !== 'Đã thanh toán') return;
